@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api, type AnswerPayload } from '../../api/api'
-import { ApiError, errorMessage } from '../../api/client'
+import { ApiError } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { ContributionsUpdate, LiveEvent, PlayerState, QuestionLive } from '../../api/types'
 import { ChoiceLetter, ConnectionIndicator, ErrorAlert, Spinner } from '../../components/ui'
 import { isContribution, percent } from '../../lib/format'
 import { playerStore } from '../../lib/playerStore'
+import { uiText } from '../../lib/uiText'
 import { useSessionChannel } from '../../realtime/useSessionChannel'
 import { CountdownRing } from '../../components/Timers'
 import { useCountdown } from '../../components/useCountdown'
@@ -255,7 +257,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
           ))}
         </div>
         <button className="btn btn-accent btn-lg btn-block" disabled={sending || selected.length === 0 || timeUp} onClick={onSubmit}>
-          {timeUp ? 'Temps écoulé' : sending ? 'Envoi…' : 'Valider ma réponse'}
+          {timeUp ? 'Temps écoulé' : sending ? 'Envoi…' : uiText.actions.sendAnswer}
         </button>
       </>
     )
@@ -267,7 +269,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
         <div className="big-emoji">✅</div>
         <h2>Réponse envoyée</h2>
         {ring}
-        <p className="muted">Attendez que l’enseignant ferme la question.</p>
+        <p className="muted">En attente de la fin de la question…</p>
       </div>
     )
   }
@@ -277,7 +279,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
       <div className="player-center">
         <div className="big-emoji">{state.answered ? '✅' : '⏱️'}</div>
         <h2>{state.answered ? 'Merci pour votre réponse !' : 'Pas de réponse'}</h2>
-        <p className="muted small">Prochaine question dans un instant…</p>
+        <p className="muted small">{q.index + 1 < q.total ? uiText.participant.waitForNext : uiText.participant.waitForEnd}</p>
       </div>
     )
   }
@@ -325,7 +327,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
           })}
         </div>
         <p className="muted small" style={{ textAlign: 'center' }}>
-          Prochaine question dans un instant…
+          {q.index + 1 < q.total ? uiText.participant.waitForNext : uiText.participant.waitForEnd}
         </p>
       </>
     )

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { errorMessage } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorAlert, Logo } from '../../components/ui'
 import AuthPageLayout from './AuthPageLayout'
@@ -47,7 +47,7 @@ export function LoginPage() {
         <div className="brand">
           <Logo size={36} /> QuizFlow
         </div>
-        <h1>Connexion enseignant</h1>
+        <h1>Connexion</h1>
         <div className="qf-auth__feedback" aria-live="polite" aria-atomic="true">
           <ErrorAlert message={error} />
         </div>
@@ -63,11 +63,13 @@ export function LoginPage() {
         <button className="btn btn-primary btn-block btn-lg" disabled={busy}>
           {busy ? 'Connexion…' : 'Se connecter'}
         </button>
-        <GoogleAuthButton disabled={busy} />
+        {nextPage() === '/office' ? (
+          <Link className="btn btn-outline btn-block" to="/office">Utiliser Google dans PowerPoint</Link>
+        ) : <GoogleAuthButton disabled={busy} />}
         <p className="muted small" style={{ textAlign: 'center' }}>
           Pas encore de compte ? <Link to="/register">Créer un compte</Link>
           <br />
-          Étudiant ? <Link to="/join">Rejoindre une session</Link>
+          Vous avez un code ? <Link to="/join">Rejoindre une session</Link>
         </p>
       </form>
     </AuthPageLayout>
@@ -108,13 +110,13 @@ export function RegisterPage() {
         <div className="brand">
           <Logo size={36} /> QuizFlow
         </div>
-        <h1>Créer un compte enseignant</h1>
+        <h1>Créer un compte</h1>
         <div className="qf-auth__feedback" aria-live="polite" aria-atomic="true">
           <ErrorAlert message={error} />
         </div>
         <AuthField icon="user">
           <label htmlFor="name">Nom affiché</label>
-          <input id="name" className="input" required maxLength={100} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Pr. Zemmouri" />
+          <input id="name" className="input" required maxLength={100} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Ex. Samira" />
         </AuthField>
         <AuthField icon="email">
           <label htmlFor="email">Email</label>

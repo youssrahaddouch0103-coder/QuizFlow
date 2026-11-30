@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { api } from '../../api/api'
-import { errorMessage } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { ActivityType, AiGeneratedQuestion, CourseDocument } from '../../api/types'
 import { ErrorAlert, Spinner } from '../../components/ui'
 import DocumentLibrary from './DocumentLibrary'
@@ -82,7 +82,7 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
                 <textarea
                   className="textarea ai-hero__textarea"
                   maxLength={20000}
-                  placeholder="Collez un extrait de votre cours"
+                  placeholder="Collez le texte à utiliser pour créer vos questions"
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                 />
@@ -97,12 +97,12 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
               {doc && (
                 <label className="ai-hero__topic">
                   <span>
-                    Sujet ou chapitre <em>(facultatif)</em>
+                    Sujet à traiter <em>(facultatif)</em>
                   </span>
                   <input
                     className="input"
                     maxLength={200}
-                    placeholder="Ex. Chapitre 3 : les protocoles TCP et UDP"
+                    placeholder="Ex. Les priorités du projet"
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
                   />
@@ -113,7 +113,7 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
 
           <div className="ai-hero__options">
             <label>
-              Nombre
+              Nombre de questions
               <select className="select" value={count} onChange={(e) => setCount(Number(e.target.value))}>
                 {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
                   <option key={n} value={n}>
@@ -124,7 +124,7 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
             </label>
             {type === 'QUIZ' && (
               <label>
-                Niveau
+                Difficulté
                 <select className="select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
                   <option value="facile">Facile</option>
                   <option value="moyen">Moyen</option>
@@ -137,7 +137,7 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
           <button type="button" className="btn btn-accent ai-hero__generate" disabled={busy || !canGenerate} onClick={generate}>
             {busy ? (
               <>
-                <Spinner /> {source === 'pdf' ? 'L’IA parcourt votre document…' : 'L’IA lit votre cours…'}
+                <Spinner /> Génération des questions…
               </>
             ) : (
               <>Générer les questions →</>

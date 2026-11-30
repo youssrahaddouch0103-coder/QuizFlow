@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { errorMessage, request } from '../../api/client'
+import { request } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorAlert, Logo } from '../../components/ui'
 import AuthPageLayout from './AuthPageLayout'

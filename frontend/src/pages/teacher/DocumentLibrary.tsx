@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
 import { api } from '../../api/api'
-import { errorMessage } from '../../api/client'
+import { errorMessage, documentErrorMessage } from '../../lib/uiErrors'
 import type { CourseDocument } from '../../api/types'
 import { Spinner } from '../../components/ui'
 
@@ -134,7 +134,7 @@ export default function DocumentLibrary({ selectedId, onSelect }: { selectedId: 
           <Spinner />
         </div>
       ) : docs.length === 0 ? (
-        <p className="doc-empty">Votre bibliothèque est vide : importez un premier cours.</p>
+        <p className="doc-empty">Aucun document. Importez un PDF pour commencer.</p>
       ) : (
         <ul className="doc-list" aria-label="Vos documents">
           {docs.map((d) => {
@@ -154,7 +154,7 @@ export default function DocumentLibrary({ selectedId, onSelect }: { selectedId: 
                         </>
                       )}
                       {d.status === 'READY' && `${d.pages} page${d.pages > 1 ? 's' : ''} · ${d.chunks} passage${d.chunks > 1 ? 's' : ''} · ${sizeLabel(d.sizeBytes)}`}
-                      {d.status === 'FAILED' && (d.error || 'Le document n’a pas pu être analysé.')}
+                      {d.status === 'FAILED' && documentErrorMessage(d.error)}
                     </small>
                   </span>
                 </button>

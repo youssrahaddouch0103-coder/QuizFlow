@@ -57,36 +57,42 @@ interface OfficeSettings {
 }
 interface OfficeGlobal {
   onReady(): Promise<{ host: string | null; platform: string | null }>
-  context: { document: { settings: OfficeSettings } }
+  context: {
+    document: { settings: OfficeSettings }
+    ui?: { openBrowserWindow?: (url: string) => void }
+  }
 }
 
 let officeSdk: Promise<OfficeGlobal | null> | null = null
 
-/** Charge office.js et attend Office.onReady. Renvoie null si la page n'est pas dans PowerPoint. */
+export const hasPowerPointHostHint = /^PowerPoint(?:\$|$)/i.test(
+  new URLSearchParams(window.location.search).get('_host_Info') ?? '',
+)
+
+/** Attend la connexion du SDK au document, si la page a chargé Office.js. */
 export function office(): Promise<OfficeGlobal | null> {
   if (!officeSdk) {
+    const runtime = window as Window & {
+      Office?: OfficeGlobal
+      quizflowHistory?: [History['pushState'], History['replaceState']]
+    }
+    if (runtime.quizflowHistory) {
+      const [pushState, replaceState] = runtime.quizflowHistory
+      history.pushState = pushState
+      history.replaceState = replaceState
+    }
+    const sdk = runtime.Office
+    if (!sdk) return Promise.resolve(null)
+
     officeSdk = new Promise((resolve) => {
-      // office.js efface pushState / replaceState dans certaines versions d'Office : on les remet (React Router en a besoin).
-      const push = window.history.pushState
-      const replace = window.history.replaceState
-      const script = document.createElement('script')
-      script.src = 'https://appsforoffice.microsoft.com/lib/1/hosted/office.js'
-      script.onerror = () => resolve(null)
-      script.onload = () => {
-        window.history.pushState = push
-        window.history.replaceState = replace
-        const sdk = (window as unknown as { Office?: OfficeGlobal }).Office
-        if (!sdk) return resolve(null)
-        const timeout = window.setTimeout(() => resolve(null), 8000)
-        sdk
-          .onReady()
-          .then((info) => {
-            window.clearTimeout(timeout)
-            resolve(info.host ? sdk : null)
-          })
-          .catch(() => resolve(null))
+      const timeout = window.setTimeout(() => resolve(null), 15000)
+      const finish = (ready: OfficeGlobal | null) => {
+        window.clearTimeout(timeout)
+        resolve(ready)
       }
-      document.head.appendChild(script)
+      void sdk.onReady()
+        .then((info) => finish(info.host === 'PowerPoint' && sdk.context?.document?.settings ? sdk : null))
+        .catch(() => finish(null))
     })
   }
   return officeSdk

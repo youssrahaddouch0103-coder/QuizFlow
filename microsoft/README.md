@@ -37,8 +37,10 @@ npx office-addin-dev-settings sideload microsoft\out\powerpoint-manifest.xml des
 PowerPoint s'ouvre avec le complément installé. Ensuite :
 
 1. Onglet **Accueil > Compléments** (ou **Insertion > Mes compléments**), puis choisissez **QuizFlow**. Un cadre apparaît sur la diapositive : agrandissez-le.
-2. Connectez-vous, puis choisissez l'activité. Le choix est enregistré dans le fichier .pptx.
-3. Pendant le diaporama, cliquez sur **Lancer la session** : le code, le QR code et les résultats s'affichent dans la diapositive.
+2. Pendant la préparation, connectez-vous par email dans la diapositive, cliquez sur **Créer un quiz**, saisissez les questions et leurs réponses et cliquez sur **Enregistrer et insérer**. Vous pouvez aussi choisir une activité existante. Enregistrez ensuite le fichier .pptx. QuizFlow retrouve l’activité à l’ouverture suivante. Tant que votre session est valide, vous pouvez la lancer sans vous reconnecter. Si c’est votre PC, cochez **Rester connecté sur ce PC pendant 14 jours** au moment de la connexion. **Se déconnecter** retire cet accès.
+   Si vous utilisez Google, ouvrez **Autre option : se connecter avec Google**. Connectez-vous dans le navigateur et collez le code obtenu dans la diapositive. Le code est valable deux minutes et ne fonctionne qu’une fois.
+   Ajoutez `https://localhost:3443` aux origines JavaScript autorisées du client Web Google de QuizFlow.
+3. Pendant le diaporama, cliquez sur **Lancer la session** : pilotez les questions et affichez les résultats dans la diapositive, puis cliquez sur **Retour à la diapositive**.
 
 Avec PowerPoint en ligne (office.com) : **Accueil > Compléments > Plus de paramètres > Charger mon complément**, puis choisissez `microsoft\out\powerpoint-manifest.xml`.
 

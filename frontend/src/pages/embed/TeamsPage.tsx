@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api/api'
-import { errorMessage } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { TeacherSessionView } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorAlert, Logo, PageLoader } from '../../components/ui'
@@ -46,7 +46,7 @@ export default function TeamsPage() {
             </button>
           </form>
           <Link className="small" to="/login?next=/teams">
-            Enseignant ? Se connecter
+            Pour animer une session, connectez-vous
           </Link>
         </div>
       </main>

@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import ThemeToggle from '../components/ThemeToggle'
 import { Logo } from '../components/ui'
 import { LETTERS } from '../lib/format'
+import { uiText } from '../lib/uiText'
 import './LandingPage.css'
 
 
@@ -13,10 +14,10 @@ const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?
 
 /** Plusieurs questions d'exemple : la scène change à chaque visite et après chaque série de votes. */
 const SCENES: { question: string; choices: string[]; weights: number[] }[] = [
-  { question: 'Quel gaz les plantes rejettent-elles pendant la photosynthèse ?', choices: ['Oxygène', 'Dioxyde de carbone', 'Azote', 'Hydrogène'], weights: [0.62, 0.22, 0.1, 0.06] },
-  { question: 'Quelle couche du modèle OSI assure le routage ?', choices: ['Liaison', 'Réseau', 'Transport', 'Session'], weights: [0.18, 0.58, 0.19, 0.05] },
-  { question: 'Combien vaut la dérivée de x² ?', choices: ['x', '2x', 'x²/2', '2'], weights: [0.12, 0.7, 0.1, 0.08] },
-  { question: 'Quelle structure suit le principe « premier entré, premier sorti » ?', choices: ['Pile', 'File', 'Arbre', 'Graphe'], weights: [0.3, 0.55, 0.1, 0.05] },
+  { question: 'Quel sujet souhaitez-vous découvrir ?', choices: ['Innovation', 'Communication', 'Organisation', 'Numérique'], weights: [0.62, 0.22, 0.1, 0.06] },
+  { question: 'Quelle priorité devons-nous traiter ?', choices: ['Qualité', 'Délais', 'Budget', 'Satisfaction'], weights: [0.18, 0.58, 0.19, 0.05] },
+  { question: 'Quelle activité préférez-vous ?', choices: ['Atelier', 'Débat', 'Démonstration', 'Rencontre'], weights: [0.12, 0.7, 0.1, 0.08] },
+  { question: 'Comment évaluez-vous cette réunion ?', choices: ['Très utile', 'Utile', 'Peu utile', 'Sans avis'], weights: [0.3, 0.55, 0.1, 0.05] },
   { question: 'Quel métal conduit le mieux l’électricité ?', choices: ['Cuivre', 'Fer', 'Argent', 'Aluminium'], weights: [0.48, 0.07, 0.35, 0.1] },
   { question: 'En quelle année a eu lieu la Révolution française ?', choices: ['1689', '1789', '1815', '1848'], weights: [0.1, 0.72, 0.1, 0.08] },
 ]
@@ -179,18 +180,18 @@ function PollArt() {
 function MockEditor() {
   return (
     <div className="mock mock--editor" aria-hidden="true">
-      <div className="mock__bar"><b>QuizFlow</b><span>Chapitre 3 : les piles</span><i className="mock__btn">Lancer la session</i></div>
+      <div className="mock__bar"><b>QuizFlow</b><span>Les bons réflexes en réunion</span><i className="mock__btn">{uiText.actions.launchSession}</i></div>
       <div className="mock__body">
         <div className="mock__side">
           <i className="mock__btn mock__btn--light">+ Ajouter une question</i>
-          {['Quel principe suit une pile ?', 'Que renvoie depiler() ?', 'Une file est…'].map((t, i) => (
+          {['Quand annoncer l’objectif d’une réunion ?', 'À quoi sert un ordre du jour ?', 'Que noter avant de terminer ?'].map((t, i) => (
             <span key={t} className={i === 0 ? 'is-on' : ''}>{i + 1}. {t}</span>
           ))}
         </div>
         <div className="mock__main">
           <small>Question 1 · Choix unique</small>
-          <strong>Quel principe suit une pile ?</strong>
-          {['Dernier entré, premier sorti', 'Premier entré, premier sorti', 'Aléatoire'].map((t, i) => (
+          <strong>Quand annoncer l’objectif d’une réunion ?</strong>
+          {['Au début', 'À la fin', 'Après la réunion'].map((t, i) => (
             <span key={t} className={`mock__choice ${i === 0 ? 'is-good' : ''}`}><em>{LETTERS[i]}</em>{t}{i === 0 && <b>✓</b>}</span>
           ))}
         </div>
@@ -220,6 +221,7 @@ function MockLobby() {
 function MockResults() {
   return (
     <div className="mock mock--results" aria-hidden="true">
+      <strong>Résultats d’un quiz compétitif</strong>
       <div className="mock__kpis">
         <span><b>24</b>participants</span>
         <span><b>78 %</b>de réussite</span>
@@ -241,19 +243,19 @@ function MockResults() {
 const STEPS: { title: string; text: string; icon: ReactNode; mock: ReactNode }[] = [
   {
     title: 'Préparer',
-    text: 'Écrivez vos questions ou générez-les à partir de votre cours avec l’IA.',
+    text: 'Écrivez vos questions ou générez-les à partir d’un texte ou d’un PDF.',
     icon: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />,
     mock: <MockEditor />,
   },
   {
-    title: 'Inviter la classe',
-    text: 'Projetez le QR code : les élèves rejoignent depuis leur téléphone, sans compte.',
+    title: 'Inviter les participants',
+    text: 'Partagez le QR code : les participants rejoignent la session sans compte.',
     icon: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2" />,
     mock: <MockLobby />,
   },
   {
     title: 'Voir les résultats',
-    text: 'Pourcentages en direct, classement en fin de séance, historique et export.',
+    text: 'Résultats en direct et historique. Pour les quiz : scores, classement et export.',
     icon: <path d="M4 18l5-6 4 3 7-9M15 6h5v5" />,
     mock: <MockResults />,
   },
@@ -336,11 +338,11 @@ export default function LandingPage() {
             </form>
 
             <h1>
-              Faites participer <span>toute la classe.</span>
+              Faites participer <span>votre public.</span>
             </h1>
-            <p className="landing-lead">Quiz et sondages en direct : les élèves répondent sur leur téléphone, les résultats s’affichent aussitôt.</p>
+            <p className="landing-lead">Quiz et sondages en direct : votre public répond sur téléphone, les résultats s’affichent aussitôt.</p>
             <Link to={startLink} className="btn btn-primary btn-lg">
-              {teacher ? 'Aller à mon espace →' : 'Créer mon premier quiz →'}
+              {teacher ? 'Mon espace' : 'Créer un compte'}
             </Link>
           </div>
 
@@ -364,14 +366,14 @@ export default function LandingPage() {
               <Link to={teacher ? '/activities/new?type=QUIZ' : '/register'} className="landing-way">
                 <div>
                   <h3>Quiz</h3>
-                  <p>Vérifiez les acquis : bonnes réponses, points et classement.</p>
+                  <p>Animez un quiz compétitif avec bonnes réponses, scores et classement.</p>
                 </div>
                 <QuizArt />
               </Link>
               <Link to={teacher ? '/activities/new?type=SONDAGE' : '/register'} className="landing-way landing-way--poll">
                 <div>
                   <h3>Sondages</h3>
-                  <p>Recueillez l’avis de la classe : nuage de mots, notes, classement, questions du public.</p>
+                  <p>Recueillez les avis et les idées de votre public, sans notation.</p>
                 </div>
                 <PollArt />
               </Link>
@@ -418,8 +420,8 @@ export default function LandingPage() {
         <section id="ia" className="landing-section landing-ai">
           <div className="landing-wrap landing-ai__inner">
             <div>
-              <h2>Votre cours devient un quiz</h2>
-              <p>Collez un texte ou importez un PDF : l’IA propose des questions avec la page source. Vous gardez celles qui vous conviennent.</p>
+              <h2>Générez des questions avec l’IA</h2>
+              <p>Collez un texte ou importez un PDF. Relisez les questions proposées avant de les ajouter.</p>
             </div>
             <Link to={startLink} className="btn btn-accent btn-lg">
               Essayer l’assistant →

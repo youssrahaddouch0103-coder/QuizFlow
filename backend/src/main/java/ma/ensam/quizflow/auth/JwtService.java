@@ -32,14 +32,20 @@ public class JwtService {
     }
 
     public String generate(Teacher teacher) {
+        return generate(teacher, null);
+    }
+
+    String generate(Teacher teacher, Instant deadline) {
         Instant now = Instant.now();
+        Instant expiry = now.plus(validity);
+        if (deadline != null && deadline.isBefore(expiry)) expiry = deadline;
         return Jwts.builder()
                 .subject(String.valueOf(teacher.getId()))
                 .claim("email", teacher.getEmail())
                 .claim("name", teacher.getDisplayName())
                 .claim("authVersion", teacher.getAuthVersion())
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(validity)))
+                .expiration(Date.from(expiry))
                 .signWith(key)
                 .compact();
     }

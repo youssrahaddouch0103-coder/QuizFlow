@@ -16,13 +16,14 @@ import { PageLoader } from './components/ui'
 
 // Pages pour PowerPoint et Teams : chargées seulement quand on les ouvre.
 const OfficePage = lazy(() => import('./pages/embed/OfficePage'))
+const OfficeGooglePage = lazy(() => import('./pages/embed/OfficeGooglePage'))
 const TeamsPage = lazy(() => import('./pages/embed/TeamsPage'))
 const TeamsConfigPage = lazy(() => import('./pages/embed/TeamsConfigPage'))
 
-function RequireTeacher({ children }: { children: React.ReactNode }) {
+function RequireTeacher({ children, loginPath = '/login' }: { children: React.ReactNode; loginPath?: string }) {
   const { teacher, loading } = useAuth()
   if (loading) return <PageLoader />
-  return teacher ? <>{children}</> : <Navigate to="/login" replace />
+  return teacher ? <>{children}</> : <Navigate to={loginPath} replace />
 }
 
 export default function App() {
@@ -58,6 +59,11 @@ export default function App() {
 
       {/* Microsoft : complément PowerPoint et application Teams */}
       <Route path="/office" element={<Suspense fallback={<PageLoader />}><OfficePage /></Suspense>} />
+      <Route path="/office/activities/new" element={<RequireTeacher loginPath="/office"><ActivityEditorPage inOffice /></RequireTeacher>} />
+      <Route path="/office/activities/:id/edit" element={<RequireTeacher loginPath="/office"><ActivityEditorPage inOffice /></RequireTeacher>} />
+      <Route path="/office/sessions/:id/live" element={<RequireTeacher loginPath="/office"><LiveSessionPage inOffice /></RequireTeacher>} />
+      <Route path="/office/sessions/:id/results" element={<RequireTeacher loginPath="/office"><ResultsPage inOffice /></RequireTeacher>} />
+      <Route path="/office/connexion" element={<Suspense fallback={<PageLoader />}><OfficeGooglePage /></Suspense>} />
       <Route path="/teams" element={<Suspense fallback={<PageLoader />}><TeamsPage /></Suspense>} />
       <Route path="/teams/config" element={<Suspense fallback={<PageLoader />}><TeamsConfigPage /></Suspense>} />
 

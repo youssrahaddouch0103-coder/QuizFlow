@@ -172,10 +172,10 @@ function PptScene({ step }: { step: number }) {
             <div className="mt-frame mt-frame--open">
               <QfCard>
                 <span className="mt-row mt-row--pick">
-                  Photosynthèse <b>Choisir</b>
+                  Quiz d’équipe <b>Choisir</b>
                 </span>
                 <span className="mt-row">
-                  Avis sur le cours <b>Choisir</b>
+                  Avis sur la réunion <b>Choisir</b>
                 </span>
                 <span className="mt-launch">Lancer la session</span>
               </QfCard>
@@ -201,7 +201,7 @@ function TeamsScene({ step }: { step: number }) {
     <div className="mt-win mt-win--teams">
       <div className="mt-win__bar">
         <span className="mt-app mt-app--teams">T</span>
-        <i>Réunion de cours</i>
+        <i>Réunion d’équipe</i>
         <b className="mt-apps-btn">+ Applications</b>
       </div>
       <div className="mt-meet">
@@ -209,7 +209,7 @@ function TeamsScene({ step }: { step: number }) {
           {step === 2 ? (
             <div className="mt-meet__shared">
               <QfCard>
-                <strong className="mt-q">Que rejettent les plantes ?</strong>
+                <strong className="mt-q">Quand annoncer l’objectif d’une réunion ?</strong>
                 <Bars />
               </QfCard>
             </div>
@@ -244,13 +244,13 @@ function TeamsScene({ step }: { step: number }) {
           <QfCard>
             {step === 0 && (
               <>
-                <span className="mt-row">Photosynthèse <b>Lancer</b></span>
-                <span className="mt-row">Avis sur le cours <b>Lancer</b></span>
+                <span className="mt-row">Quiz d’équipe <b>Lancer</b></span>
+                <span className="mt-row">Avis sur la réunion <b>Lancer</b></span>
               </>
             )}
             {step === 1 && (
               <>
-                <span className="mt-row mt-row--pick">Photosynthèse <b>Lancer</b></span>
+                <span className="mt-row mt-row--pick">Quiz d’équipe <b>Lancer</b></span>
                 <strong className="mt-code mt-code--panel">K7P2QX</strong>
                 <span className="mt-launch mt-launch--late">Afficher pour tous</span>
               </>

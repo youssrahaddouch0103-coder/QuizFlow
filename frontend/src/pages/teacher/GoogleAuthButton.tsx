@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { errorMessage, request } from '../../api/client'
+import { request } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { AuthResponse } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorAlert } from '../../components/ui'
 
 type GoogleChallenge = { clientId: string; nonce: string }
+export type PowerPointCode = { code: string; expiresInSeconds: number }
 
 interface GoogleIdentity {
   initialize(options: {
@@ -52,7 +54,10 @@ function loadIdentity(): Promise<GoogleIdentity> {
   return scriptLoad
 }
 
-export default function GoogleAuthButton({ disabled }: { disabled: boolean }) {
+export default function GoogleAuthButton({ disabled, onPowerPointCode }: {
+  disabled: boolean
+  onPowerPointCode?: (result: PowerPointCode) => void
+}) {
   const { completeGoogleLogin } = useAuth()
   const button = useRef<HTMLDivElement>(null)
   const submitLock = useRef(false)
@@ -69,6 +74,13 @@ export default function GoogleAuthButton({ disabled }: { disabled: boolean }) {
     setBusy(true)
     setError(null)
     try {
+      if (onPowerPointCode) {
+        const result = await request<PowerPointCode>('/api/auth/google/session/office-code', {
+          method: 'POST', body: { credential }, auth: false,
+        })
+        if (generation.current === version) onPowerPointCode(result)
+        return
+      }
       const result = await request<AuthResponse>('/api/auth/google/session', {
         method: 'POST', body: { credential }, auth: false,
       })

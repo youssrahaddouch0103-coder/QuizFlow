@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/api'
-import { errorMessage } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { Activity, ActivityType, AiGeneratedQuestion, ChoiceMode, Question, QuestionKind } from '../../api/types'
 import { ChoiceLetter, ErrorAlert, PageLoader, StatusBadge } from '../../components/ui'
 import { usesChoices } from '../../lib/format'
 import AiPanel from './AiPanel'
 import ActivitySymbol from '../../components/ActivitySymbol'
+import { uiText } from '../../lib/uiText'
+import { saveSlideActivity } from '../../lib/officeActivity'
 import './ActivityEditorPage.css'
 import './ActivityEditorPolish.css'
 import QuestionNavigator from './QuestionNavigator'
@@ -50,9 +52,11 @@ const toDraft = (q: Question): DraftQuestion => ({
   choices: q.choices.map((c) => ({ uid: uid(), id: c.id, label: c.label ?? '', correct: c.correct })),
 })
 
-export default function ActivityEditorPage() {
+export default function ActivityEditorPage({ inOffice = false }: { inOffice?: boolean }) {
   const { id } = useParams()
   const navigate = useNavigate()
+  const returnPath = inOffice ? '/office' : '/dashboard'
+  const editPrefix = inOffice ? '/office' : ''
   const isNew = !id
   const [params] = useSearchParams()
   // Quiz : questions à choix avec bonnes réponses. Sondage : tous les types de questions.
@@ -205,7 +209,13 @@ export default function ActivityEditorPage() {
       setSaved(result)
       setQuestions(result.questions.map(toDraft))
       setDirty(false)
-      if (isNew) navigate(`/activities/${result.id}/edit`, { replace: true })
+      if (inOffice && result.status === 'PRETE') {
+        const linked = { id: result.id, title: result.title || 'Sans titre' }
+        const savedToSlide = await saveSlideActivity(linked).catch(() => false)
+        navigate('/office', { replace: true, state: { linked, savedToSlide } })
+        return
+      }
+      if (isNew) navigate(`${editPrefix}/activities/${result.id}/edit`, { replace: true })
       if (!title.trim()) {
         // Enregistré en brouillon, mais on montre tout de suite ce qui manque.
         setInfoOpen(true)
@@ -222,7 +232,7 @@ export default function ActivityEditorPage() {
     setBusy(true)
     try {
       const session = await api.launchSession(saved.id)
-      navigate(`/sessions/${session.id}/live`)
+      navigate(`${editPrefix}/sessions/${session.id}/live`)
     } catch (e) {
       setError(errorMessage(e))
       setBusy(false)
@@ -259,30 +269,31 @@ export default function ActivityEditorPage() {
   if (loading) return <PageLoader />
 
   return (
-    <div className="stack activity-editor" style={{ gap: 20 }}>
-      <h1 className="sr-only">{isNew ? (quiz ? 'Nouveau quiz' : 'Nouveau sondage') : 'Modifier l’activité'}</h1>
-      {headerSlot &&
-        createPortal(
+    <div className={inOffice ? "stack activity-editor office-editor" : "stack activity-editor"} style={{ gap: 20 }}>
+      <h1 className="sr-only">{isNew ? (quiz ? uiText.actions.createQuiz : uiText.actions.createPoll) : 'Modifier l’activité'}</h1>
+      {(() => {
+        const actions = (
           <div className="editor-topbar">
-            <Link to="/dashboard" className="editor-topbar__back">
-              ← Mes activités
+            <Link to={returnPath} className="editor-topbar__back">
+              {inOffice ? '← Diapositive' : '← Mes activités'}
             </Link>
             <span className="spacer" />
             {saved && <StatusBadge status={saved.status} />}
             {dirty && <span className="badge badge-warning">Non enregistré</span>}
             {!readOnly && (
               <button className="btn btn-outline btn-sm" onClick={save} disabled={busy}>
-                {busy ? 'Enregistrement…' : 'Enregistrer'}
+                {busy ? 'Enregistrement…' : inOffice ? 'Enregistrer et insérer' : 'Enregistrer'}
               </button>
             )}
-            {saved && saved.status !== 'ARCHIVEE' && (
+            {!inOffice && saved && saved.status !== 'ARCHIVEE' && (
               <button className="btn btn-primary btn-sm" onClick={launch} disabled={busy || !canLaunch} title={launchHint ?? undefined}>
-                Lancer une session →
+                {uiText.actions.launchSession}
               </button>
             )}
-          </div>,
-          headerSlot,
-        )}
+          </div>
+        )
+        return inOffice ? actions : headerSlot ? createPortal(actions, headerSlot) : null
+      })()}
       {saved && saved.status !== 'ARCHIVEE' && launchHint && <p className="editor-launch-hint">{launchHint}</p>}
 
       <ErrorAlert message={error} />
@@ -290,12 +301,12 @@ export default function ActivityEditorPage() {
         <div className="alert alert-warning">
           {saved?.status === 'ARCHIVEE'
             ? 'Cette activité est archivée : restaurez-la depuis le tableau de bord pour la modifier.'
-            : 'Cette activité a déjà été jouée en classe : elle est verrouillée pour garder un historique fiable. Dupliquez-la pour la modifier.'}
+            : 'Cette activité a déjà été utilisée. Dupliquez-la pour la modifier et préserver les résultats existants.'}
         </div>
       )}
       {saved && saved.errors.length > 0 && !readOnly && (
         <div className="alert alert-warning">
-          Enregistrée en brouillon. Pour pouvoir la lancer, il reste à compléter (cliquez pour y aller) :
+          Brouillon enregistré. Complétez les éléments suivants pour lancer la session :
           <ul>
             {saved.errors.map((e) => (
               <li key={e}>
@@ -360,10 +371,10 @@ export default function ActivityEditorPage() {
                   <div key={c.uid} className={`choice-row ${quiz && q.kind === 'CHOIX' && c.correct ? 'editor-choice-correct' : ''}`}>
                     <ChoiceLetter index={ci} />
                     <input
-                      aria-label={`${q.kind === 'CLASSEMENT' ? 'Élément' : 'Choix'} ${ci + 1} de la question ${qi + 1}`}
+                      aria-label={`${q.kind === 'CLASSEMENT' ? 'Élément' : 'Réponse'} ${ci + 1} de la question ${qi + 1}`}
                       className="input"
                       maxLength={200}
-                      placeholder={`${q.kind === 'CLASSEMENT' ? 'Élément' : 'Choix'} ${ci + 1}`}
+                      placeholder={`${q.kind === 'CLASSEMENT' ? 'Élément' : 'Réponse'} ${ci + 1}`}
                       value={c.label}
                       onChange={(e) => setChoice(q, c.uid, { label: e.target.value })}
                     />
@@ -376,7 +387,7 @@ export default function ActivityEditorPage() {
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
-                      title="Retirer ce choix"
+                      title={q.kind === 'CLASSEMENT' ? 'Retirer cet élément' : 'Retirer cette réponse'}
                       disabled={q.choices.length <= MIN_CHOICES}
                       onClick={() => patchQuestion(q.uid, { choices: q.choices.filter((x) => x.uid !== c.uid) })}
                     >
@@ -392,7 +403,7 @@ export default function ActivityEditorPage() {
                       disabled={q.choices.length >= MAX_CHOICES}
                       onClick={() => patchQuestion(q.uid, { choices: [...q.choices, { uid: uid(), label: '', correct: false }] })}
                     >
-                      {q.kind === 'CLASSEMENT' ? '+ Ajouter un élément' : '+ Ajouter un choix'}
+                      {q.kind === 'CLASSEMENT' ? '+ Ajouter un élément' : 'Ajouter une réponse'}
                     </button>
                   </div>
                 )}
@@ -405,7 +416,7 @@ export default function ActivityEditorPage() {
           </button>
           {!readOnly && (
             <button type="button" className="btn btn-primary btn-lg editor-save-bottom" onClick={save} disabled={busy}>
-              {busy ? 'Enregistrement…' : 'Enregistrer'}
+              {busy ? 'Enregistrement…' : inOffice ? 'Enregistrer et insérer' : 'Enregistrer'}
             </button>
           )}
         </fieldset>
@@ -420,7 +431,8 @@ export default function ActivityEditorPage() {
       <ActivityInfoDialog
         open={infoOpen}
         isNew={isNew && !saved}
-        heading={quiz ? 'Nouveau quiz' : 'Nouveau sondage'}
+        heading={quiz ? uiText.actions.createQuiz : uiText.actions.createPoll}
+        hint={quiz ? uiText.activity.quizHint : uiText.activity.pollHint}
         title={title}
         description={description}
         onSave={(t, d) => {
@@ -429,7 +441,7 @@ export default function ActivityEditorPage() {
           setDirty(true)
           setInfoOpen(false)
         }}
-        onCancel={() => (isNew && !saved && !title.trim() ? navigate('/dashboard') : setInfoOpen(false))}
+        onCancel={() => (isNew && !saved && !title.trim() ? navigate(returnPath) : setInfoOpen(false))}
       />
       <QuestionTypeDrawer
         options={quiz ? QUIZ_TYPES : TYPE_OPTIONS}

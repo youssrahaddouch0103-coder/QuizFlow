@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 /** Petite fenêtre : titre et description de l'activité (à la création, puis via « Modifier »). */
-export default function ActivityInfoDialog({ open, isNew, heading, title, description, onSave, onCancel }: {
+export default function ActivityInfoDialog({ open, isNew, heading, hint, title, description, onSave, onCancel }: {
   open: boolean
   isNew: boolean
   heading: string
+  hint?: string
   title: string
   description: string
   onSave: (title: string, description: string) => void
@@ -37,12 +38,13 @@ export default function ActivityInfoDialog({ open, isNew, heading, title, descri
     <div className="info-dialog__backdrop" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
       <form className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="info-dialog-title" onSubmit={submit}>
         <h2 id="info-dialog-title">{isNew ? heading : 'Informations de l’activité'}</h2>
+        {hint && <p className="muted small">{hint}</p>}
         <div className="field">
           <label htmlFor="info-title">Titre</label>
-          <input id="info-title" ref={titleRef} className="input" maxLength={200} required value={t} placeholder="Ex. Chapitre 3 : les piles et les files" onChange={(e) => setT(e.target.value)} />
+          <input id="info-title" ref={titleRef} className="input" maxLength={200} required value={t} placeholder="Ex. Rencontre annuelle" onChange={(e) => setT(e.target.value)} />
         </div>
         <div className="field">
-          <label htmlFor="info-desc">Description (facultatif)</label>
+          <label htmlFor="info-desc">Description (facultative)</label>
           <textarea id="info-desc" className="textarea" rows={3} maxLength={1000} value={d} onChange={(e) => setD(e.target.value)} />
         </div>
         <div className="info-dialog__actions">

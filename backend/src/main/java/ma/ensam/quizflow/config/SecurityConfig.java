@@ -39,7 +39,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,
                                 "/api/auth/password/forgot", "/api/auth/password/reset").permitAll()
                         .requestMatchers(HttpMethod.POST,
-                                "/api/auth/google/challenge", "/api/auth/google/session").permitAll()
+                                "/api/auth/google/challenge", "/api/auth/google/session",
+                                "/api/auth/google/session/office-code", "/api/auth/google/office/redeem").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/office/login", "/api/auth/office/google",
+                                "/api/auth/office/session", "/api/auth/office/logout").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**",

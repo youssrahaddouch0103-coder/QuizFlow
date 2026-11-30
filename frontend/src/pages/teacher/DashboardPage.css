@@ -116,6 +116,10 @@
   background: var(--accent-soft);
 }
 
+.dashboard-title { margin: 0; color: inherit; font-size: 1.4rem; }
+.dashboard-create-copy { display: grid; gap: 4px; min-width: 0; }
+.dashboard-create-copy small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+
 .dashboard-create-link strong {
   font-size: 1.05rem;
 }

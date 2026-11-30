@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../../api/api'
-import { errorMessage } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { ResultsView } from '../../api/types'
 import { ErrorAlert, PageLoader, ResultBars } from '../../components/ui'
 import { KindResults } from '../../components/KindResults'
 import { formatDate, typeLabel } from '../../lib/format'
 
 /** Détail d'une session terminée : statistiques par question et classement (W6). */
-export default function ResultsPage() {
+export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }) {
   const { id } = useParams()
   const [results, setResults] = useState<ResultsView | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -39,11 +39,11 @@ export default function ResultsPage() {
   }
 
   return (
-    <div className="stack" style={{ gap: 22 }}>
+    <div className={inOffice ? "stack office-results" : "stack"} style={{ gap: 22 }}>
       <div className="page-head">
         <div className="stack" style={{ gap: 6 }}>
-          <Link to="/history" className="small">
-            ← Historique
+          <Link to={inOffice ? '/office' : '/history'} className="small">
+            {inOffice ? '← Retour à la diapositive' : '← Historique'}
           </Link>
           <h1>{session.activityTitle}</h1>
           <p className="muted">

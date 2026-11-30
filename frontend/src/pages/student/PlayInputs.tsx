@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { uiText } from '../../lib/uiText'
 import type { ChoiceLive, ContributionView, QuestionKind } from '../../api/types'
 
 /** Nuage de mots (un mot ou une courte expression) et texte libre. */
@@ -26,7 +27,7 @@ export function TextAnswer({ kind, disabled, sending, onSubmit }: {
         <textarea className="textarea player-text-input" maxLength={500} rows={4} placeholder="Votre réponse" value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} aria-label="Votre réponse" />
       )}
       <button className="btn btn-accent btn-lg btn-block" disabled={!ready || disabled || sending}>
-        {disabled ? 'Temps écoulé' : sending ? 'Envoi…' : 'Envoyer'}
+        {disabled ? 'Temps écoulé' : sending ? 'Envoi…' : uiText.actions.sendAnswer}
       </button>
     </form>
   )
@@ -54,7 +55,7 @@ export function RatingAnswer({ disabled, sending, onSubmit }: { disabled: boolea
         ))}
       </div>
       <button className="btn btn-accent btn-lg btn-block" disabled={value === 0 || disabled || sending} onClick={() => onSubmit(value)}>
-        {disabled ? 'Temps écoulé' : sending ? 'Envoi…' : 'Valider ma note'}
+        {disabled ? 'Temps écoulé' : sending ? 'Envoi…' : uiText.actions.sendAnswer}
       </button>
     </div>
   )
@@ -94,7 +95,7 @@ export function RankingAnswer({ choices, disabled, sending, onSubmit }: {
         ))}
       </ol>
       <button className="btn btn-accent btn-lg btn-block" disabled={disabled || sending} onClick={() => onSubmit(order)}>
-        {disabled ? 'Temps écoulé' : sending ? 'Envoi…' : 'Valider mon classement'}
+        {disabled ? 'Temps écoulé' : sending ? 'Envoi…' : uiText.actions.sendAnswer}
       </button>
     </div>
   )
