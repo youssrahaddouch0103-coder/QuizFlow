@@ -76,7 +76,7 @@ export function LoginPage() {
   )
 }
 
-export function RegisterPage() {
+export function RegisterPage({ inPane = false }: { inPane?: boolean }) {
   const { teacher, register } = useAuth()
   const [pending, setPending] = useState(readPending)
   const [displayName, setDisplayName] = useState('')
@@ -85,7 +85,7 @@ export function RegisterPage() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  if (teacher) return <Navigate to="/dashboard" replace />
+  if (teacher) return <Navigate to={inPane ? '/office/panel' : '/dashboard'} replace />
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -131,7 +131,7 @@ export function RegisterPage() {
         </button>
         <GoogleAuthButton disabled={busy} />
         <p className="muted small" style={{ textAlign: 'center' }}>
-          Déjà inscrit ? <Link to="/login">Se connecter</Link>
+          Déjà inscrit ? <Link to={inPane ? '/office/panel' : '/login'}>Se connecter</Link>
         </p>
       </form>
     </AuthPageLayout>

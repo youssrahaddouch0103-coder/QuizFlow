@@ -3,9 +3,7 @@ import type { AuthResponse } from '../api/types'
 
 const base = '/api/auth/office'
 
-export function isOfficePresentation() {
-  return window.location.pathname === '/office' || /^\/office\/(activities|sessions)\//.test(window.location.pathname)
-}
+export { isOfficePresentation } from '../lib/officeRoutes'
 
 export function canRememberOfficeSession() {
   return window.location.protocol === 'https:'

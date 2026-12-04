@@ -8,7 +8,7 @@ import AuthPageLayout from './AuthPageLayout'
 import PasswordInput from './PasswordInput'
 import './AuthPages.css'
 
-export default function PasswordResetPage() {
+export default function PasswordResetPage({ inPane = false }: { inPane?: boolean }) {
   const { logout } = useAuth()
   const [step, setStep] = useState<'email' | 'reset' | 'done'>('email')
   const [email, setEmail] = useState('')
@@ -129,7 +129,7 @@ export default function PasswordResetPage() {
           </>
         )}
         {step === 'done' && <p role="status">Vous pouvez vous connecter avec votre nouveau mot de passe.</p>}
-        <Link to="/login">{step === 'done' ? 'Se connecter' : 'Retour à la connexion'}</Link>
+        <Link to={inPane ? '/office/panel' : '/login'}>{step === 'done' ? 'Se connecter' : 'Retour à la connexion'}</Link>
       </form>
     </AuthPageLayout>
   )

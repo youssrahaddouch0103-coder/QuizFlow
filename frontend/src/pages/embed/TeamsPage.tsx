@@ -1,106 +1,217 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { QRCodeSVG } from 'qrcode.react'
 import { api } from '../../api/api'
-import { errorMessage } from '../../lib/uiErrors'
-import type { TeacherSessionView } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorAlert, Logo, PageLoader } from '../../components/ui'
-import { teams } from '../../lib/embed'
-import ActivityPicker from './ActivityPicker'
+import { errorMessage } from '../../lib/uiErrors'
+import type { Activity, SessionSummary } from '../../api/types'
+import TeamsHost from '../../integrations/teams/TeamsHost'
+import { teamsAdapter } from '../../integrations/teams/teamsAdapter'
+import { publicJoinUrl, TEAMS_STAGE_BASE } from '../../integrations/teams/teamsRoutes'
+import { statusLabel, typeLabel } from '../../lib/format'
+import '../../integrations/teams/TeamsPane.css'
 import './Embed.css'
 
-/**
- * Panneau QuizFlow dans une réunion Teams.
- *  - Enseignant connecté : lancer une activité, l'afficher sur l'écran de la réunion, piloter la session.
- *  - Sinon : un élève saisit le code (ou l'enseignant se connecte).
- */
-export default function TeamsPage() {
-  const { teacher, loading } = useAuth()
-  const navigate = useNavigate()
+function TeamsWorkspace() {
+  const { teacher, loading, login, logout } = useAuth()
+  const { state } = useLocation()
+  const savedActivityId = (state as { previewId?: string } | null)?.previewId
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
-  const [session, setSession] = useState<TeacherSessionView | null>(null)
-  const [busyId, setBusyId] = useState<string | null>(null)
+  const [activities, setActivities] = useState<Activity[]>()
+  const [sessions, setSessions] = useState<SessionSummary[]>([])
+  const [session, setSession] = useState<SessionSummary>()
   const [error, setError] = useState<string | null>(null)
-  const [shared, setShared] = useState(false)
+  const [publicOrigin, setPublicOrigin] = useState(window.location.origin)
+  const [canShare, setCanShare] = useState(false)
+  const [shareError, setShareError] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [sharedCode, setSharedCode] = useState<string>()
+  const actionPending = useRef(false)
 
-  if (loading) return <PageLoader />
-
-  const join = (e: FormEvent) => {
-    e.preventDefault()
-    const c = code.trim().toUpperCase()
-    if (c) navigate(`/join/${c}`)
-  }
-
-  if (!teacher) {
-    return (
-      <main className="embed embed--panel">
-        <div className="embed-card">
-          <div className="brand">
-            <Logo size={30} /> QuizFlow
-          </div>
-          <form className="stack" onSubmit={join}>
-            <label htmlFor="teams-code">Code de la session</label>
-            <input id="teams-code" className="input embed-code" maxLength={6} autoComplete="off" placeholder="ABC123" value={code} onChange={(e) => setCode(e.target.value)} />
-            <button className="btn btn-primary" disabled={!code.trim()}>
-              Rejoindre
-            </button>
-          </form>
-          <Link className="small" to="/login?next=/teams">
-            Pour animer une session, connectez-vous
-          </Link>
-        </div>
-      </main>
-    )
-  }
-
-  const launch = async (id: string) => {
-    setBusyId(id)
+  async function perform(id: string, action: () => Promise<void>) {
+    if (actionPending.current) return
+    actionPending.current = true
+    setBusy(id)
     setError(null)
     try {
-      setSession(await api.launchSession(id))
-    } catch (e) {
-      setError(errorMessage(e))
+      await action()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : errorMessage(cause))
     } finally {
-      setBusyId(null)
+      actionPending.current = false
+      setBusy(null)
     }
   }
 
-  /** Affiche la page « Rejoindre » sur l'écran de la réunion : chaque participant répond depuis Teams. */
-  const shareToStage = async (s: TeacherSessionView) => {
-    setError(null)
-    const sdk = await teams()
-    if (!sdk) return setError('Disponible seulement dans une réunion Teams.')
-    sdk.meeting.shareAppContentToStage((err) => {
-      if (err) setError('Teams a refusé le partage. Ouvrez QuizFlow dans le panneau de la réunion, puis réessayez.')
-      else setShared(true)
-    }, `${window.location.origin}/join/${s.code}?host=teams`)
+  useEffect(() => {
+    if (!teacher) return
+    let current = true
+    void api.listActivities().then(list => {
+      if (current) setActivities(list)
+    }).catch(cause => { if (current) { setActivities([]); setError(errorMessage(cause)) } })
+    void api.listSessions('active').then(list => {
+      if (current) setSessions(list)
+    }).catch(cause => { if (current) setError(errorMessage(cause)) })
+    void api.publicConfig().then(config => {
+      if (current) setPublicOrigin(config.publicUrl || window.location.origin)
+    }).catch(() => undefined)
+    return () => { current = false }
+  }, [teacher])
+
+  useEffect(() => {
+    if (!session) return
+    let current = true
+    void teamsAdapter.getCapabilities()
+      .then(result => {
+        if (!current) return
+        setCanShare(result.shareToStage)
+        setShareError(result.shareToStage ? null : 'Le partage sur la scène dépend de votre rôle et de la réunion Teams.')
+      })
+      .catch(cause => {
+        if (!current) return
+        setCanShare(false)
+        setShareError(cause instanceof Error ? cause.message : errorMessage(cause))
+      })
+    return () => { current = false }
+  }, [session])
+
+  function openSession(value: SessionSummary) {
+    setCanShare(false)
+    setShareError(null)
+    setSession(value)
   }
+
+  function signIn(event: FormEvent) {
+    event.preventDefault()
+    void perform('login', async () => {
+      await teamsAdapter.authenticate(() => login(email.trim(), password))
+      setPassword('')
+    })
+  }
+
+  function launch(id: string) {
+    void perform(id, async () => {
+      const active = await api.listSessions('active')
+      const existing = active.find(item => item.activityId === id)
+      if (existing) {
+        setSessions(active)
+        openSession(existing)
+        return
+      }
+      const created = await api.launchSession(id)
+      setSessions([created, ...active])
+      openSession(created)
+    })
+  }
+
+  function signOut() {
+    logout()
+    setActivities(undefined)
+    setSessions([])
+    setSession(undefined)
+    setSharedCode(undefined)
+  }
+
+  if (loading) return <PageLoader />
+  const participationCode = code.trim().toUpperCase()
+  const publicLink = session ? publicJoinUrl(publicOrigin, window.location.origin, session.code) : undefined
 
   return (
     <main className="embed embed--panel">
       <div className="embed-card">
-        <div className="brand">
-          <Logo size={30} /> QuizFlow
-        </div>
+        <div className="brand"><Logo size={30} /> QuizFlow</div>
         <ErrorAlert message={error} />
-        {session ? (
+        {!teacher ? (
           <>
-            <p className="muted small">Code de la session</p>
-            <p className="embed-big-code">{session.code}</p>
-            <button type="button" className="btn btn-primary" onClick={() => shareToStage(session)}>
-              {shared ? 'Affiché pour tous ✓' : 'Afficher pour tous les participants'}
-            </button>
-            <button type="button" className="btn btn-outline" onClick={() => navigate(`/sessions/${session.id}/live`)}>
-              Piloter la session
-            </button>
+            <h1 className="embed-title">Participer</h1>
+            <form className="stack" onSubmit={event => {
+              event.preventDefault()
+              if (/^[A-Z0-9]{6}$/.test(participationCode)) window.location.assign(TEAMS_STAGE_BASE + '/join/' + participationCode)
+            }}>
+              <label htmlFor="teams-code">Code de la session</label>
+              <input id="teams-code" className="input embed-code" maxLength={6} autoComplete="off" value={code} onChange={event => setCode(event.target.value)} />
+              <button className="btn btn-primary" disabled={!/^[A-Z0-9]{6}$/.test(participationCode)}>Rejoindre</button>
+            </form>
+            <details className="office-alternative">
+              <summary>Animer une session</summary>
+              <form className="stack office-email-form" onSubmit={signIn}>
+                <label htmlFor="teams-email">E-mail QuizFlow</label>
+                <input id="teams-email" className="input" type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} />
+                <label htmlFor="teams-password">Mot de passe</label>
+                <input id="teams-password" className="input" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} />
+                <button type="submit" className="btn btn-primary" disabled={!!busy}>Se connecter</button>
+              </form>
+            </details>
+          </>
+        ) : session && publicLink ? (
+          <>
+            <h1 className="embed-title">{session.activityTitle}</h1>
+            <p aria-label="Code de participation" className="embed-big-code">{session.code}</p>
+            <QRCodeSVG value={publicLink} size={136} title="QR code de participation" />
+            <a className="btn btn-outline" href={publicLink} target="_blank" rel="noreferrer">Ouvrir le lien de participation</a>
+            <ErrorAlert message={shareError} />
+            <button type="button" className="btn btn-primary" disabled={!canShare || !!busy} onClick={() => {
+              void perform('share', async () => {
+                await teamsAdapter.shareSession({ code: session.code })
+                setSharedCode(session.code)
+              })
+            }}>{busy === 'share' ? 'Partage en cours…' : 'Partager sur la scène'}</button>
+            {sharedCode === session.code && <p role="status">Demande de partage acceptée par Teams.</p>}
+            <Link className="btn btn-outline" to={'/teams/sessions/' + session.id + '/live'}>Piloter la session</Link>
+            <button className="btn btn-ghost" type="button" onClick={() => setSession(undefined)}>Retour aux activités</button>
           </>
         ) : (
           <>
-            <h1 className="embed-title">Lancer une activité</h1>
-            <ActivityPicker action="Lancer" busyId={busyId} onPick={(a) => launch(a.id)} />
+            <h1 className="embed-title">Mes activités</h1>
+            <Link className="btn btn-primary" to="/teams/activities/new?type=QUIZ">Créer un quiz</Link>
+            <Link className="btn btn-outline" to="/teams/activities/new?type=SONDAGE">Créer un sondage</Link>
+            {sessions.length > 0 && (
+              <>
+                <h2 className="embed-subtitle">Sessions en cours</h2>
+                <ul className="embed-list">
+                  {sessions.map(value => <li key={value.id}>
+                    <span><strong>{value.activityTitle}</strong><small>{value.code}</small></span>
+                    <button className="btn btn-outline btn-sm" type="button" onClick={() => openSession(value)}>Reprendre</button>
+                  </li>)}
+                </ul>
+              </>
+            )}
+            {!activities ? <PageLoader /> : activities.length === 0 ? (
+              <p>Aucune activité. Créez votre premier quiz ou sondage.</p>
+            ) : (
+              <ul className="embed-list teams-activities">
+                {activities.map(activity => (
+                  <li key={activity.id}>
+                    <div className="teams-activity__heading">
+                      <strong>{activity.title || 'Sans titre'}</strong>
+                      <small className="muted">{typeLabel[activity.type]} · {statusLabel[activity.status]}</small>
+                      {activity.id === savedActivityId && <small role="status">Activité enregistrée</small>}
+                    </div>
+                    <div className="teams-activity__actions">
+                      <Link className="btn btn-outline btn-sm" to={'/teams/activities/' + activity.id + '/edit'}>
+                        {activity.status === 'ARCHIVEE' ? 'Consulter' : 'Modifier'}
+                      </Link>
+                      {activity.status === 'PRETE' && (
+                        <button type="button" className="btn btn-primary btn-sm" disabled={!!busy} onClick={() => launch(activity.id)}>
+                          {busy === activity.id ? 'Ouverture…' : 'Lancer'}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </>
         )}
+        {teacher && <button className="btn btn-ghost btn-sm" type="button" disabled={!!busy} onClick={signOut}>Se déconnecter</button>}
       </div>
     </main>
   )
+}
+
+export default function TeamsPage() {
+  return <TeamsHost><TeamsWorkspace /></TeamsHost>
 }

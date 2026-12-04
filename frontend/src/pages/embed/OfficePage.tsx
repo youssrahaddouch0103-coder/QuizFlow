@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../../api/api'
 import { errorMessage } from '../../lib/uiErrors'
-import type { Activity } from '../../api/types'
+import type { Activity, SessionSummary } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { officeSession } from '../../auth/officeSession'
 import { ErrorAlert, Logo, PageLoader } from '../../components/ui'
-import { hasPowerPointHostHint, office } from '../../lib/embed'
+import { hasPowerPointHostHint } from '../../lib/embed'
 import ActivityPicker from './ActivityPicker'
-import { readSlideActivity, saveSlideActivity, type SlideActivity } from '../../lib/officeActivity'
+import { observePowerPoint } from '../../lib/officePowerPoint'
+import { readContentSlide, saveSlideActivity, type SlideActivity } from '../../lib/officeActivity'
 import OfficeGoogleLogin from './OfficeGoogleLogin'
 import OfficeEmailLogin from './OfficeEmailLogin'
 import './Embed.css'
 
-type Office = Awaited<ReturnType<typeof office>>
+type ContentSlide = Awaited<ReturnType<typeof readContentSlide>>
 type OfficeReturn = { linked: SlideActivity; savedToSlide: boolean }
 
 /**
@@ -25,21 +26,39 @@ export default function OfficePage() {
   const { teacher, loading, logout } = useAuth()
   const navigate = useNavigate()
   const returned = useLocation().state as OfficeReturn | null
-  const [sdk, setSdk] = useState<Office | undefined>(undefined)
-  const [linked, setLinked] = useState<SlideActivity | null>(returned?.linked ?? null)
+  const [slide, setSlide] = useState<ContentSlide>()
+  const [previewLink, setPreviewLink] = useState<SlideActivity | null>(returned?.linked ?? null)
+  const [activeSessions, setActiveSessions] = useState<SessionSummary[]>([])
+  const requestSequence = useRef(0)
   const [choosing, setChoosing] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [signingOut, setSigningOut] = useState(false)
 
-  useEffect(() => {
-    void office().then((o) => {
-      setSdk(o)
-    })
-    if (!returned?.linked) void readSlideActivity().then(setLinked).catch(() => undefined)
-  }, [returned])
+  const refresh = useCallback(async () => {
+    const sequence = ++requestSequence.current
+    const current = await readContentSlide()
+    if (sequence === requestSequence.current) setSlide(current)
+  }, [])
 
-  if (loading || sdk === undefined) return <PageLoader />
+  useEffect(() => {
+    const update = () => void refresh().catch(() => {
+      setError('QuizFlow ne peut pas lire la liaison de cette diapositive.')
+      setSlide({ sdk: null, view: 'unknown', selected: null, proposal: null, activity: null })
+    })
+    update()
+    const stop = observePowerPoint(update)
+    return () => {
+      requestSequence.current = requestSequence.current + 1
+      stop()
+    }
+  }, [refresh])
+
+  if (loading || !slide) return <PageLoader />
+
+  const { sdk, view, proposal } = slide
+  const linked = sdk ? slide.activity : previewLink
+  const canEdit = view !== 'read'
 
   if (!teacher) {
     return (
@@ -60,15 +79,28 @@ export default function OfficePage() {
     )
   }
 
-  const link = (a: Activity) => {
+  const link = async (id: string) => {
+    if (busyId || !canEdit) return
     setError(null)
-    const value = { id: a.id, title: a.title || 'Sans titre' }
-    setLinked(value)
-    setChoosing(false)
-    if (sdk) {
-      void saveSlideActivity(value).then((ok) => {
-        if (!ok) setError('Activité sélectionnée pour cette séance. PowerPoint n’a pas pu enregistrer le choix.')
-      }).catch(() => setError('PowerPoint n’a pas pu enregistrer le choix.'))
+    setBusyId(id)
+    try {
+      const activity = await api.getActivity(id)
+      if (activity.status !== 'PRETE') throw new Error('Cette activité doit être prête avant de l’associer.')
+      const value = { id: activity.id, title: activity.title || 'Sans titre' }
+      if (sdk) {
+        const saved = await saveSlideActivity(value, slide.selected)
+        if (!saved) throw new Error('PowerPoint n’a pas enregistré la liaison. Vérifiez la sélection et réessayez.')
+        await refresh()
+        if (returned) navigate('/office', { replace: true })
+      } else {
+        setPreviewLink(value)
+      }
+      setActiveSessions([])
+      setChoosing(false)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : errorMessage(err))
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -76,10 +108,14 @@ export default function OfficePage() {
     setBusyId(id)
     setError(null)
     try {
+      const existing = (await api.listSessions('active')).filter((session) => session.activityId === id)
+      setActiveSessions(existing)
+      if (existing.length) return
       const session = await api.launchSession(id)
       navigate(`/office/sessions/${session.id}/live`)
     } catch (e) {
       setError(errorMessage(e))
+    } finally {
       setBusyId(null)
     }
   }
@@ -108,29 +144,50 @@ export default function OfficePage() {
           : sdk && returned && !returned.savedToSlide
             ? 'PowerPoint n’a pas pu enregistrer le quiz dans cette présentation.'
             : null)} />
-        {linked && !choosing ? (
+        {proposal && !choosing ? (
+          <>
+            <h1 className="embed-title">{proposal.state === 'copied' ? 'Diapositive dupliquée' : 'Activité préparée'}</h1>
+            <p>{proposal.state === 'copied'
+              ? 'Confirmez l’activité de cette copie ou choisissez-en une autre.'
+              : 'Confirmez l’activité préparée dans le panneau QuizFlow.'}</p>
+            <button className="btn btn-primary" type="button" disabled={!!busyId} onClick={() => void link(proposal.activityId)}>
+              {proposal.state === 'copied' ? 'Conserver cette activité' : 'Confirmer la liaison'}
+            </button>
+            <button className="btn btn-ghost btn-sm" type="button" disabled={!!busyId} onClick={() => setChoosing(true)}>
+              Choisir une autre activité
+            </button>
+          </>
+        ) : linked && !choosing ? (
           <>
             <h1 className="embed-title">{linked.title}</h1>
             <button type="button" className="btn btn-primary btn-lg" disabled={!!busyId} onClick={() => launch(linked.id)}>
               {busyId ? 'Lancement…' : 'Lancer la session'}
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setChoosing(true)}>
-              Changer d’activité
-            </button>
-            <Link className="btn btn-outline" to="/office/activities/new?type=QUIZ">Créer un autre quiz</Link>
-            {sdk && <p className="muted small">Enregistrez la présentation pour retrouver cette activité à la prochaine ouverture.</p>}
+            {activeSessions.filter((session) => session.activityId === linked.id).map((session) => (
+              <Link key={session.id} className="btn btn-outline" to={`/office/sessions/${session.id}/live`}>Reprendre {session.code}</Link>
+            ))}
+            {canEdit && (
+              <>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setChoosing(true)}>Changer d’activité</button>
+                <Link className="btn btn-outline" to="/office/activities/new?type=QUIZ">Créer un autre quiz</Link>
+                {sdk && <p className="muted small">Enregistrez la présentation pour retrouver cette activité à la prochaine ouverture.</p>}
+              </>
+            )}
           </>
-        ) : (
+        ) : canEdit ? (
           <>
             <h1 className="embed-title">Activité de cette diapositive</h1>
+            {sdk && returned && !returned.savedToSlide && (
+              <button type="button" className="btn btn-outline" disabled={!!busyId} onClick={() => void link(returned.linked.id)}>Réessayer la liaison</button>
+            )}
             <Link className="btn btn-primary" to="/office/activities/new?type=QUIZ">Créer un quiz</Link>
             <Link className="btn btn-outline" to="/office/activities/new?type=SONDAGE">Créer un sondage</Link>
             <h2 className="embed-subtitle">Activités existantes</h2>
-            <ActivityPicker action="Choisir" onPick={link} emptyMessage="Aucune activité prête. Créez un quiz dans cette diapositive pour commencer." />
+            <ActivityPicker action="Choisir" busyId={busyId} onPick={(activity: Activity) => void link(activity.id)} emptyMessage="Aucune activité prête. Créez un quiz dans cette diapositive pour commencer." />
             {!sdk && !hasPowerPointHostHint && <p className="muted small">Hors de PowerPoint, le choix n’est pas enregistré.</p>}
           </>
-        )}
-        <button className="btn btn-ghost btn-sm" type="button" disabled={signingOut} onClick={() => void signOut()}>Se déconnecter</button>
+        ) : <p>Associez une activité en mode édition.</p>}
+        {canEdit && <button className="btn btn-ghost btn-sm" type="button" disabled={signingOut} onClick={() => void signOut()}>Se déconnecter</button>}
       </div>
     </main>
   )

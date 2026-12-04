@@ -431,6 +431,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="landing-footer">
+        <Link className="small" to="/integrations/powerpoint">QuizFlow pour PowerPoint</Link>
         <div className="landing-wrap landing-footer__inner">
           <span className="brand landing-brand">
             <Logo size={26} /> QuizFlow

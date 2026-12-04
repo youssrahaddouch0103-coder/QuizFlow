@@ -13,12 +13,18 @@ import LiveSessionPage from './pages/teacher/LiveSessionPage'
 import ResultsPage from './pages/teacher/ResultsPage'
 import { useAuth } from './auth/AuthContext'
 import { PageLoader } from './components/ui'
+import { isTeamsStageRoute } from './integrations/teams/teamsRoutes'
 
 // Pages pour PowerPoint et Teams : chargées seulement quand on les ouvre.
+const PowerPointPane = lazy(() => import('./pages/embed/powerpoint/PowerPointPane'))
+const PowerPointIntegrationPage = lazy(() => import('./pages/embed/powerpoint/PowerPointIntegrationPage'))
 const OfficePage = lazy(() => import('./pages/embed/OfficePage'))
 const OfficeGooglePage = lazy(() => import('./pages/embed/OfficeGooglePage'))
 const TeamsPage = lazy(() => import('./pages/embed/TeamsPage'))
 const TeamsConfigPage = lazy(() => import('./pages/embed/TeamsConfigPage'))
+const TeamsHost = lazy(() => import('./integrations/teams/TeamsHost'))
+const TeamsStage = lazy(() => import('./integrations/teams/TeamsStage'))
+const TeamsInformationPage = lazy(() => import('./integrations/teams/TeamsInformationPage'))
 
 function RequireTeacher({ children, loginPath = '/login' }: { children: React.ReactNode; loginPath?: string }) {
   const { teacher, loading } = useAuth()
@@ -27,6 +33,10 @@ function RequireTeacher({ children, loginPath = '/login' }: { children: React.Re
 }
 
 export default function App() {
+  if (isTeamsStageRoute(window.location.pathname)) {
+    return <Suspense fallback={<PageLoader />}><TeamsStage /></Suspense>
+  }
+
   return (
     <Routes>
       {/* Page d'accueil publique */}
@@ -57,7 +67,15 @@ export default function App() {
         <Route path="/sessions/:id/results" element={<ResultsPage />} />
       </Route>
 
-      {/* Microsoft : complément PowerPoint et application Teams */}
+      <Route path="/integrations/powerpoint" element={<Suspense fallback={<PageLoader />}><PowerPointIntegrationPage /></Suspense>} />
+
+      {/* Microsoft : compléments PowerPoint et application Teams */}
+      <Route path="/office/panel" element={<Suspense fallback={<PageLoader />}><PowerPointPane /></Suspense>} />
+      <Route path="/office/panel/register" element={<RegisterPage inPane />} />
+      <Route path="/office/panel/forgot-password" element={<PasswordResetPage inPane />} />
+      <Route path="/office/panel/activities/new" element={<RequireTeacher loginPath="/office/panel"><ActivityEditorPage inPane /></RequireTeacher>} />
+      <Route path="/office/panel/activities/:id/edit" element={<RequireTeacher loginPath="/office/panel"><ActivityEditorPage inPane /></RequireTeacher>} />
+      <Route path="/office/panel/sessions/:id/live" element={<RequireTeacher loginPath="/office/panel"><LiveSessionPage inPane /></RequireTeacher>} />
       <Route path="/office" element={<Suspense fallback={<PageLoader />}><OfficePage /></Suspense>} />
       <Route path="/office/activities/new" element={<RequireTeacher loginPath="/office"><ActivityEditorPage inOffice /></RequireTeacher>} />
       <Route path="/office/activities/:id/edit" element={<RequireTeacher loginPath="/office"><ActivityEditorPage inOffice /></RequireTeacher>} />
@@ -66,6 +84,11 @@ export default function App() {
       <Route path="/office/connexion" element={<Suspense fallback={<PageLoader />}><OfficeGooglePage /></Suspense>} />
       <Route path="/teams" element={<Suspense fallback={<PageLoader />}><TeamsPage /></Suspense>} />
       <Route path="/teams/config" element={<Suspense fallback={<PageLoader />}><TeamsConfigPage /></Suspense>} />
+      <Route path="/teams/privacy" element={<Suspense fallback={<PageLoader />}><TeamsInformationPage type="privacy" /></Suspense>} />
+      <Route path="/teams/terms" element={<Suspense fallback={<PageLoader />}><TeamsInformationPage type="terms" /></Suspense>} />
+      <Route path="/teams/activities/new" element={<Suspense fallback={<PageLoader />}><TeamsHost><RequireTeacher loginPath="/teams"><ActivityEditorPage panePath="/teams" /></RequireTeacher></TeamsHost></Suspense>} />
+      <Route path="/teams/activities/:id/edit" element={<Suspense fallback={<PageLoader />}><TeamsHost><RequireTeacher loginPath="/teams"><ActivityEditorPage panePath="/teams" /></RequireTeacher></TeamsHost></Suspense>} />
+      <Route path="/teams/sessions/:id/live" element={<Suspense fallback={<PageLoader />}><TeamsHost><RequireTeacher loginPath="/teams"><LiveSessionPage panePath="/teams" /></RequireTeacher></TeamsHost></Suspense>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

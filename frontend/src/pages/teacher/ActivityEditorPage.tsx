@@ -10,6 +10,7 @@ import AiPanel from './AiPanel'
 import ActivitySymbol from '../../components/ActivitySymbol'
 import { uiText } from '../../lib/uiText'
 import { saveSlideActivity } from '../../lib/officeActivity'
+import { readOfficeView, readSelectedSlide } from '../../lib/officePowerPoint'
 import './ActivityEditorPage.css'
 import './ActivityEditorPolish.css'
 import QuestionNavigator from './QuestionNavigator'
@@ -52,11 +53,13 @@ const toDraft = (q: Question): DraftQuestion => ({
   choices: q.choices.map((c) => ({ uid: uid(), id: c.id, label: c.label ?? '', correct: c.correct })),
 })
 
-export default function ActivityEditorPage({ inOffice = false }: { inOffice?: boolean }) {
+export default function ActivityEditorPage({ inOffice = false, inPane = false, panePath }: { inOffice?: boolean; inPane?: boolean; panePath?: string }) {
   const { id } = useParams()
   const navigate = useNavigate()
-  const returnPath = inOffice ? '/office' : '/dashboard'
-  const editPrefix = inOffice ? '/office' : ''
+  const panel = panePath ?? (inPane ? '/office/panel' : undefined)
+  const officeLayout = inOffice || !!panel
+  const returnPath = panel ?? (inOffice ? '/office' : '/dashboard')
+  const editPrefix = panel ?? (inOffice ? '/office' : '')
   const isNew = !id
   const [params] = useSearchParams()
   // Quiz : questions à choix avec bonnes réponses. Sondage : tous les types de questions.
@@ -205,14 +208,19 @@ export default function ActivityEditorPage({ inOffice = false }: { inOffice?: bo
       })),
     }
     try {
+      const selected = inOffice && await readOfficeView() === 'edit' ? await readSelectedSlide().catch(() => null) : null
       const result = isNew ? await api.createActivity(body) : await api.updateActivity(id!, body)
       setSaved(result)
       setQuestions(result.questions.map(toDraft))
       setDirty(false)
       if (inOffice && result.status === 'PRETE') {
         const linked = { id: result.id, title: result.title || 'Sans titre' }
-        const savedToSlide = await saveSlideActivity(linked).catch(() => false)
+        const savedToSlide = await saveSlideActivity(linked, selected).catch(() => false)
         navigate('/office', { replace: true, state: { linked, savedToSlide } })
+        return
+      }
+      if (panel) {
+        navigate(returnPath, { replace: true, state: { previewId: result.id } })
         return
       }
       if (isNew) navigate(`${editPrefix}/activities/${result.id}/edit`, { replace: true })
@@ -269,30 +277,30 @@ export default function ActivityEditorPage({ inOffice = false }: { inOffice?: bo
   if (loading) return <PageLoader />
 
   return (
-    <div className={inOffice ? "stack activity-editor office-editor" : "stack activity-editor"} style={{ gap: 20 }}>
+    <div className={officeLayout ? "stack activity-editor office-editor" : "stack activity-editor"} style={{ gap: 20 }}>
       <h1 className="sr-only">{isNew ? (quiz ? uiText.actions.createQuiz : uiText.actions.createPoll) : 'Modifier l’activité'}</h1>
       {(() => {
         const actions = (
           <div className="editor-topbar">
             <Link to={returnPath} className="editor-topbar__back">
-              {inOffice ? '← Diapositive' : '← Mes activités'}
+              {panel ? '← Panneau QuizFlow' : inOffice ? '← Diapositive' : '← Mes activités'}
             </Link>
             <span className="spacer" />
             {saved && <StatusBadge status={saved.status} />}
             {dirty && <span className="badge badge-warning">Non enregistré</span>}
             {!readOnly && (
               <button className="btn btn-outline btn-sm" onClick={save} disabled={busy}>
-                {busy ? 'Enregistrement…' : inOffice ? 'Enregistrer et insérer' : 'Enregistrer'}
+                {busy ? 'Enregistrement…' : inOffice ? 'Enregistrer et associer' : 'Enregistrer'}
               </button>
             )}
-            {!inOffice && saved && saved.status !== 'ARCHIVEE' && (
+            {!officeLayout && saved && saved.status !== 'ARCHIVEE' && (
               <button className="btn btn-primary btn-sm" onClick={launch} disabled={busy || !canLaunch} title={launchHint ?? undefined}>
                 {uiText.actions.launchSession}
               </button>
             )}
           </div>
         )
-        return inOffice ? actions : headerSlot ? createPortal(actions, headerSlot) : null
+        return officeLayout ? actions : headerSlot ? createPortal(actions, headerSlot) : null
       })()}
       {saved && saved.status !== 'ARCHIVEE' && launchHint && <p className="editor-launch-hint">{launchHint}</p>}
 
@@ -416,7 +424,7 @@ export default function ActivityEditorPage({ inOffice = false }: { inOffice?: bo
           </button>
           {!readOnly && (
             <button type="button" className="btn btn-primary btn-lg editor-save-bottom" onClick={save} disabled={busy}>
-              {busy ? 'Enregistrement…' : inOffice ? 'Enregistrer et insérer' : 'Enregistrer'}
+              {busy ? 'Enregistrement…' : inOffice ? 'Enregistrer et associer' : 'Enregistrer'}
             </button>
           )}
         </fieldset>

@@ -11,7 +11,7 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
           const request = req as typeof req & { url?: string }
-          if (request.url?.match(/^\/office(?:\?|$|\/(?:activities|sessions)\/)/)) {
+          if (request.url?.match(/^\/office(?:[?]|$|\/(?:activities|sessions|panel)(?:[?]|\/|$))/)) {
             const query = request.url.indexOf('?')
             request.url = '/office.html' + (query === -1 ? '' : request.url.slice(query))
           } else {

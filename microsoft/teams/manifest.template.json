@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.17",
-  "version": "1.0.0",
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.21/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.21",
+  "version": "1.0.1",
   "id": "04378981-9d77-4965-b54a-2a7a17c85f7a",
   "developer": {
     "name": "ENSAM Meknès - QuizFlow",
     "websiteUrl": "{{ORIGIN}}/",
-    "privacyUrl": "{{ORIGIN}}/",
-    "termsOfUseUrl": "{{ORIGIN}}/"
+    "privacyUrl": "{{ORIGIN}}/teams/privacy",
+    "termsOfUseUrl": "{{ORIGIN}}/teams/terms"
   },
   "name": { "short": "QuizFlow", "full": "QuizFlow - quiz et sondages en direct" },
   "description": {
@@ -18,19 +18,18 @@
   "accentColor": "#1B2A4A",
   "configurableTabs": [
     {
-      "configurationUrl": "{{ORIGIN}}/teams/config?host=teams",
+      "configurationUrl": "{{ORIGIN}}/teams/config",
       "canUpdateConfiguration": true,
-      "scopes": ["team", "groupChat"],
-      "context": ["channelTab", "privateChatTab", "meetingChatTab", "meetingDetailsTab", "meetingSidePanel", "meetingStage"]
+      "scopes": ["groupChat"],
+      "context": ["meetingChatTab", "meetingDetailsTab", "meetingSidePanel", "meetingStage"]
     }
   ],
-  "permissions": ["identity"],
+  "meetingExtensionDefinition": { "supportsCustomShareToStage": true },
   "validDomains": ["{{HOST}}"],
   "authorization": {
     "permissions": {
       "resourceSpecific": [
-        { "name": "MeetingStage.Write.Chat", "type": "Delegated" },
-        { "name": "ChannelMeetingStage.Write.Group", "type": "Delegated" }
+        { "name": "MeetingStage.Write.Chat", "type": "Delegated" }
       ]
     }
   }

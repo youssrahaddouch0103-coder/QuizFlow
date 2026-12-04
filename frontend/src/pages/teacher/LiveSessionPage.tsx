@@ -36,11 +36,13 @@ function writePref(key: string, value: number) {
 }
 
 /** Écran projeté par l'enseignant pendant le cours (W3 à W6). */
-export default function LiveSessionPage({ inOffice = false }: { inOffice?: boolean }) {
+export default function LiveSessionPage({ inOffice = false, inPane = false, panePath }: { inOffice?: boolean; inPane?: boolean; panePath?: string }) {
   const { id } = useParams()
   const navigate = useNavigate()
-  const returnPath = inOffice ? '/office' : '/dashboard'
-  const returnLabel = inOffice ? 'Retour à la diapositive' : 'Retour aux activités'
+  const panel = panePath ?? (inPane ? '/office/panel' : undefined)
+  const officeLayout = inOffice || !!panel
+  const returnPath = panel ?? (inOffice ? '/office' : '/dashboard')
+  const returnLabel = panel ? 'Retour au panneau' : inOffice ? 'Retour à la diapositive' : 'Retour aux activités'
   const [view, setView] = useState<TeacherSessionView | null>(null)
   const [results, setResults] = useState<ResultsView | null>(null)
   const [publicUrl, setPublicUrl] = useState<string>(window.location.origin)
@@ -209,7 +211,7 @@ export default function LiveSessionPage({ inOffice = false }: { inOffice?: boole
   const applySessionAction = (action: 'end' | 'cancel') =>
     void act(action === 'end' ? () => api.endSession(view.id) : () => api.cancelSession(view.id))
   const confirmSessionAction = (action: 'end' | 'cancel') => {
-    if (inOffice) {
+    if (officeLayout) {
       setConfirmation(action)
     } else if (window.confirm(action === 'end' ? endPrompt : cancelPrompt)) {
       applySessionAction(action)
@@ -236,7 +238,7 @@ export default function LiveSessionPage({ inOffice = false }: { inOffice?: boole
   )
 
   return (
-    <div className={inOffice ? "presenter presenter--office" : "presenter"}>
+    <div className={officeLayout ? "presenter presenter--office" : "presenter"}>
       <div className="presenter-bar">
         {inOffice && active ? (
           <span className="brand"><Logo /> QuizFlow</span>
@@ -446,9 +448,11 @@ export default function LiveSessionPage({ inOffice = false }: { inOffice?: boole
               {returnLabel}
             </Link>
             <span className="spacer" />
-            <Link className="btn btn-primary" to={`${inOffice ? '/office' : ''}/sessions/${view.id}/results`}>
-              {uiText.actions.viewResults}
-            </Link>
+            {!panel && (
+              <Link className="btn btn-primary" to={`${inOffice ? '/office' : ''}/sessions/${view.id}/results`}>
+                {uiText.actions.viewResults}
+              </Link>
+            )}
           </>
         )}
         {view.state === 'ANNULEE' && (

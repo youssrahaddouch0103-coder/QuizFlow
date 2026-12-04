@@ -1,0 +1,16 @@
+.teams-activities li {
+  display: grid;
+  gap: 8px;
+}
+
+.teams-activity__heading {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.teams-activity__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

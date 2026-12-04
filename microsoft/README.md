@@ -49,36 +49,24 @@ Avec PowerPoint en ligne (office.com) : **Accueil > Compléments > Plus de param
 
 ## 3. Application Teams
 
-### a) Ouvrir un tunnel (à chaque séance)
+### Préparer le paquet
+
+Déployez QuizFlow sur une origine HTTPS accessible aux comptes de test et configurez la même adresse dans `PUBLIC_URL` pour les QR codes et liens externes. Vérifiez que le proxy transmet aussi les connexions WSS vers `/ws`.
+
+La génération Teams peut se faire indépendamment des manifestes PowerPoint.
 
 ```powershell
-winget install --id Cloudflare.cloudflared      # une seule fois
-cloudflared tunnel --url http://localhost:3000
+python microsoft/teams/package.py https://quizflow.example.org
+python microsoft/teams/package.py https://quizflow.example.org --check
 ```
 
-Laissez cette fenêtre ouverte. Elle affiche une adresse comme `https://abcd-efgh.trycloudflare.com`.
-Cette adresse change à chaque lancement du tunnel.
+Remplacez l’adresse d’exemple par celle du serveur de test. Le ZIP `microsoft/out/quizflow-teams.zip` contient le manifeste et les deux icônes. Pour vérifier également le schéma JSON, fournissez `--schema` avec une copie du schéma Microsoft correspondant à la version du manifeste. Le package demande `MeetingStage.Write.Chat` en délégué pour les réunions Teams hors canal.
 
-Bonus : avec cette adresse, les téléphones peuvent rejoindre QuizFlow depuis n'importe quel réseau, et le scan
-du QR code par la caméra marche, puisque c'est du HTTPS.
+### Installer et tester
 
-### b) Créer le paquet Teams (dans une autre fenêtre PowerShell)
+1. Importez le ZIP dans le [portail développeur Teams](https://dev.teams.microsoft.com/) et lancez sa validation. Le compte et le tenant doivent autoriser les applications personnalisées.
+2. Dans Teams, ajoutez QuizFlow à une réunion planifiée hors canal. Ouvrez son panneau de réunion, connectez-vous avec un compte QuizFlow de test et créez un quiz ou sélectionnez-en un.
+3. Lancez la session, partagez-la sur la scène et rejoignez depuis un deuxième compte Teams. Un troisième participant peut utiliser le QR code ou le lien. Dans le panneau animateur, ouvrez la question, recueillez les réponses, puis vérifiez les résultats.
+4. Vérifiez qu’un participant Teams dépourvu du droit de partager reçoit l’option de participation et que l’animateur peut reprendre une session active. Testez aussi une déconnexion réseau puis la resynchronisation.
 
-```powershell
-node microsoft/build.mjs abcd-efgh.trycloudflare.com
-```
-
-Le fichier `microsoft\out\quizflow-teams.zip` est créé.
-
-### c) Installer dans Teams
-
-1. Teams, puis **Applications > Gérer vos applications > Charger une application > Charger une application personnalisée**, et choisissez le .zip.
-2. Ouvrez une **réunion planifiée**, puis **Applications (+) > QuizFlow > Enregistrer**. QuizFlow apparaît dans le panneau de la réunion.
-3. L'enseignant se connecte et clique sur **Lancer**, puis sur **Afficher pour tous les participants** : la page pour rejoindre s'affiche sur l'écran de la réunion, et chacun répond dans Teams.
-4. **Piloter la session** ouvre l'écran de l'enseignant (questions suivantes, résultats).
-
-Si le menu « Charger une application personnalisée » n'apparaît pas, c'est que le compte Microsoft 365 de l'école
-bloque les applications personnalisées. Il faut alors demander au service informatique, ou utiliser un autre compte
-Microsoft 365 qui les autorise.
-
-Quand l'adresse du tunnel change, refaites les étapes b) et c). Dans Teams, utilisez **Mettre à jour** sur l'application.
+Un tunnel éphémère peut convenir à un test isolé. En cas de changement de domaine, mettez à jour `PUBLIC_URL`, regénérez le ZIP et mettez à jour l’application Teams. Le test en tenant, le déploiement privé et la publication dans le Teams Store sont des étapes distinctes. Les pages de confidentialité et de conditions livrées ici décrivent le test et doivent être validées avec l’éditeur de l’application avant une publication officielle.
