@@ -1,4 +1,7 @@
 // Petit client HTTP : ajoute le jeton, transforme les erreurs du backend en ApiError.
+import { isOfficePresentation } from '../lib/officeRoutes'
+import { isTeamsRoute } from '../integrations/teams/teamsRoutes'
+import { isMeetRoute } from '../integrations/meet/meetRoutes'
 
 export class ApiError extends Error {
   status: number
@@ -14,16 +17,23 @@ export class ApiError extends Error {
 }
 
 const TOKEN_KEY = 'quizflow.token'
+let memoryToken: string | null = null
+const usesEmbeddedToken = (pathname: string) => isTeamsRoute(pathname) || isMeetRoute(pathname)
+const isEmbeddedDocument = typeof window !== 'undefined' && usesEmbeddedToken(window.location.pathname)
+const usesMemoryToken = () => isEmbeddedDocument || usesEmbeddedToken(window.location.pathname) || isOfficePresentation()
 
 export const tokenStore = {
   get(): string | null {
+    if (usesMemoryToken()) return memoryToken
     try {
       return localStorage.getItem(TOKEN_KEY)
     } catch {
-      return null
+      return memoryToken
     }
   },
   set(token: string | null) {
+    memoryToken = token
+    if (usesMemoryToken()) return
     try {
       if (token) localStorage.setItem(TOKEN_KEY, token)
       else localStorage.removeItem(TOKEN_KEY)

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api/api'
-import { errorMessage } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import { useAuth } from '../../auth/AuthContext'
 import { storePending, type PendingRegistration } from '../../auth/pendingRegistration'
 import { ErrorAlert, Logo } from '../../components/ui'

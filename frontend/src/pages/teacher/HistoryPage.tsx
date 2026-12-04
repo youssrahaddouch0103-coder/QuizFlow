@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/api'
-import { errorMessage } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { SessionSummary } from '../../api/types'
 import { Empty, ErrorAlert, PageLoader, StateBadge } from '../../components/ui'
 import { formatDate, typeLabel } from '../../lib/format'
@@ -21,7 +21,7 @@ export default function HistoryPage() {
     <div className="stack" style={{ gap: 22 }}>
       <div className="page-head">
         <div>
-          <h1>Historique des sessions</h1>
+          <h1>Historique</h1>
         </div>
       </div>
       {sessions.length === 0 ? (

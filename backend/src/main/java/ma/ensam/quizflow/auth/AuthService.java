@@ -32,10 +32,15 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest req) {
-        Teacher teacher = teachers.findByEmailIgnoreCase(req.email().trim())
+        Teacher teacher = authenticate(req);
+        return new AuthResponse(jwtService.generate(teacher), TeacherView.of(teacher));
+    }
+
+    @Transactional(readOnly = true)
+    public Teacher authenticate(LoginRequest req) {
+        return teachers.findByEmailIgnoreCase(req.email().trim())
                 .filter(t -> passwordEncoder.matches(req.password(), t.getPasswordHash()))
                 .orElseThrow(() -> ApiException.unauthorized("BAD_CREDENTIALS", "Email ou mot de passe incorrect"));
-        return new AuthResponse(jwtService.generate(teacher), TeacherView.of(teacher));
     }
 
     @Transactional(readOnly = true)

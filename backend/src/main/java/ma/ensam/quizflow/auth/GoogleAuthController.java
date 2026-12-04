@@ -4,6 +4,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import ma.ensam.quizflow.auth.AuthDtos.AuthResponse;
 import org.springframework.http.CacheControl;
@@ -49,12 +50,33 @@ public class GoogleAuthController {
 
     @PostMapping(path = "/session", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AuthResponse> session(@Valid @RequestBody SessionRequest body, HttpServletRequest request) {
+        var identity = verifyGoogleSession(body, request);
+        return googleResponse(request, identity, auth.openSession(identity, browserProof(request, identity.nonce())));
+    }
+
+    @PostMapping(path = "/session/office-code", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<GoogleAuthService.OfficeCode> officeCode(@Valid @RequestBody SessionRequest body,
+                                                                   HttpServletRequest request) {
+        var identity = verifyGoogleSession(body, request);
+        return googleResponse(request, identity, auth.issueOfficeCode(identity, browserProof(request, identity.nonce())));
+    }
+
+    @PostMapping(path = "/office/redeem", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AuthResponse> redeemOfficeCode(@Valid @RequestBody RedeemOfficeCodeRequest body,
+                                                          HttpServletRequest request) {
+        if (verifier.clientId().isEmpty()) throw GoogleTokenVerifier.unavailable();
+        limits.consume("google-office-redeem-ip", request.getRemoteAddr(), 20, Duration.ofMinutes(1));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(auth.redeemOfficeCode(body.code()));
+    }
+
+    private GoogleTokenVerifier.Identity verifyGoogleSession(SessionRequest body, HttpServletRequest request) {
         if (verifier.clientId().isEmpty()) throw GoogleTokenVerifier.unavailable();
         limits.consume("google-session-ip", request.getRemoteAddr(), 30, Duration.ofMinutes(1));
-        var identity = verifier.verify(body.credential());
-        String proof = browserProof(request, identity.nonce());
-        if (proof == null) throw GoogleTokenVerifier.invalidCredential();
-        var response = auth.openSession(identity, proof);
+        return verifier.verify(body.credential());
+    }
+
+    private static <T> ResponseEntity<T> googleResponse(HttpServletRequest request,
+                                                       GoogleTokenVerifier.Identity identity, T response) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.SET_COOKIE, cookie(request, identity.nonce(), "", Duration.ZERO).toString())
                 .body(response);
@@ -78,6 +100,11 @@ public class GoogleAuthController {
     }
 
     public record ChallengeResponse(String clientId, UUID nonce) {}
+
+    public record RedeemOfficeCodeRequest(@NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{32}",
+            message = "Collez le code complet affiché dans le navigateur.") String code) {
+        @Override public String toString() { return "RedeemOfficeCodeRequest[confidentiel]"; }
+    }
 
     public record SessionRequest(@NotBlank @Size(max = 8192) String credential, @Size(max = 100) String password) {
         @Override public String toString() { return "SessionRequest[confidentiel]"; }

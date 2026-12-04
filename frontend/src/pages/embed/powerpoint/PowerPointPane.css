@@ -1,0 +1,60 @@
+.powerpoint-pane {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  margin: 0 auto;
+  max-width: 40rem;
+  overflow-wrap: anywhere;
+}
+.powerpoint-pane h1, .powerpoint-pane h2, .powerpoint-pane p {
+  margin: 0;
+}
+.powerpoint-pane h1 { font-size: 1.25rem; }
+.powerpoint-pane h2 { font-size: 1.05rem; }
+.powerpoint-pane__header, .powerpoint-pane__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.powerpoint-pane__header { justify-content: space-between; }
+.powerpoint-pane__section {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.powerpoint-pane__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 17rem;
+  overflow: auto;
+}
+.powerpoint-pane__list button {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  background: var(--surface);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.powerpoint-pane__list button[aria-pressed=true] {
+  border-color: var(--focus);
+  background: var(--surface-2);
+}
+.powerpoint-pane__list .badge { justify-self: start; }
+.powerpoint-pane__questions { padding-inline-start: 1.25rem; }
+.powerpoint-pane__confirmation { display: grid; gap: 5px; }
+.powerpoint-pane__notice { color: var(--muted); font-size: .875rem; }
+.powerpoint-pane__notice:empty { display: none; }
+.powerpoint-pane .office-email-form > a[href="/forgot-password"] { display: none; }

@@ -5,7 +5,7 @@ export default function AuthPageLayout({ mode, children }: { mode: 'login' | 're
   return (
     <main className="qf-auth">
       <ThemeToggle className="theme-toggle--corner" />
-      <section className="qf-auth__card" aria-label={mode === 'login' ? 'Connexion enseignant' : 'Inscription enseignant'}>
+      <section className="qf-auth__card" aria-label={mode === 'login' ? 'Connexion' : 'Inscription'}>
         {children}
       </section>
     </main>

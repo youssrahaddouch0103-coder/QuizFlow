@@ -2,10 +2,12 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api/api'
-import { errorMessage, tokenStore } from '../../api/client'
+import { tokenStore } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { LiveEvent, LiveStats, ParticipantJoinedPayload, ResultsView, TeacherSessionView } from '../../api/types'
 import { KindResults } from '../../components/KindResults'
 import { isContribution } from '../../lib/format'
+import { uiText } from '../../lib/uiText'
 import { ConnectionIndicator, ErrorAlert, Logo, PageLoader, ResultBars, StateBadge } from '../../components/ui'
 import { CountdownRing, SessionClock } from '../../components/Timers'
 import { useCountdown } from '../../components/useCountdown'
@@ -34,14 +36,19 @@ function writePref(key: string, value: number) {
 }
 
 /** Écran projeté par l'enseignant pendant le cours (W3 à W6). */
-export default function LiveSessionPage() {
+export default function LiveSessionPage({ inOffice = false, inPane = false, panePath }: { inOffice?: boolean; inPane?: boolean; panePath?: string }) {
   const { id } = useParams()
   const navigate = useNavigate()
+  const panel = panePath ?? (inPane ? '/office/panel' : undefined)
+  const officeLayout = inOffice || !!panel
+  const returnPath = panel ?? (inOffice ? '/office' : '/dashboard')
+  const returnLabel = panel ? 'Retour au panneau' : inOffice ? 'Retour à la diapositive' : 'Retour aux activités'
   const [view, setView] = useState<TeacherSessionView | null>(null)
   const [results, setResults] = useState<ResultsView | null>(null)
   const [publicUrl, setPublicUrl] = useState<string>(window.location.origin)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [confirmation, setConfirmation] = useState<'end' | 'cancel' | null>(null)
   const [showLive, setShowLive] = useState(true)
   // Minuteur par question et enchaînement automatique, mémorisés pour les prochaines sessions.
   const [timerSeconds, setTimerSeconds] = useState(() => readPref('quizflow.timerSeconds', 0))
@@ -97,13 +104,13 @@ export default function LiveSessionPage() {
           void reload()
           break
         case 'SESSION_CANCELLED':
-          navigate('/dashboard')
+          navigate(returnPath)
           break
         default:
           break
       }
     },
-    [navigate, reload],
+    [navigate, reload, returnPath],
   )
 
   const status = useSessionChannel({
@@ -199,9 +206,15 @@ export default function LiveSessionPage() {
 
   goNextRef.current = () => void act(() => api.nextQuestion(view.id, timerArg))
 
-  const endNow = () => {
-    if (window.confirm('Terminer la session maintenant ? Les résultats seront calculés sur les questions déjà posées.')) {
-      void act(() => api.endSession(view.id))
+  const endPrompt = 'Terminer la session maintenant ? Les résultats seront calculés sur les questions déjà posées.'
+  const cancelPrompt = 'Annuler cette session ?'
+  const applySessionAction = (action: 'end' | 'cancel') =>
+    void act(action === 'end' ? () => api.endSession(view.id) : () => api.cancelSession(view.id))
+  const confirmSessionAction = (action: 'end' | 'cancel') => {
+    if (officeLayout) {
+      setConfirmation(action)
+    } else if (window.confirm(action === 'end' ? endPrompt : cancelPrompt)) {
+      applySessionAction(action)
     }
   }
 
@@ -225,24 +238,26 @@ export default function LiveSessionPage() {
   )
 
   return (
-    <div className="presenter">
+    <div className={officeLayout ? "presenter presenter--office" : "presenter"}>
       <div className="presenter-bar">
-        <Link to="/dashboard" className="brand">
-          <Logo /> QuizFlow
-        </Link>
+        {inOffice && active ? (
+          <span className="brand"><Logo /> QuizFlow</span>
+        ) : (
+          <Link to={returnPath} className="brand"><Logo /> QuizFlow</Link>
+        )}
         <strong className="muted">{view.activityTitle}</strong>
         <StateBadge state={view.state} />
         <span className="spacer" />
         {active && (
           <span className="muted">
-            Code <strong style={{ color: 'var(--primary)', letterSpacing: '0.08em' }}>{view.code}</strong>
+            Code de session <strong style={{ color: 'var(--primary)', letterSpacing: '0.08em' }}>{view.code}</strong>
           </span>
         )}
         <SessionClock startedAt={view.startedAt} endedAt={view.endedAt} />
         <span className="badge">👥 {view.participantCount}</span>
         {active && <ConnectionIndicator status={status} />}
         {running && (
-          <button className="btn btn-ghost btn-sm presenter-end" disabled={busy} onClick={endNow}>
+          <button className="btn btn-ghost btn-sm presenter-end" disabled={busy} onClick={() => confirmSessionAction('end')}>
             Terminer la session
           </button>
         )}
@@ -250,6 +265,18 @@ export default function LiveSessionPage() {
 
       <div className="presenter-body">
         <ErrorAlert message={error} />
+        {confirmation && (
+          <div className="alert alert-warning stack" role="alert">
+            <p>{confirmation === 'end' ? endPrompt : cancelPrompt}</p>
+            <div className="row">
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setConfirmation(null)}>Revenir</button>
+              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => {
+                setConfirmation(null)
+                applySessionAction(confirmation)
+              }}>Confirmer</button>
+            </div>
+          </div>
+        )}
 
         {view.state === 'EN_ATTENTE' && (
           <div className="lobby">
@@ -273,7 +300,7 @@ export default function LiveSessionPage() {
               </div>
               {publicUrl.includes('localhost') && (
                 <p className="alert alert-warning small">
-                  Le QR code pointe vers « localhost » : les téléphones ne pourront pas l’ouvrir. Ouvrez QuizFlow avec l’adresse IP de ce PC (ex. http://192.168.1.20:5173) ou définissez PUBLIC_URL.
+                  Cette adresse fonctionne uniquement sur cet ordinateur. Pour participer sur téléphone, utilisez une adresse accessible depuis le même réseau.
                 </p>
               )}
             </div>
@@ -370,13 +397,13 @@ export default function LiveSessionPage() {
       <div className="presenter-footer">
         {view.state === 'EN_ATTENTE' && (
           <>
-            <button className="btn btn-ghost" disabled={busy} onClick={() => window.confirm('Annuler cette session ?') && act(() => api.cancelSession(view.id))}>
+            <button className="btn btn-ghost" disabled={busy} onClick={() => confirmSessionAction('cancel')}>
               Annuler la session
             </button>
             <span className="spacer" />
             {timerSettings}
             <button className="btn btn-primary btn-lg" disabled={busy} onClick={() => act(() => api.startSession(view.id, timerArg))}>
-              Démarrer la première question →
+              Démarrer
             </button>
           </>
         )}
@@ -387,7 +414,7 @@ export default function LiveSessionPage() {
             </label>
             <span className="spacer" />
             <button className="btn btn-primary btn-lg" disabled={busy} onClick={() => act(() => api.closeQuestion(view.id))}>
-              {kind === 'CHOIX' ? 'Fermer la question et afficher la réponse' : 'Fermer la question'}
+              Fermer les réponses
             </button>
           </>
         )}
@@ -417,18 +444,20 @@ export default function LiveSessionPage() {
         )}
         {view.state === 'TERMINEE' && (
           <>
-            <Link className="btn btn-outline" to="/dashboard">
-              Retour aux activités
+            <Link className="btn btn-outline" to={returnPath}>
+              {returnLabel}
             </Link>
             <span className="spacer" />
-            <Link className="btn btn-primary" to={`/sessions/${view.id}/results`}>
-              Voir le détail des résultats
-            </Link>
+            {!panel && (
+              <Link className="btn btn-primary" to={`${inOffice ? '/office' : ''}/sessions/${view.id}/results`}>
+                {uiText.actions.viewResults}
+              </Link>
+            )}
           </>
         )}
         {view.state === 'ANNULEE' && (
-          <Link className="btn btn-outline" to="/dashboard">
-            Retour aux activités
+          <Link className="btn btn-outline" to={returnPath}>
+            {returnLabel}
           </Link>
         )}
       </div>

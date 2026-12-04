@@ -9,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -28,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Testcontainers(disabledWithoutDocker = true)
 @DataJpaTest(showSql = false, properties = "spring.jpa.hibernate.ddl-auto=validate")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({GoogleAuthService.class, PendingRegistrationRepository.class,
+@Import({GoogleAuthService.class, OfficeSessionService.class, PendingRegistrationRepository.class,
         VerifiedAccountEmailRepository.class, GoogleAuthPostgresTest.Beans.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class GoogleAuthPostgresTest {
@@ -45,6 +46,8 @@ class GoogleAuthPostgresTest {
     @Autowired TeacherRepository teachers;
     @Autowired PasswordEncoder passwords;
     @Autowired JwtService jwt;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired OfficeSessionService office;
 
     @Test
     void createsAccountAndRejectsReplayEvenWithOriginalCookie() {
@@ -103,6 +106,65 @@ class GoogleAuthPostgresTest {
         var identity = identity("external-existing", teacher.getEmail(), challenge, false);
         assertError("GOOGLE_EMAIL_UNSUPPORTED", () -> google.openSession(identity, challenge.browserProof()));
         assertThat(teachers.findById(teacher.getId()).orElseThrow().getPasswordHash()).isEqualTo(teacher.getPasswordHash());
+    }
+
+    @Test
+    void issuesOfficeCodeOnlyAfterGoogleProofAndRedeemsItOnce() {
+        var challenge = google.issueChallenge();
+        var identity = identity("office-verified", "office-verified@gmail.com", challenge, true);
+        assertError("GOOGLE_CREDENTIAL_INVALID", () -> google.issueOfficeCode(identity, null));
+        var transfer = google.issueOfficeCode(identity, challenge.browserProof());
+        assertThat(transfer.code()).matches("[A-Za-z0-9_-]{32}");
+        assertThat(transfer.expiresInSeconds()).isEqualTo(120);
+        assertError("GOOGLE_CREDENTIAL_INVALID", () -> google.openSession(identity, challenge.browserProof()));
+        var session = google.redeemOfficeCode(transfer.code());
+        assertThat(session.teacher().email()).isEqualTo(identity.email());
+        assertThat(jwt.parse(session.token())).isPresent();
+        assertError("OFFICE_CODE_INVALID", () -> google.redeemOfficeCode(transfer.code()));
+    }
+
+    @Test
+    void rejectsExpiredOfficeCode() {
+        var challenge = google.issueChallenge();
+        var identity = identity("office-expired", "office-expired@gmail.com", challenge, true);
+        var transfer = google.issueOfficeCode(identity, challenge.browserProof());
+        long teacherId = teachers.findByEmailIgnoreCase(identity.email()).orElseThrow().getId();
+        jdbc.update("UPDATE google_office_login_codes SET expires_at = NOW() - INTERVAL '1 SECOND' WHERE teacher_id = ?",
+                teacherId);
+        assertError("OFFICE_CODE_INVALID", () -> google.redeemOfficeCode(transfer.code()));
+    }
+
+    @Test
+    void remembersOfficeOnlyWhenRequestedAndRevokesOnLogout() {
+        var teacher = teachers.saveAndFlush(new Teacher("office-pc@example.test", "unused", "Office"));
+        var ordinary = office.start(teacher, false, null);
+        assertThat(ordinary.proof()).isNull();
+        assertThat(office.restore(null)).isEmpty();
+        var remembered = office.start(teacher, true, null);
+        assertThat(office.restore(remembered.proof()).orElseThrow().teacher().id()).isEqualTo(teacher.getId());
+        office.logout(remembered.proof());
+        assertThat(office.restore(remembered.proof())).isEmpty();
+    }
+
+    @Test
+    void passwordChangeAndExpirationInvalidateRememberedOfficeSession() {
+        var teacher = teachers.saveAndFlush(new Teacher("office-expiry@example.test", "unused", "Office"));
+        var expired = office.start(teacher, true, null);
+        jdbc.update("UPDATE office_remembered_sessions SET expires_at = NOW() WHERE teacher_id = ?", teacher.getId());
+        assertThat(office.restore(expired.proof())).isEmpty();
+        var oldVersion = office.start(teacher, true, null);
+        jdbc.update("UPDATE teachers SET auth_version = auth_version + 1 WHERE id = ?", teacher.getId());
+        assertThat(office.restore(oldVersion.proof())).isEmpty();
+    }
+
+    @Test
+    void remembersGoogleSignInFromOneTimeCode() {
+        var challenge = google.issueChallenge();
+        var identity = identity("office-google-pc", "office-google-pc@gmail.com", challenge, true);
+        var transfer = google.issueOfficeCode(identity, challenge.browserProof());
+        var login = google.redeemOfficeCode(transfer.code(), true, null);
+        assertThat(office.restore(login.proof()).orElseThrow().teacher().email()).isEqualTo(identity.email());
+        assertError("OFFICE_CODE_INVALID", () -> google.redeemOfficeCode(transfer.code(), true, null));
     }
 
     private static GoogleTokenVerifier.Identity identity(String subject, String email,

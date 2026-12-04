@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api/api'
-import { errorMessage } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { Activity, ActivityStatus, SessionSummary } from '../../api/types'
 import { ErrorAlert, PageLoader, StateBadge } from '../../components/ui'
 import ActivityCard from './ActivityCard'
 import ActivitySymbol from '../../components/ActivitySymbol'
 import MicrosoftTutorial from '../../components/MicrosoftTutorial'
 import DashboardEmptyState from './DashboardEmptyState'
+import { uiText } from '../../lib/uiText'
 import './DashboardPage.css'
 
 type Filter = 'ALL' | ActivityStatus
@@ -115,20 +116,20 @@ export default function DashboardPage() {
   return (
     <div className="stack dashboard-page">
       <header className="card dashboard-heading">
-        <h1 className="sr-only">Mes activités</h1>
+        <h1 className="dashboard-title">Mes activités</h1>
         <div className="dashboard-create">
           <Link to="/activities/new?type=QUIZ" className="dashboard-create-link">
             <span className="dashboard-create-icon" aria-hidden="true">
               <ActivitySymbol kind="quiz" />
             </span>
-            <strong>Nouveau quiz</strong>
+            <span className="dashboard-create-copy"><strong>Nouveau quiz</strong><small>{uiText.activity.quizHint}</small></span>
             <span className="dashboard-create-arrow" aria-hidden="true">→</span>
           </Link>
           <Link to="/activities/new?type=SONDAGE" className="dashboard-create-link">
             <span className="dashboard-create-icon dashboard-create-icon--poll" aria-hidden="true">
               <ActivitySymbol kind="poll" />
             </span>
-            <strong>Nouveau sondage</strong>
+            <span className="dashboard-create-copy"><strong>Nouveau sondage</strong><small>{uiText.activity.pollHint}</small></span>
             <span className="dashboard-create-arrow" aria-hidden="true">→</span>
           </Link>
           <button type="button" className="dashboard-ms-btn" onClick={() => setTutorial(true)}>
@@ -174,7 +175,7 @@ export default function DashboardPage() {
           <div className="dashboard-toolbar-fields">
             <label className="dashboard-search">
               Rechercher par titre
-              <input className="input" type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Ex. Quiz de révision" />
+              <input className="input" type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Ex. Réunion d’équipe" />
             </label>
             <label>
               Trier par

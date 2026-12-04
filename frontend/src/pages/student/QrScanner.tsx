@@ -70,7 +70,7 @@ export default function QrScanner({ onCode, onClose }: { onCode: (code: string) 
         setError(
           name === 'NotAllowedError'
             ? 'Accès à la caméra refusé. Autorisez-le dans les réglages du navigateur, ou saisissez le code.'
-            : 'Impossible d’ouvrir la caméra. Saisissez le code affiché au tableau.',
+            : 'Impossible d’ouvrir la caméra. Saisissez le code de session.',
         )
       }
     }
@@ -91,7 +91,7 @@ export default function QrScanner({ onCode, onClose }: { onCode: (code: string) 
         <div className="qr-scanner__view">
           <video ref={videoRef} muted playsInline aria-label="Aperçu de la caméra" />
           <span className="qr-scanner__frame" aria-hidden="true" />
-          <span className="qr-scanner__hint">{invalid ? 'Ce QR code ne correspond pas à une session QuizFlow' : 'Visez le QR code affiché au tableau'}</span>
+          <span className="qr-scanner__hint">{invalid ? 'Ce QR code ne correspond pas à une session QuizFlow' : 'Visez le QR code de la session'}</span>
         </div>
       )}
       <button type="button" className="btn btn-outline btn-block" onClick={onClose}>

@@ -3,7 +3,7 @@
 //   node microsoft/build.mjs                              -> PowerPoint sur https://localhost:3443
 //   node microsoft/build.mjs abcd-efgh.trycloudflare.com  -> PowerPoint + Teams via le tunnel
 //
-// Résultat dans microsoft/out/ : powerpoint-manifest.xml et (avec un tunnel) quizflow-teams.zip.
+// Résultat dans microsoft/out/ : powerpoint-manifest.xml, powerpoint-pane-manifest.xml et (avec un tunnel) quizflow-teams.zip.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,6 +25,9 @@ const fill = (text) => text.replaceAll('{{ORIGIN}}', origin).replaceAll('{{HOST}
 // 1) PowerPoint
 writeFileSync(join(out, 'powerpoint-manifest.xml'), fill(readFileSync(join(here, 'powerpoint', 'manifest.template.xml'), 'utf8')))
 console.log(`✔ microsoft/out/powerpoint-manifest.xml  (${origin}/office)`)
+
+writeFileSync(join(out, 'powerpoint-pane-manifest.xml'), fill(readFileSync(join(here, 'powerpoint', 'pane.manifest.template.xml'), 'utf8')))
+console.log(`✔ microsoft/out/powerpoint-pane-manifest.xml  (${origin}/office/panel)`)
 
 // 2) Teams : impossible avec localhost, Teams a besoin d'une adresse publique.
 if (arg.startsWith('localhost')) {

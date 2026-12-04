@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+ARG VITE_GOOGLE_MEET_PROJECT_NUMBER
 RUN npm run build
 
 FROM nginx:1.27-alpine

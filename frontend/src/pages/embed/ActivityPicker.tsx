@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api/api'
-import { errorMessage } from '../../api/client'
+import { errorMessage } from '../../lib/uiErrors'
 import type { Activity } from '../../api/types'
 import { ErrorAlert, Spinner } from '../../components/ui'
 import { typeLabel } from '../../lib/format'
 
 /** Liste des activités prêtes à être lancées, avec un bouton par activité. */
-export default function ActivityPicker({ action, busyId, onPick }: {
+export default function ActivityPicker({ action, busyId, onPick, emptyMessage }: {
   action: string
   busyId?: string | null
   onPick: (activity: Activity) => void
+  emptyMessage?: string
 }) {
   const [items, setItems] = useState<Activity[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -23,7 +24,7 @@ export default function ActivityPicker({ action, busyId, onPick }: {
 
   if (error) return <ErrorAlert message={error} />
   if (!items) return <Spinner />
-  if (items.length === 0) return <p className="muted">Aucune activité prête. Terminez un quiz ou un sondage dans QuizFlow, puis revenez ici.</p>
+  if (items.length === 0) return <p className="muted">{emptyMessage ?? 'Aucune activité prête. Complétez et enregistrez une activité dans QuizFlow, puis revenez ici.'}</p>
 
   return (
     <ul className="embed-list">

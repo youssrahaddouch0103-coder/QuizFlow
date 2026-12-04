@@ -118,7 +118,7 @@ function ContributionList({ items, onModerate }: { items: ContributionView[]; on
           {onModerate && (
             <span className="kind-contributions__actions">
               <button type="button" className="btn btn-sm btn-outline" onClick={() => onModerate(c.id, { done: !c.done })}>
-                {c.done ? 'Rouvrir' : 'Traitée'}
+                {c.done ? 'Rouvrir' : 'Marquer comme traitée'}
               </button>
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => onModerate(c.id, { hidden: !c.hidden })}>
                 {c.hidden ? 'Afficher' : 'Masquer'}

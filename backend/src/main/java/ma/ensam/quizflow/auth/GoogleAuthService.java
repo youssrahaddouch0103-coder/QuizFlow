@@ -8,15 +8,19 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.UUID;
 
 @Service
 public class GoogleAuthService {
     static final Duration CHALLENGE_TTL = Duration.ofMinutes(5);
 
+    private static final Duration OFFICE_CODE_TTL = Duration.ofMinutes(2);
+    private final SecureRandom random = new SecureRandom();
     private final JdbcTemplate jdbc;
     private final TeacherRepository teachers;
     private final PendingRegistrationRepository pending;
@@ -25,10 +29,11 @@ public class GoogleAuthService {
     private final PasswordEncoder passwords;
     private final JwtService jwt;
     private final Clock clock;
+    private final OfficeSessionService officeSessions;
 
     public GoogleAuthService(JdbcTemplate jdbc, TeacherRepository teachers, PendingRegistrationRepository pending,
                              VerifiedAccountEmailRepository verified, VerificationCodeService codes,
-                             PasswordEncoder passwords, JwtService jwt, Clock clock) {
+                             PasswordEncoder passwords, JwtService jwt, Clock clock, OfficeSessionService officeSessions) {
         this.jdbc = jdbc;
         this.teachers = teachers;
         this.pending = pending;
@@ -37,6 +42,7 @@ public class GoogleAuthService {
         this.passwords = passwords;
         this.jwt = jwt;
         this.clock = clock;
+        this.officeSessions = officeSessions;
     }
 
     @Transactional
@@ -52,6 +58,43 @@ public class GoogleAuthService {
 
     @Transactional
     public AuthResponse openSession(GoogleTokenVerifier.Identity identity, String browserProof) {
+        return sessionFor(consumeGoogleChallenge(identity, browserProof));
+    }
+
+    @Transactional
+    public OfficeCode issueOfficeCode(GoogleTokenVerifier.Identity identity, String browserProof) {
+        Teacher teacher = consumeGoogleChallenge(identity, browserProof);
+        var now = clock.instant();
+        byte[] value = new byte[24];
+        random.nextBytes(value);
+        String code = Base64.getUrlEncoder().withoutPadding().encodeToString(value);
+        jdbc.update("DELETE FROM google_office_login_codes WHERE expires_at <= ?", Timestamp.from(now));
+        jdbc.update("INSERT INTO google_office_login_codes (code_hash, teacher_id, expires_at) VALUES (?, ?, ?)",
+                officeCodeHash(code), teacher.getId(), Timestamp.from(now.plus(OFFICE_CODE_TTL)));
+        return new OfficeCode(code, OFFICE_CODE_TTL.toSeconds());
+    }
+
+    @Transactional
+    public AuthResponse redeemOfficeCode(String code) {
+        return sessionFor(consumeOfficeCode(code));
+    }
+
+    @Transactional
+    public OfficeSessionService.Login redeemOfficeCode(String code, boolean remember, String previousProof) {
+        return officeSessions.start(consumeOfficeCode(code), remember, previousProof);
+    }
+
+    private Teacher consumeOfficeCode(String code) {
+        // Une seule requête peut consommer le code, même en cas de soumissions simultanées.
+        Long teacherId = jdbc.query("""
+                DELETE FROM google_office_login_codes WHERE code_hash = ? AND expires_at > ?
+                RETURNING teacher_id
+                """, rs -> rs.next() ? rs.getLong(1) : null, officeCodeHash(code), Timestamp.from(clock.instant()));
+        if (teacherId == null) throw invalidOfficeCode();
+        return teachers.findById(teacherId).orElseThrow(GoogleAuthService::invalidOfficeCode);
+    }
+
+    private Teacher consumeGoogleChallenge(GoogleTokenVerifier.Identity identity, String browserProof) {
         if (browserProof == null || browserProof.length() != 36) throw GoogleTokenVerifier.invalidCredential();
         // The row lock serializes replays. A successful request deletes the challenge in the same transaction.
         boolean valid = jdbc.query("""
@@ -73,6 +116,10 @@ public class GoogleAuthService {
                     identity.subject(), teacher.getId());
         }
         jdbc.update("DELETE FROM google_auth_challenges WHERE nonce = ?", identity.nonce());
+        return teacher;
+    }
+
+    private AuthResponse sessionFor(Teacher teacher) {
         return new AuthResponse(jwt.generate(teacher), TeacherView.of(teacher));
     }
 
@@ -108,5 +155,18 @@ public class GoogleAuthService {
         return codes.bucket("google-browser-proof", proof);
     }
 
+    private String officeCodeHash(String code) {
+        return codes.bucket("google-office-login-code", code);
+    }
+
+    private static ApiException invalidOfficeCode() {
+        return ApiException.badRequest("OFFICE_CODE_INVALID",
+                "Ce code est incorrect, expiré ou déjà utilisé. Générez un nouveau code dans le navigateur.");
+    }
+
     record Challenge(UUID nonce, String browserProof) {}
+
+    public record OfficeCode(String code, long expiresInSeconds) {
+        @Override public String toString() { return "OfficeCode[confidentiel]"; }
+    }
 }

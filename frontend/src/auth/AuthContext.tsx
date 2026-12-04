@@ -3,6 +3,7 @@ import { api } from '../api/api'
 import { setUnauthorizedHandler, tokenStore } from '../api/client'
 import type { AuthResponse, Teacher } from '../api/types'
 import { storePending, type PendingRegistration } from './pendingRegistration'
+import { canRememberOfficeSession, isOfficePresentation, officeSession } from './officeSession'
 
 interface AuthState {
   teacher: Teacher | null
@@ -27,15 +28,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setUnauthorizedHandler(logout)
-    if (!tokenStore.get()) {
-      setLoading(false)
-      return
+    let active = true
+    async function restoreSession() {
+      if (tokenStore.get()) {
+        try {
+          const existing = await api.me()
+          if (active) setTeacher(existing)
+          return
+        } catch {
+          if (active) tokenStore.set(null)
+        }
+      }
+      if (isOfficePresentation() && canRememberOfficeSession()) {
+        const session = await officeSession.restore().catch(() => undefined)
+        if (active && session) {
+          tokenStore.set(session.token)
+          setTeacher(session.teacher)
+        }
+      }
     }
-    api
-      .me()
-      .then(setTeacher)
-      .catch(() => tokenStore.set(null))
-      .finally(() => setLoading(false))
+    void restoreSession().finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [logout])
 
   const value = useMemo<AuthState>(

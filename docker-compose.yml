@@ -83,7 +83,10 @@ services:
       - "8081:8081"
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_MEET_PROJECT_NUMBER: "${VITE_GOOGLE_MEET_PROJECT_NUMBER:-}"
     depends_on:
       - backend
     ports:

@@ -20,7 +20,7 @@ export default function QuestionNavigator({ questions, selected, onSelect, onAdd
           <span className="question-thumbnail-title">{q.text.trim() || 'Nouvelle question'}</span>
           {usesChoices(q.kind) && <span className="question-thumbnail-answers" aria-hidden="true">{q.choices.map((_, i) => <i key={i} />)}</span>}
           <span className="question-thumbnail-caption">
-            {q.kind === 'CHOIX' ? `${q.choices.length} choix` : q.kind === 'CLASSEMENT' ? `Classement · ${q.choices.length} éléments` : kindLabel[q.kind]}
+            {q.kind === 'CHOIX' ? `${q.choices.length} réponses proposées` : q.kind === 'CLASSEMENT' ? `Classement · ${q.choices.length} éléments` : kindLabel[q.kind]}
           </span>
         </button>
       </li>)}
