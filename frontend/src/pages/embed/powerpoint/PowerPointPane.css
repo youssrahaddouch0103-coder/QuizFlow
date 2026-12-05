@@ -1,60 +1,45 @@
-.powerpoint-pane {
-  display: grid;
-  gap: 14px;
-  padding: 14px;
-  margin: 0 auto;
-  max-width: 40rem;
-  overflow-wrap: anywhere;
-}
-.powerpoint-pane h1, .powerpoint-pane h2, .powerpoint-pane p {
-  margin: 0;
-}
-.powerpoint-pane h1 { font-size: 1.25rem; }
-.powerpoint-pane h2 { font-size: 1.05rem; }
-.powerpoint-pane__header, .powerpoint-pane__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.powerpoint-pane__header { justify-content: space-between; }
-.powerpoint-pane__section {
-  display: grid;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-}
-.powerpoint-pane__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-  max-height: 17rem;
-  overflow: auto;
-}
-.powerpoint-pane__list button {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px;
-  background: var(--surface);
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-.powerpoint-pane__list button[aria-pressed=true] {
-  border-color: var(--focus);
-  background: var(--surface-2);
-}
-.powerpoint-pane__list .badge { justify-self: start; }
-.powerpoint-pane__questions { padding-inline-start: 1.25rem; }
-.powerpoint-pane__confirmation { display: grid; gap: 5px; }
-.powerpoint-pane__notice { color: var(--muted); font-size: .875rem; }
-.powerpoint-pane__notice:empty { display: none; }
-.powerpoint-pane .office-email-form > a[href="/forgot-password"] { display: none; }
+/* Panneau QuizFlow dans PowerPoint : une seule colonne étroite, de gros boutons, peu de texte. */
+.pp { display: grid; gap: 14px; max-width: 40rem; margin: 0 auto; padding: 12px 14px 24px; overflow-wrap: anywhere; }
+.pp p, .pp h1, .pp h2 { margin: 0; }
+.pp-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pp-header .brand { font-size: 1.05rem; }
+.pp-title { font-size: 1.25rem; }
+.pp-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.88rem; }
+
+.pp-step { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--accent); color: var(--navy); font-size: 0.8rem; font-weight: 800; }
+.pp-subtitle { display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+
+/* 1. Diapositive sélectionnée */
+.pp-slide { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed var(--border-strong); border-radius: 14px; background: var(--surface); }
+.pp-slide small { display: block; color: var(--muted); font-size: 0.78rem; }
+.pp-slide strong { display: block; font-size: 0.98rem; }
+.pp-slide.is-linked { border-style: solid; border-color: var(--success); background: var(--success-soft); }
+.pp-slide.is-linked strong { color: var(--success); }
+
+/* Message après une action, toujours en haut pour être vu */
+.pp-feedback { position: relative; display: grid; gap: 4px; padding: 12px 36px 12px 14px; border-radius: 12px; font-size: 0.9rem; }
+.pp-feedback--ok { background: var(--success-soft); color: var(--success); }
+.pp-feedback--error { background: var(--danger-soft); color: var(--danger); }
+.pp-feedback p { color: var(--text); }
+.pp-feedback__close { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+
+.pp-create { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pp-create .btn { padding-inline: 8px; }
+
+/* 2. Liste */
+.pp-list-section, .pp-next { display: grid; gap: 10px; }
+.pp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pp-list li { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.pp-list li.is-here { border-color: var(--success); }
+.pp-list li.is-new { box-shadow: 0 0 0 2px var(--focus); }
+.pp-item__text { display: grid; gap: 2px; }
+.pp-item__text small { color: var(--muted); }
+.pp-item__actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pp-item__actions .btn { flex: 1; }
+.pp-here { font-weight: 700; color: var(--success); font-size: 0.88rem; }
+.pp-edit { font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+
+.pp-next p { color: var(--muted); font-size: 0.9rem; }
+.pp-logout { justify-self: center; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
+.pp .office-email-form > a[href="/forgot-password"] { display: none; }
+.pp-section { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
