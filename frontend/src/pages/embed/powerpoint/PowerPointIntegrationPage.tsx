@@ -4,13 +4,13 @@ import './PowerPointPane.css'
 
 export default function PowerPointIntegrationPage() {
   return (
-    <main className="powerpoint-pane">
-      <header className="powerpoint-pane__header">
+    <main className="pp">
+      <header className="pp-header">
         <Link className="brand" to="/"><Logo size={32} /> QuizFlow</Link>
       </header>
       <h1>QuizFlow dans PowerPoint</h1>
       <p>Préparez vos activités depuis le ruban et insérez le cadre interactif dans votre présentation.</p>
-      <section className="powerpoint-pane__section">
+      <section className="pp-section">
         <h2>Installation pour les tests</h2>
         <p>Munissez-vous des manifestes du panneau et du cadre QuizFlow fournis par votre équipe, générés pour l’adresse HTTPS du serveur QuizFlow.</p>
         <details open>
@@ -29,7 +29,7 @@ export default function PowerPointIntegrationPage() {
           <a href="https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing">Charger les manifestes sur le Web</a>
         </details>
       </section>
-      <section className="powerpoint-pane__section">
+      <section className="pp-section">
         <h2>Ajouter une activité à une diapositive</h2>
         <ol>
           <li>Dans le panneau QuizFlow, connectez-vous et choisissez une activité prête.</li>

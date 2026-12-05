@@ -5,6 +5,7 @@ import { errorMessage } from '../../lib/uiErrors'
 import type { Activity, SessionSummary } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { officeSession } from '../../auth/officeSession'
+import ThemeToggle from '../../components/ThemeToggle'
 import { ErrorAlert, Logo, PageLoader } from '../../components/ui'
 import { hasPowerPointHostHint } from '../../lib/embed'
 import ActivityPicker from './ActivityPicker'
@@ -40,6 +41,25 @@ export default function OfficePage() {
     const current = await readContentSlide()
     if (sequence === requestSequence.current) setSlide(current)
   }, [])
+
+  // Activité préparée depuis le panneau pour CETTE diapositive : on la relie tout de suite,
+  // sans demander de clic « Confirmer ». (Une diapositive dupliquée demande toujours confirmation.)
+  const autoLinked = useRef<string | null>(null)
+  useEffect(() => {
+    const proposal = slide?.proposal
+    if (!teacher || !slide?.sdk || proposal?.state !== 'pending' || autoLinked.current === proposal.activityId) return
+    autoLinked.current = proposal.activityId
+    void (async () => {
+      try {
+        const activity = await api.getActivity(proposal.activityId)
+        const saved = await saveSlideActivity({ id: activity.id, title: activity.title || 'Sans titre' }, slide.selected)
+        if (saved) await refresh()
+        else setError('PowerPoint n’a pas enregistré la liaison. Cliquez sur « Confirmer la liaison ».')
+      } catch (err) {
+        setError(errorMessage(err))
+      }
+    })()
+  }, [teacher, slide, refresh])
 
   useEffect(() => {
     const update = () => void refresh().catch(() => {
@@ -135,6 +155,7 @@ export default function OfficePage() {
 
   return (
     <main className="embed">
+      {canEdit && <ThemeToggle className="theme-toggle--corner" />}
       <div className="embed-card">
         <div className="brand">
           <Logo size={34} /> QuizFlow
