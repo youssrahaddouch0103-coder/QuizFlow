@@ -89,16 +89,18 @@ public class ScoringService {
                         a.getChoiceIds().forEach(cid -> distribution.merge(cid, 1L, Long::sum));
                     }
                 }
-                case NUAGE -> details = new SessionDtos.QuestionDetails(QuestionAggregates.words(list), null, null, null, null);
-                case TEXTE -> details = new SessionDtos.QuestionDetails(null, QuestionAggregates.texts(list), null, null, null);
-                case NOTE -> details = new SessionDtos.QuestionDetails(null, null, QuestionAggregates.rating(list), null, null);
+                case NUAGE -> details = new SessionDtos.QuestionDetails(QuestionAggregates.words(list), null, null, null, null, null);
+                case TEXTE -> details = new SessionDtos.QuestionDetails(null, QuestionAggregates.texts(list), null, null, null, null);
+                case NOTE -> details = new SessionDtos.QuestionDetails(null, null, QuestionAggregates.rating(list), null, null, null);
                 case CLASSEMENT -> details = new SessionDtos.QuestionDetails(null, null, null,
-                        QuestionAggregates.ranking(q, list), null);
+                        QuestionAggregates.ranking(q, list), null, null);
+                case COURTE -> details = new SessionDtos.QuestionDetails(null, null, null, null, null,
+                        QuestionAggregates.graded(list));
                 case QR, IDEES -> {
                     List<Contribution> mine = contributionsByQuestion.getOrDefault(q.getId(), List.of());
                     count = (int) mine.stream().filter(c -> !c.isHidden()).count();
                     details = new SessionDtos.QuestionDetails(null, null, null, null,
-                            QuestionAggregates.contributions(mine, false));
+                            QuestionAggregates.contributions(mine, false), null);
                 }
             }
             Double successRate = null;

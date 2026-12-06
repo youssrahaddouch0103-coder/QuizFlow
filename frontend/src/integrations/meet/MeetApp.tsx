@@ -10,6 +10,7 @@ import { createMeetAdapter } from './meetAdapter'
 import { readMeetEntry } from './meetRoutes'
 import MeetPanel from './MeetPanel'
 import '../../pages/embed/Embed.css'
+import { t } from '../../lib/i18n'
 
 const adapter = createMeetAdapter(import.meta.env.VITE_GOOGLE_MEET_PROJECT_NUMBER)
 const PANEL = '/panel'
@@ -43,21 +44,21 @@ export default function MeetApp() {
       if (!active) return
       setState(context.surface === entry.surface
         ? { ready: true }
-        : { ready: false, error: 'Cette page ne correspond pas au panneau ou à la scène Google Meet.' })
+        : { ready: false, error: t("Cette page ne correspond pas au panneau ou à la scène Google Meet.") })
     }).catch(error => {
-      if (active) setState({ ready: false, error: error instanceof Error ? error.message : 'Connexion à Google Meet impossible.' })
+      if (active) setState({ ready: false, error: error instanceof Error ? error.message : t("Connexion à Google Meet impossible.") })
     })
     return () => { active = false }
   }, [attempt, entry])
 
   if (!entry || window.parent === window) {
-    return <MeetCard><p>Ouvrez QuizFlow depuis Activités dans Google Meet.</p></MeetCard>
+    return <MeetCard><p>{t("Ouvrez QuizFlow depuis Activités dans Google Meet.")}</p></MeetCard>
   }
   if (state.error) {
     return <MeetCard><ErrorAlert message={state.error} /><button className="btn btn-outline" type="button" onClick={() => {
       setState({ ready: false })
       setAttempt(value => value + 1)
-    }}>Réessayer</button></MeetCard>
+    }}>{t("Réessayer")}</button></MeetCard>
   }
   if (!state.ready) return <PageLoader />
 

@@ -12,6 +12,7 @@ import { publicJoinUrl, TEAMS_STAGE_BASE } from '../../integrations/teams/teamsR
 import { statusLabel, typeLabel } from '../../lib/format'
 import '../../integrations/teams/TeamsPane.css'
 import './Embed.css'
+import { t } from '../../lib/i18n'
 
 function TeamsWorkspace() {
   const { teacher, loading, login, logout } = useAuth()
@@ -68,7 +69,7 @@ function TeamsWorkspace() {
       .then(result => {
         if (!current) return
         setCanShare(result.shareToStage)
-        setShareError(result.shareToStage ? null : 'Le partage sur la scène dépend de votre rôle et de la réunion Teams.')
+        setShareError(result.shareToStage ? null : t("Le partage sur la scène dépend de votre rôle et de la réunion Teams."))
       })
       .catch(cause => {
         if (!current) return
@@ -126,77 +127,77 @@ function TeamsWorkspace() {
         <ErrorAlert message={error} />
         {!teacher ? (
           <>
-            <h1 className="embed-title">Participer</h1>
+            <h1 className="embed-title">{t("Participer")}</h1>
             <form className="stack" onSubmit={event => {
               event.preventDefault()
               if (/^[A-Z0-9]{6}$/.test(participationCode)) window.location.assign(TEAMS_STAGE_BASE + '/join/' + participationCode)
             }}>
-              <label htmlFor="teams-code">Code de la session</label>
+              <label htmlFor="teams-code">{t("Code de la session")}</label>
               <input id="teams-code" className="input embed-code" maxLength={6} autoComplete="off" value={code} onChange={event => setCode(event.target.value)} />
-              <button className="btn btn-primary" disabled={!/^[A-Z0-9]{6}$/.test(participationCode)}>Rejoindre</button>
+              <button className="btn btn-primary" disabled={!/^[A-Z0-9]{6}$/.test(participationCode)}>{t("Rejoindre")}</button>
             </form>
             <details className="office-alternative">
-              <summary>Animer une session</summary>
+              <summary>{t("Animer une session")}</summary>
               <form className="stack office-email-form" onSubmit={signIn}>
-                <label htmlFor="teams-email">E-mail QuizFlow</label>
+                <label htmlFor="teams-email">{t("E-mail QuizFlow")}</label>
                 <input id="teams-email" className="input" type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} />
-                <label htmlFor="teams-password">Mot de passe</label>
+                <label htmlFor="teams-password">{t("Mot de passe")}</label>
                 <input id="teams-password" className="input" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} />
-                <button type="submit" className="btn btn-primary" disabled={!!busy}>Se connecter</button>
+                <button type="submit" className="btn btn-primary" disabled={!!busy}>{t("Se connecter")}</button>
               </form>
             </details>
           </>
         ) : session && publicLink ? (
           <>
             <h1 className="embed-title">{session.activityTitle}</h1>
-            <p aria-label="Code de participation" className="embed-big-code">{session.code}</p>
-            <QRCodeSVG value={publicLink} size={136} title="QR code de participation" />
-            <a className="btn btn-outline" href={publicLink} target="_blank" rel="noreferrer">Ouvrir le lien de participation</a>
+            <p aria-label={t("Code de participation")} className="embed-big-code">{session.code}</p>
+            <QRCodeSVG value={publicLink} size={136} title={t("QR code de participation")} />
+            <a className="btn btn-outline" href={publicLink} target="_blank" rel="noreferrer">{t("Ouvrir le lien de participation")}</a>
             <ErrorAlert message={shareError} />
             <button type="button" className="btn btn-primary" disabled={!canShare || !!busy} onClick={() => {
               void perform('share', async () => {
                 await teamsAdapter.shareSession({ code: session.code })
                 setSharedCode(session.code)
               })
-            }}>{busy === 'share' ? 'Partage en cours…' : 'Partager sur la scène'}</button>
-            {sharedCode === session.code && <p role="status">Demande de partage acceptée par Teams.</p>}
-            <Link className="btn btn-outline" to={'/teams/sessions/' + session.id + '/live'}>Piloter la session</Link>
-            <button className="btn btn-ghost" type="button" onClick={() => setSession(undefined)}>Retour aux activités</button>
+            }}>{busy === 'share' ? t("Partage en cours…") : t("Partager sur la scène")}</button>
+            {sharedCode === session.code && <p role="status">{t("Demande de partage acceptée par Teams.")}</p>}
+            <Link className="btn btn-outline" to={'/teams/sessions/' + session.id + '/live'}>{t("Piloter la session")}</Link>
+            <button className="btn btn-ghost" type="button" onClick={() => setSession(undefined)}>{t("Retour aux activités")}</button>
           </>
         ) : (
           <>
-            <h1 className="embed-title">Mes activités</h1>
-            <Link className="btn btn-primary" to="/teams/activities/new?type=QUIZ">Créer un quiz</Link>
-            <Link className="btn btn-outline" to="/teams/activities/new?type=SONDAGE">Créer un sondage</Link>
+            <h1 className="embed-title">{t("Mes activités")}</h1>
+            <Link className="btn btn-primary" to="/teams/activities/new?type=QUIZ">{t("Créer un quiz")}</Link>
+            <Link className="btn btn-outline" to="/teams/activities/new?type=SONDAGE">{t("Créer un sondage")}</Link>
             {sessions.length > 0 && (
               <>
-                <h2 className="embed-subtitle">Sessions en cours</h2>
+                <h2 className="embed-subtitle">{t("Sessions en cours")}</h2>
                 <ul className="embed-list">
                   {sessions.map(value => <li key={value.id}>
                     <span><strong>{value.activityTitle}</strong><small>{value.code}</small></span>
-                    <button className="btn btn-outline btn-sm" type="button" onClick={() => openSession(value)}>Reprendre</button>
+                    <button className="btn btn-outline btn-sm" type="button" onClick={() => openSession(value)}>{t("Reprendre")}</button>
                   </li>)}
                 </ul>
               </>
             )}
             {!activities ? <PageLoader /> : activities.length === 0 ? (
-              <p>Aucune activité. Créez votre premier quiz ou sondage.</p>
+              <p>{t("Aucune activité. Créez votre premier quiz ou sondage.")}</p>
             ) : (
               <ul className="embed-list teams-activities">
                 {activities.map(activity => (
                   <li key={activity.id}>
                     <div className="teams-activity__heading">
-                      <strong>{activity.title || 'Sans titre'}</strong>
+                      <strong>{activity.title || t("Sans titre")}</strong>
                       <small className="muted">{typeLabel[activity.type]} · {statusLabel[activity.status]}</small>
-                      {activity.id === savedActivityId && <small role="status">Activité enregistrée</small>}
+                      {activity.id === savedActivityId && <small role="status">{t("Activité enregistrée")}</small>}
                     </div>
                     <div className="teams-activity__actions">
                       <Link className="btn btn-outline btn-sm" to={'/teams/activities/' + activity.id + '/edit'}>
-                        {activity.status === 'ARCHIVEE' ? 'Consulter' : 'Modifier'}
+                        {activity.status === 'ARCHIVEE' ? t("Consulter") : t("Modifier")}
                       </Link>
                       {activity.status === 'PRETE' && (
                         <button type="button" className="btn btn-primary btn-sm" disabled={!!busy} onClick={() => launch(activity.id)}>
-                          {busy === activity.id ? 'Ouverture…' : 'Lancer'}
+                          {busy === activity.id ? t("Ouverture…") : t("Lancer")}
                         </button>
                       )}
                     </div>
@@ -206,7 +207,7 @@ function TeamsWorkspace() {
             )}
           </>
         )}
-        {teacher && <button className="btn btn-ghost btn-sm" type="button" disabled={!!busy} onClick={signOut}>Se déconnecter</button>}
+        {teacher && <button className="btn btn-ghost btn-sm" type="button" disabled={!!busy} onClick={signOut}>{t("Se déconnecter")}</button>}
       </div>
     </main>
   )

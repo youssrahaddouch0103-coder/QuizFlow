@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { TypeOption } from '../../lib/questionTypes'
 import './QuestionTypes.css'
+import { t } from '../../lib/i18n'
 
 /** Petite icône du type (trait, couleur du texte). */
 export function TypeIcon({ value }: { value: string }) {
@@ -13,6 +14,7 @@ export function TypeIcon({ value }: { value: string }) {
     CLASSEMENT: 'M4 6h10M4 12h7M4 18h4M17 5v14M14 16l3 3 3-3',
     QR: 'M5 5h14v10H10l-4 3v-3H5zM12 8.5a1.5 1.5 0 1 1 1.5 1.5c-.8.3-1.5.8-1.5 1.7M12 13.5v.01',
     IDEES: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z',
+    COURTE: 'M3 17h11M3 12h7M14 14l2 2 4-5M15 4l3 3-8 8H7v-3z',
   }
   return (
     <svg className="qt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -38,10 +40,10 @@ function TypePreview({ value }: { value: string }) {
     case 'NUAGE':
       return (
         <div className="qt-prev qt-prev--cloud">
-          <b style={{ color: 'var(--c0)', fontSize: '1.05rem' }}>idée</b>
-          <b style={{ color: 'var(--c1)' }}>clair</b>
-          <b style={{ color: 'var(--c2)', fontSize: '.7rem' }}>utile</b>
-          <b style={{ color: 'var(--c3)', fontSize: '.85rem' }}>rapide</b>
+          <b style={{ color: 'var(--c0)', fontSize: '1.05rem' }}>{t("idée")}</b>
+          <b style={{ color: 'var(--c1)' }}>{t("clair")}</b>
+          <b style={{ color: 'var(--c2)', fontSize: '.7rem' }}>{t("utile")}</b>
+          <b style={{ color: 'var(--c3)', fontSize: '.85rem' }}>{t("rapide")}</b>
         </div>
       )
     case 'TEXTE':
@@ -53,6 +55,16 @@ function TypePreview({ value }: { value: string }) {
       )
     case 'NOTE':
       return <div className="qt-prev qt-prev--stars">★★★★<i>★</i></div>
+    case 'COURTE':
+      return (
+        <div className="qt-prev qt-prev--short">
+          <span>
+            <i />
+            <b>✓</b>
+          </span>
+          <small>IA</small>
+        </div>
+      )
     case 'CLASSEMENT':
       return (
         <div className="qt-prev qt-prev--rank">
@@ -103,7 +115,7 @@ export function QuestionTypeDrawer({ options, open, title, current, onPick, onCl
       <div ref={panel} className={`qt-drawer ${open ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open}>
         <div className="qt-drawer__head">
           <strong>{title}</strong>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Fermer" tabIndex={open ? 0 : -1}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t("Fermer")} tabIndex={open ? 0 : -1}>
             ✕
           </button>
         </div>

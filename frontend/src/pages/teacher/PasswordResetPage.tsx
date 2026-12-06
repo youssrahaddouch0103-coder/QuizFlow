@@ -7,6 +7,7 @@ import { ErrorAlert, Logo } from '../../components/ui'
 import AuthPageLayout from './AuthPageLayout'
 import PasswordInput from './PasswordInput'
 import './AuthPages.css'
+import { t } from '../../lib/i18n'
 
 export default function PasswordResetPage({ inPane = false }: { inPane?: boolean }) {
   const { logout } = useAuth()
@@ -30,7 +31,7 @@ export default function PasswordResetPage({ inPane = false }: { inPane?: boolean
       })
       setCode('')
       setStep('reset')
-      setNotice('Si un compte est associé à cette adresse, vous recevrez un code par email. Le dernier code reçu est valable 10 minutes.')
+      setNotice(t("Si un compte est associé à cette adresse, vous recevrez un code par email. Le dernier code reçu est valable 10 minutes."))
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -46,7 +47,7 @@ export default function PasswordResetPage({ inPane = false }: { inPane?: boolean
     }
     if (step !== 'reset' || busy) return
     if (password !== confirmation) {
-      setError('Les deux mots de passe doivent être identiques.')
+      setError(t("Les deux mots de passe doivent être identiques."))
       return
     }
 
@@ -68,8 +69,8 @@ export default function PasswordResetPage({ inPane = false }: { inPane?: boolean
     }
   }
 
-  const title = step === 'email' ? 'Mot de passe oublié' :
-    step === 'reset' ? 'Choisissez un nouveau mot de passe' : 'Mot de passe modifié'
+  const title = step === 'email' ? t("Mot de passe oublié") :
+    step === 'reset' ? t("Choisissez un nouveau mot de passe") : t("Mot de passe modifié")
 
   return (
     <AuthPageLayout mode="login">
@@ -81,7 +82,7 @@ export default function PasswordResetPage({ inPane = false }: { inPane?: boolean
         </div>
         {step === 'email' && (
           <div className="field">
-            <label htmlFor="reset-email">Adresse email du compte</label>
+            <label htmlFor="reset-email">{t("Adresse email du compte")}</label>
             <input id="reset-email" className="input" type="email" autoComplete="email"
               maxLength={255} required disabled={busy} value={email} onChange={e => setEmail(e.target.value)} />
           </div>
@@ -90,19 +91,19 @@ export default function PasswordResetPage({ inPane = false }: { inPane?: boolean
           <>
             <p className="muted small" role="status">{notice}</p>
             <div className="field">
-              <label htmlFor="reset-code">Code à 6 chiffres</label>
+              <label htmlFor="reset-code">{t("Code à 6 chiffres")}</label>
               <input id="reset-code" className="input" inputMode="numeric" autoComplete="one-time-code"
                 pattern="[0-9]{6}" maxLength={6} required disabled={busy} value={code}
                 onChange={e => setCode(e.target.value.replace(/[^0-9]/g, ''))} />
             </div>
             <div className="field">
-              <label htmlFor="new-password">Nouveau mot de passe (8 caractères minimum)</label>
+              <label htmlFor="new-password">{t("Nouveau mot de passe (8 caractères minimum)")}</label>
               <PasswordInput id="new-password" className="input" autoComplete="new-password"
                 minLength={8} maxLength={100} required disabled={busy} value={password}
                 onChange={e => setPassword(e.target.value)} />
             </div>
             <div className="field">
-              <label htmlFor="confirm-password">Confirmez le nouveau mot de passe</label>
+              <label htmlFor="confirm-password">{t("Confirmez le nouveau mot de passe")}</label>
               <PasswordInput id="confirm-password" className="input" autoComplete="new-password"
                 minLength={8} maxLength={100} required disabled={busy} value={confirmation}
                 onChange={e => setConfirmation(e.target.value)} />
@@ -111,13 +112,13 @@ export default function PasswordResetPage({ inPane = false }: { inPane?: boolean
         )}
         {step !== 'done' && (
           <button className="btn btn-primary btn-block btn-lg" disabled={busy}>
-            {busy ? 'Veuillez patienter…' : step === 'email' ? 'Envoyer un code' : 'Changer mon mot de passe'}
+            {busy ? t("Veuillez patienter…") : step === 'email' ? t("Envoyer un code") : t("Changer mon mot de passe")}
           </button>
         )}
         {step === 'reset' && (
           <>
             <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void sendCode()}>
-              Demander un nouveau code
+              {t("Demander un nouveau code")}
             </button>
             <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => {
               setCode('')
@@ -125,11 +126,11 @@ export default function PasswordResetPage({ inPane = false }: { inPane?: boolean
               setConfirmation('')
               setError(null)
               setStep('email')
-            }}>Modifier l’adresse email</button>
+            }}>{t("Modifier l’adresse email")}</button>
           </>
         )}
-        {step === 'done' && <p role="status">Vous pouvez vous connecter avec votre nouveau mot de passe.</p>}
-        <Link to={inPane ? '/office/panel' : '/login'}>{step === 'done' ? 'Se connecter' : 'Retour à la connexion'}</Link>
+        {step === 'done' && <p role="status">{t("Vous pouvez vous connecter avec votre nouveau mot de passe.")}</p>}
+        <Link to={inPane ? '/office/panel' : '/login'}>{step === 'done' ? t("Se connecter") : t("Retour à la connexion")}</Link>
       </form>
     </AuthPageLayout>
   )

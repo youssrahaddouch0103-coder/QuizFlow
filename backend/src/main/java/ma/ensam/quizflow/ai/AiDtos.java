@@ -38,6 +38,29 @@ public final class AiDtos {
     public record DocumentView(String id, String filename, String title, long sizeBytes, int pages, int chunks,
                                String status, int progress, String error, String createdAt) {}
 
+    // ---------- Correction des réponses courtes ----------
+
+    /** Une réponse d'étudiant à corriger ; id : identifiant de la réponse. */
+    public record AnswerToGrade(String id, String text) {}
+
+    public record GradeRequest(String question, String expected, List<AnswerToGrade> answers) {}
+
+    /** verdict : JUSTE, PARTIEL ou FAUX ; feedback : commentaire court pour l'étudiant. */
+    public record Grade(String id, String verdict, String feedback) {}
+
+    public record GradeResponse(List<Grade> grades, String model) {}
+
+    // ---------- Révision de fin de quiz ----------
+
+    /** Une question ratée par au moins un étudiant, à expliquer. */
+    public record ExplainItem(String id, String question, String correctAnswer) {}
+
+    public record ExplainRequest(String language, List<ExplainItem> items) {}
+
+    public record Explanation(String id, String text) {}
+
+    public record ExplainResponse(List<Explanation> explanations, String model) {}
+
     /** Génération à partir d'un document : sans sujet, les questions couvrent tout le document. */
     public record DocumentGenerateRequest(
             @Size(max = 200, message = "200 caractères maximum") String topic,

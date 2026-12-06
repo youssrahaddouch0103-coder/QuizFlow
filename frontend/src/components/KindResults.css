@@ -41,3 +41,20 @@
 
 /* Dans une carte blanche (page de résultats) : éléments sur fond légèrement grisé. */
 .card .kind-card, .card .kind-texts li, .card .kind-ranking li, .card .kind-contributions li { background: var(--surface-2); }
+
+/* Réponse courte : verdict de l'IA pour chaque réponse */
+.kind-graded { display: grid; gap: 10px; }
+.kind-graded__expected { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--success-soft); color: var(--success); font-weight: 700; }
+.kind-graded__expected small { margin-inline-end: 6px; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+.kind-graded__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kind-graded__list li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--surface); color: var(--text); border-inline-start: 5px solid var(--border-strong); }
+.kind-graded__list li.is-juste { border-inline-start-color: var(--success); }
+.kind-graded__list li.is-partiel { border-inline-start-color: var(--warning); }
+.kind-graded__list li.is-faux { border-inline-start-color: var(--danger); }
+.kind-graded__text { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.kind-graded__count { color: var(--muted); font-weight: 700; }
+.kind-graded__verdict { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); font-size: 0.8rem; font-weight: 700; }
+.is-juste .kind-graded__verdict { background: var(--success-soft); color: var(--success); }
+.is-partiel .kind-graded__verdict { background: var(--warning-soft); color: var(--warning); }
+.is-faux .kind-graded__verdict { background: var(--danger-soft); color: var(--danger); }
+.card .kind-graded__list li { background: var(--surface-2); }

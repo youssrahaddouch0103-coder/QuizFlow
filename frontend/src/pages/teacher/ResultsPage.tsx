@@ -6,6 +6,7 @@ import type { ResultsView } from '../../api/types'
 import { ErrorAlert, PageLoader, ResultBars } from '../../components/ui'
 import { KindResults } from '../../components/KindResults'
 import { formatDate, typeLabel } from '../../lib/format'
+import { t } from '../../lib/i18n'
 
 /** Détail d'une session terminée : statistiques par question et classement (W6). */
 export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }) {
@@ -28,7 +29,7 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
   const graded = questions.filter((q) => q.successRate !== undefined && q.successRate !== null)
 
   const exportCsv = () => {
-    const lines = [['Rang', 'Pseudo', 'Score'], ...leaderboard.map((e) => [e.rank, e.pseudo, e.score])]
+    const lines = [[t("Rang"), t("Pseudo"), t("Score")], ...leaderboard.map((e) => [e.rank, e.pseudo, e.score])]
     const csv = lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n')
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }))
     const a = document.createElement('a')
@@ -43,16 +44,16 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
       <div className="page-head">
         <div className="stack" style={{ gap: 6 }}>
           <Link to={inOffice ? '/office' : '/history'} className="small">
-            {inOffice ? '← Retour à la diapositive' : '← Historique'}
+            {inOffice ? t("← Retour à la diapositive") : t("← Historique")}
           </Link>
           <h1>{session.activityTitle}</h1>
           <p className="muted">
-            {typeLabel[session.activityType]} · code {session.code} · {formatDate(session.endedAt ?? session.createdAt)}
+            {typeLabel[session.activityType]} {t("· code")}{' '}{session.code} · {formatDate(session.endedAt ?? session.createdAt)}
           </p>
         </div>
         {quiz && leaderboard.length > 0 && (
           <button className="btn btn-outline" onClick={exportCsv}>
-            Exporter le classement (CSV)
+            {t("Exporter le classement (CSV)")}
           </button>
         )}
       </div>
@@ -60,18 +61,18 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
       <div className="kpis">
         <div className="kpi">
           <div className="value">{session.participantCount}</div>
-          <div className="label">participants</div>
+          <div className="label">{t("participants")}</div>
         </div>
         <div className="kpi">
           <div className="value">{questions.length}</div>
-          <div className="label">questions</div>
+          <div className="label">{t("questions")}</div>
         </div>
         {quiz && (
           <div className="kpi">
             <div className="value">
               {graded.length === 0 ? 0 : Math.round((100 * graded.reduce((s, q) => s + (q.successRate ?? 0), 0)) / graded.length)}%
             </div>
-            <div className="label">de bonnes réponses en moyenne</div>
+            <div className="label">{t("de bonnes réponses en moyenne")}</div>
           </div>
         )}
       </div>
@@ -79,12 +80,12 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
       {questions.map((q) => (
         <div key={q.id} className="card stack">
           <div className="row">
-            <span className="badge badge-primary">Question {q.position}</span>
+            <span className="badge badge-primary">{t('Question {n}', { n: q.position })}</span>
             <span className="muted small">
-              {q.answerCount} {q.kind === 'QR' ? 'question(s)' : q.kind === 'IDEES' ? 'idée(s)' : 'réponse(s)'}
+              {q.answerCount} {q.kind === 'QR' ? 'question(s)' : q.kind === 'IDEES' ? t("idée(s)") : t("réponse(s)")}
             </span>
             {quiz && q.successRate !== undefined && q.successRate !== null && (
-              <span className={`badge ${q.successRate >= 0.5 ? 'badge-success' : 'badge-danger'}`}>{Math.round(q.successRate * 100)}% de réussite</span>
+              <span className={`badge ${q.successRate >= 0.5 ? 'badge-success' : 'badge-danger'}`}>{Math.round(q.successRate * 100)}{t("% de réussite")}</span>
             )}
           </div>
           <h2>{q.text}</h2>
@@ -98,16 +99,16 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
 
       {quiz && (
         <div className="card">
-          <h2 style={{ marginBottom: 12 }}>Classement</h2>
+          <h2 style={{ marginBottom: 12 }}>{t("Classement")}</h2>
           {leaderboard.length === 0 ? (
-            <p className="muted">Aucun participant.</p>
+            <p className="muted">{t("Aucun participant.")}</p>
           ) : (
             <table className="table">
               <thead>
                 <tr>
-                  <th>Rang</th>
-                  <th>Pseudo</th>
-                  <th>Score</th>
+                  <th>{t("Rang")}</th>
+                  <th>{t("Pseudo")}</th>
+                  <th>{t("Score")}</th>
                 </tr>
               </thead>
               <tbody>

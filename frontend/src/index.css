@@ -1,6 +1,6 @@
 /* QuizFlow — feuille de style unique. Variables en haut, composants ensuite. */
 
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
 
 :root {
   /* Palette 6 « Bleu marine & Pistache » — à modifier ici pour tout le site */
@@ -130,8 +130,91 @@
 .theme-toggle--corner {
   position: fixed;
   top: 14px;
-  right: 14px;
+  inset-inline-end: 14px;
   z-index: 30;
+}
+
+/* Langue + thème en haut à droite (à gauche en arabe) des pages sans barre */
+.corner-tools {
+  position: fixed;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+}
+
+/* Menu des langues */
+.lang-menu {
+  position: relative;
+  flex: none;
+}
+.lang-menu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.lang-menu__button:hover {
+  border-color: var(--border-strong);
+}
+.lang-menu__button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.lang-menu__button svg {
+  width: 18px;
+  height: 18px;
+}
+.lang-menu__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 50;
+  min-width: 150px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.lang-menu__list button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.lang-menu__list button:hover,
+.lang-menu__list button[aria-selected='true'] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* Arabe : police lisible et flèches retournées */
+:root[lang='ar'] {
+  --font-body: 'IBM Plex Sans Arabic', 'Instrument Sans', system-ui, sans-serif;
+  --font-display: 'IBM Plex Sans Arabic', 'Bricolage Grotesque', system-ui, sans-serif;
+}
+:root[dir='rtl'] .flip-rtl {
+  transform: scaleX(-1);
 }
 
 * {

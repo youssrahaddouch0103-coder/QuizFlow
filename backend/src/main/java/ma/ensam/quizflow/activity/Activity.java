@@ -38,6 +38,10 @@ public class Activity {
         private QuestionKind kind;
         private ChoiceMode choiceMode = ChoiceMode.UNIQUE;
         private List<Choice> choices = new ArrayList<>();
+        /** Réponse courte : la réponse attendue, qui sert à l'IA pour corriger. */
+        private String expectedAnswer;
+        /** Question notée : explication montrée aux étudiants dans la révision de fin de quiz (facultative). */
+        private String explanation;
 
         public Question() {
         }
@@ -68,6 +72,10 @@ public class Activity {
         public void setChoiceMode(ChoiceMode choiceMode) { this.choiceMode = choiceMode; }
         public List<Choice> getChoices() { return choices; }
         public void setChoices(List<Choice> choices) { this.choices = choices; }
+        public String getExpectedAnswer() { return expectedAnswer; }
+        public void setExpectedAnswer(String expectedAnswer) { this.expectedAnswer = expectedAnswer; }
+        public String getExplanation() { return explanation; }
+        public void setExplanation(String explanation) { this.explanation = explanation; }
     }
 
     public static class Choice {

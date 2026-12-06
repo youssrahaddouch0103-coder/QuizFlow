@@ -42,6 +42,18 @@ same address. The QR code then points to a URL the phones can open.
 
 Without an API key, the AI service runs in `mock` mode (demo questions), so the whole pipeline stays testable.
 
+## Phone access from anywhere (tunnel)
+
+`tunnel.cmd` (Windows) starts a free Cloudflare tunnel, writes its HTTPS address into `PUBLIC_URL` in `.env` and restarts
+QuizFlow: phones can join from any network and scan the QR code with the camera. `tunnel.cmd stop` stops it.
+Requires `winget install --id Cloudflare.cloudflared` once.
+
+## Languages
+
+The interface is available in French, English and Arabic (right-to-left), chosen with the globe menu. Texts are
+written in French in the code with `t('…')`; translations live in `frontend/src/locales`.
+`npm run i18n:check` (in `frontend/`) lists texts that are not translated yet.
+
 ## PowerPoint and Teams
 
 QuizFlow can be launched from a PowerPoint slide or inside a Teams meeting: see [microsoft/README.md](microsoft/README.md).

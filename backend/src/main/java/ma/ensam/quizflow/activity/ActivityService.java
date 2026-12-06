@@ -83,8 +83,11 @@ public class ActivityService {
             List<Activity.Choice> choices = q.getChoices().stream()
                     .map(c -> new Activity.Choice(newId(), c.getPosition(), c.getLabel(), c.isCorrect()))
                     .toList();
-            questions.add(new Activity.Question(newId(), q.getPosition(), q.getText(), q.getKind(), q.getChoiceMode(),
-                    new ArrayList<>(choices)));
+            Activity.Question copyQ = new Activity.Question(newId(), q.getPosition(), q.getText(), q.getKind(),
+                    q.getChoiceMode(), new ArrayList<>(choices));
+            copyQ.setExpectedAnswer(q.getExpectedAnswer());
+            copyQ.setExplanation(q.getExplanation());
+            questions.add(copyQ);
         }
         copy.setQuestions(questions);
         copy.setStatus(computeStatus(copy));
@@ -159,7 +162,15 @@ public class ActivityService {
                 choices.add(new Activity.Choice(idOrNew(cr.id()), j + 1, trim(cr.label()), graded && cr.correct()));
             }
             ChoiceMode mode = qr.choiceMode() == null || kind != QuestionKind.CHOIX ? ChoiceMode.UNIQUE : qr.choiceMode();
-            questions.add(new Activity.Question(idOrNew(qr.id()), i + 1, trim(qr.text()), kind, mode, choices));
+            Activity.Question question = new Activity.Question(idOrNew(qr.id()), i + 1, trim(qr.text()), kind, mode, choices);
+            // Réponse attendue : seulement pour une réponse courte de quiz. Explication : pour les questions notées.
+            if (!poll && kind == QuestionKind.COURTE) {
+                question.setExpectedAnswer(trim(qr.expectedAnswer()));
+            }
+            if (!poll && (kind == QuestionKind.CHOIX || kind == QuestionKind.COURTE)) {
+                question.setExplanation(trim(qr.explanation()));
+            }
+            questions.add(question);
         }
         a.setQuestions(questions);
         a.setStatus(computeStatus(a));

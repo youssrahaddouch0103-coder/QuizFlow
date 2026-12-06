@@ -1,6 +1,7 @@
 import { office } from './embed'
 import { readOfficeView, readSelectedSlide, writeSelectedSlideLink, type SelectedSlide } from './officePowerPoint'
 import { INSTANCE_LINK_SETTING, inspectSlideLink, parseSavedSlideLink, type SlideActivity } from './slideLinks'
+import { t } from './i18n'
 
 export type { SlideActivity } from './slideLinks'
 
@@ -24,7 +25,7 @@ export async function readContentSlide() {
     activity: proposal ? null : saved
       ? { id: saved.activityId, title: saved.title }
       : typeof legacy?.id === 'string' && legacy.id
-        ? { id: legacy.id, title: typeof legacy.title === 'string' ? legacy.title : 'Sans titre' }
+        ? { id: legacy.id, title: typeof legacy.title === 'string' ? legacy.title : t("Sans titre") }
         : null,
   }
 }

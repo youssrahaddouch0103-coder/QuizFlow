@@ -114,4 +114,16 @@ class ActivityValidatorTest {
         Activity.Question q = new Activity.Question();
         assertThat(q.getKind()).isEqualTo(QuestionKind.CHOIX);
     }
+
+    @Test
+    void shortAnswerNeedsAnExpectedAnswerAndOnlyExistsInAQuiz() {
+        Activity a = withQuestion(QuestionKind.COURTE);
+        a.setType(ActivityType.QUIZ);
+        assertThat(ActivityValidator.validate(a)).anyMatch(e -> e.contains("réponse attendue"));
+        a.getQuestions().get(0).setExpectedAnswer("oxygène");
+        assertThat(ActivityValidator.validate(a)).isEmpty();
+        assertThat(ActivityValidator.isGraded(a.getQuestions().get(0))).isTrue();
+        a.setType(ActivityType.SONDAGE);
+        assertThat(ActivityValidator.validate(a)).anyMatch(e -> e.contains("réservée aux quiz"));
+    }
 }

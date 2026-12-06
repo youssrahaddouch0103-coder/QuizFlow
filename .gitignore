@@ -26,3 +26,6 @@ outputs/
 # Certificat HTTPS local (complément PowerPoint) et fichiers générés pour Microsoft
 certs/
 microsoft/out/
+
+# Tunnel Cloudflare (adresse et journal du jour)
+.tunnel/

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ma.ensam.quizflow.activity.Activity;
+import ma.ensam.quizflow.activity.ActivityRepository;
 import ma.ensam.quizflow.activity.ActivityValidator;
 import ma.ensam.quizflow.activity.ActivityEnums.ActivityType;
 import ma.ensam.quizflow.activity.ActivityEnums.ChoiceMode;
@@ -49,9 +50,13 @@ public class PlayerService {
     private final LiveStatsBroadcaster statsBroadcaster;
     private final ContributionRepository contributions;
     private final QuestionStatRepository questionStats;
+    private final ActivityRepository activities;
+    private final ExplanationService explanations;
 
     /** Longueur maximale d'un mot du nuage. */
     static final int MAX_WORD = 40;
+    /** Longueur maximale d'une réponse courte. */
+    static final int MAX_SHORT_ANSWER = 200;
     /** Contributions maximales par étudiant et par question (questions du public, idées). */
     static final int MAX_CONTRIBUTIONS = 10;
 
@@ -59,7 +64,10 @@ public class PlayerService {
                          ParticipantResultRepository results, LiveSessionRegistry registry, ScoringService scoring,
                          SessionService sessionService, EventPublisher events,
                          LiveStatsBroadcaster statsBroadcaster, ContributionRepository contributions,
-                         QuestionStatRepository questionStats) {
+                         QuestionStatRepository questionStats, ActivityRepository activities,
+                         ExplanationService explanations) {
+        this.activities = activities;
+        this.explanations = explanations;
         this.contributions = contributions;
         this.questionStats = questionStats;
         this.sessions = sessions;
@@ -120,6 +128,8 @@ public class PlayerService {
         List<ContributionView> publicList = null;
         List<String> myVotes = List.of();
         List<String> myContributions = List.of();
+        String myVerdict = null;
+        String myFeedback = null;
 
         SessionState state = session.getState();
         if (state == SessionState.QUESTION_OUVERTE || state == SessionState.QUESTION_FERMEE) {
@@ -141,6 +151,8 @@ public class PlayerService {
             if (state == SessionState.QUESTION_FERMEE) {
                 closed = sessionService.closedInfo(session, q);
                 myCorrect = mine.map(Answer::getCorrect).orElse(null);
+                myVerdict = mine.map(Answer::getVerdict).orElse(null);
+                myFeedback = mine.map(Answer::getFeedback).orElse(null);
             }
         } else if (state == SessionState.TERMINEE && session.getActivityType() == ActivityType.QUIZ) {
             // Score sur le nombre de questions notées (seules les questions à choix rapportent des points).
@@ -152,7 +164,36 @@ public class PlayerService {
         }
         return new PlayerState(session.getCode(), session.getActivityTitle(), session.getActivityType(), state,
                 me.getPseudo(), question, answered, myChoices, closed, myCorrect, result,
-                myText, myValue, publicList, myVotes, myContributions);
+                myText, myValue, publicList, myVotes, myContributions, myVerdict, myFeedback);
+    }
+
+    /**
+     * Révision de fin de quiz : les questions notées, la réponse de l'étudiant, la bonne réponse et une explication
+     * (celle de l'enseignant, sinon une explication générée par l'IA dans la langue de l'étudiant).
+     * Pas de transaction : l'appel au LLM peut prendre quelques secondes.
+     */
+    public ReviewView review(String code, String token, String lang) {
+        Participant me = authenticate(token);
+        Session session = sessions.findById(me.getSessionId())
+                .filter(s -> s.getCode().equals(code))
+                .orElseThrow(() -> ApiException.unauthorized("INVALID_TOKEN", "Jeton invalide pour cette session"));
+        if (session.getState() != SessionState.TERMINEE || session.getActivityType() != ActivityType.QUIZ) {
+            throw ApiException.conflict("REVIEW_NOT_AVAILABLE", "La révision est disponible à la fin du quiz");
+        }
+        List<Activity.Question> graded = activities.findById(session.getActivityId())
+                .map(a -> a.getQuestions().stream().filter(ActivityValidator::isGraded).toList())
+                .orElse(List.of());
+        java.util.Map<String, Answer> mine = answers.findByParticipantId(me.getId()).stream()
+                .collect(Collectors.toMap(Answer::getQuestionId, a -> a, (a, b) -> a));
+        // Explications à générer : questions sans explication de l'enseignant (une seule fois pour toute la classe).
+        List<Activity.Question> toExplain = graded.stream()
+                .filter(q -> q.getExplanation() == null || q.getExplanation().isBlank())
+                .toList();
+        boolean needsExplanation = graded.stream().anyMatch(q -> toExplain.contains(q)
+                && !ReviewBuilder.JUSTE.equals(ReviewBuilder.status(q, mine.get(q.getId()))));
+        java.util.Map<String, String> generated = needsExplanation
+                ? explanations.explanations(session.getId(), toExplain, lang) : java.util.Map.of();
+        return new ReviewView(session.getActivityTitle(), ReviewBuilder.build(graded, mine, generated));
     }
 
     /**
@@ -195,6 +236,15 @@ public class PlayerService {
                 if (text.isEmpty() || text.length() > max) {
                     throw ApiException.badRequest("INVALID_TEXT", "Votre réponse doit contenir entre 1 et " + max + " caractères");
                 }
+                yield Answer.text(me.getId(), session.getId(), question.getId(), text);
+            }
+            case COURTE -> {
+                String text = QuestionAggregates.clean(req.text());
+                if (text.isEmpty() || text.length() > MAX_SHORT_ANSWER) {
+                    throw ApiException.badRequest("INVALID_TEXT",
+                            "Votre réponse doit contenir entre 1 et " + MAX_SHORT_ANSWER + " caractères");
+                }
+                // Corrigée à la fermeture de la question (voir AnswerGrader).
                 yield Answer.text(me.getId(), session.getId(), question.getId(), text);
             }
             case NOTE -> {

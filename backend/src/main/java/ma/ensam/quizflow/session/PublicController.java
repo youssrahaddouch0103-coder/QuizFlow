@@ -55,6 +55,14 @@ public class PublicController {
         return Map.of("accepted", true);
     }
 
+    /** Révision de fin de quiz (lang : fr, en ou ar, langue des explications générées). */
+    @GetMapping("/sessions/{code}/review")
+    public ReviewView review(@PathVariable String code,
+                             @RequestHeader(value = TOKEN_HEADER, required = false) String token,
+                             @RequestParam(value = "lang", required = false) String lang) {
+        return players.review(code.toUpperCase(), token, lang);
+    }
+
     /** Questions du public et idées : publier une contribution. */
     @PostMapping("/sessions/{code}/contributions")
     @ResponseStatus(HttpStatus.CREATED)

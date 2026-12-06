@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { currentTheme, setTheme, type Theme } from '../lib/theme'
+import { t } from '../lib/i18n'
 
 /** Bouton lune / soleil pour passer du thème clair au thème sombre. */
 export default function ThemeToggle({ className = '' }: { className?: string }) {
@@ -12,7 +13,7 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
   }, [])
 
   const dark = theme === 'dark'
-  const label = dark ? 'Passer en mode clair' : 'Passer en mode sombre'
+  const label = dark ? t("Passer en mode clair") : t("Passer en mode sombre")
   return (
     <button type="button" className={`theme-toggle ${className}`} onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={label} title={label}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

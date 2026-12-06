@@ -13,7 +13,8 @@ import java.util.List;
  *   <li>titre obligatoire ;</li>
  *   <li>au moins une question, chaque question a un énoncé ;</li>
  *   <li>choix et classement : 2 à 6 choix (ou éléments), chacun avec un libellé ;</li>
- *   <li>quiz : uniquement des questions à choix, chacune avec au moins une bonne réponse (une seule en mode UNIQUE) ;</li>
+ *   <li>quiz : questions à choix, chacune avec au moins une bonne réponse (une seule en mode UNIQUE),
+ *       et réponses courtes, chacune avec sa réponse attendue ;</li>
  *   <li>sondage : tous les types, sans bonne réponse.</li>
  *   <li>nuage de mots, texte libre, note, questions du public et idées : l'énoncé suffit.</li>
  * </ul>
@@ -44,6 +45,14 @@ public final class ActivityValidator {
                 errors.add(prefix + "l'énoncé est obligatoire");
             }
             QuestionKind kind = q.getKind();
+            if (kind == QuestionKind.COURTE) {
+                if (!quiz) {
+                    errors.add(prefix + "la réponse courte est réservée aux quiz");
+                } else if (isBlank(q.getExpectedAnswer())) {
+                    errors.add(prefix + "indiquez la réponse attendue");
+                }
+                continue;
+            }
             if (quiz && kind != QuestionKind.CHOIX) {
                 errors.add(prefix + "ce type de question est réservé aux sondages");
                 continue;
@@ -72,8 +81,14 @@ public final class ActivityValidator {
         return errors;
     }
 
-    /** Une question rapporte des points si c'est une question à choix avec au moins une bonne réponse. */
+    /**
+     * Une question rapporte des points si c'est une question à choix avec au moins une bonne réponse,
+     * ou une réponse courte avec sa réponse attendue.
+     */
     public static boolean isGraded(Activity.Question q) {
+        if (q.getKind() == QuestionKind.COURTE) {
+            return !isBlank(q.getExpectedAnswer());
+        }
         return q.getKind() == QuestionKind.CHOIX && q.getChoices() != null
                 && q.getChoices().stream().anyMatch(Activity.Choice::isCorrect);
     }

@@ -10,16 +10,17 @@ import MicrosoftTutorial from '../../components/MicrosoftTutorial'
 import DashboardEmptyState from './DashboardEmptyState'
 import { uiText } from '../../lib/uiText'
 import './DashboardPage.css'
+import { t, translated } from '../../lib/i18n'
 
 type Filter = 'ALL' | ActivityStatus
 type Sort = 'recent' | 'title'
 
-const FILTERS: { key: Filter; label: string }[] = [
+const FILTERS: { key: Filter; label: string }[] = translated([
   { key: 'ALL', label: 'Toutes' },
   { key: 'PRETE', label: 'Prêtes' },
   { key: 'BROUILLON', label: 'Brouillons' },
   { key: 'ARCHIVEE', label: 'Archivées' },
-]
+])
 
 const titleOrder = new Intl.Collator('fr', { sensitivity: 'base', numeric: true })
 const searchKey = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('fr')
@@ -72,7 +73,7 @@ export default function DashboardPage() {
       return inFilter && searchKey(activity.title || 'Sans titre').includes(search)
     })
     return matches.sort((a, b) => {
-      const byTitle = titleOrder.compare(a.title || 'Sans titre', b.title || 'Sans titre')
+      const byTitle = titleOrder.compare(a.title || t("Sans titre"), b.title || t("Sans titre"))
       if (sort === 'title') return byTitle
       return ((Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0)) || byTitle
     })
@@ -107,8 +108,8 @@ export default function DashboardPage() {
   }
 
   const remove = (a: Activity) => {
-    if (!window.confirm(`Supprimer définitivement « ${a.title || 'Sans titre'} » ?`)) return
-    void run(a.id, () => api.deleteActivity(a.id), 'Activité supprimée.')
+    if (!window.confirm(t('Supprimer définitivement « {title} » ?', { title: a.title || t('Sans titre') }))) return
+    void run(a.id, () => api.deleteActivity(a.id), t("Activité supprimée."))
   }
 
   const onlyArchived = filter === 'ALL' && counts.ALL === 0 && counts.ARCHIVEE > 0
@@ -116,26 +117,26 @@ export default function DashboardPage() {
   return (
     <div className="stack dashboard-page">
       <header className="card dashboard-heading">
-        <h1 className="dashboard-title">Mes activités</h1>
+        <h1 className="dashboard-title">{t("Mes activités")}</h1>
         <div className="dashboard-create">
           <Link to="/activities/new?type=QUIZ" className="dashboard-create-link">
             <span className="dashboard-create-icon" aria-hidden="true">
               <ActivitySymbol kind="quiz" />
             </span>
-            <span className="dashboard-create-copy"><strong>Nouveau quiz</strong><small>{uiText.activity.quizHint}</small></span>
+            <span className="dashboard-create-copy"><strong>{t("Nouveau quiz")}</strong><small>{uiText.activity.quizHint}</small></span>
             <span className="dashboard-create-arrow" aria-hidden="true">→</span>
           </Link>
           <Link to="/activities/new?type=SONDAGE" className="dashboard-create-link">
             <span className="dashboard-create-icon dashboard-create-icon--poll" aria-hidden="true">
               <ActivitySymbol kind="poll" />
             </span>
-            <span className="dashboard-create-copy"><strong>Nouveau sondage</strong><small>{uiText.activity.pollHint}</small></span>
+            <span className="dashboard-create-copy"><strong>{t("Nouveau sondage")}</strong><small>{uiText.activity.pollHint}</small></span>
             <span className="dashboard-create-arrow" aria-hidden="true">→</span>
           </Link>
           <button type="button" className="dashboard-ms-btn" onClick={() => setTutorial(true)}>
             <span className="mt-app mt-app--ppt" aria-hidden="true">P</span>
             <span className="mt-app mt-app--teams" aria-hidden="true">T</span>
-            PowerPoint et Teams
+            {t("PowerPoint et Teams")}
           </button>
         </div>
       </header>
@@ -144,26 +145,26 @@ export default function DashboardPage() {
       <div role="status">{notice && <p className="dashboard-notice">{notice}</p>}</div>
       {loadError && (
         <div className="card stack dashboard-load-error">
-          <p role="alert">Impossible de charger vos activités. Vérifiez votre connexion, puis réessayez.</p>
+          <p role="alert">{t("Impossible de charger vos activités. Vérifiez votre connexion, puis réessayez.")}</p>
           <button type="button" className="btn btn-outline" onClick={() => void load()} disabled={loading || busyId !== null}>
-            Réessayer
+            {t("Réessayer")}
           </button>
         </div>
       )}
 
       {activeSessions.length > 0 && (
         <div className="card stack dashboard-sessions">
-          <h2>{activeSessions.length === 1 ? 'Session en cours' : 'Sessions en cours'}</h2>
+          <h2>{activeSessions.length === 1 ? t("Session en cours") : t("Sessions en cours")}</h2>
           {activeSessions.map((s) => (
             <div key={s.id} className="row">
               <StateBadge state={s.state} />
               <strong>{s.activityTitle}</strong>
               <span className="muted">
-                code <strong>{s.code}</strong> · {s.participantCount} participant(s)
+                {t('code')} <strong>{s.code}</strong> · {t('{n} participant(s)', { n: s.participantCount })}
               </span>
               <span className="spacer" />
               <Link className="btn btn-primary btn-sm" to={`/sessions/${s.id}/live`}>
-                Reprendre
+                {t("Reprendre")}
               </Link>
             </div>
           ))}
@@ -171,22 +172,22 @@ export default function DashboardPage() {
       )}
 
       {activities && activities.length > 0 && (
-        <section className="card dashboard-toolbar" aria-label="Rechercher et filtrer les activités">
+        <section className="card dashboard-toolbar" aria-label={t("Rechercher et filtrer les activités")}>
           <div className="dashboard-toolbar-fields">
             <label className="dashboard-search">
-              Rechercher par titre
-              <input className="input" type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Ex. Réunion d’équipe" />
+              {t("Rechercher par titre")}
+              <input className="input" type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("Ex. Réunion d’équipe")} />
             </label>
             <label>
-              Trier par
+              {t("Trier par")}
               <select className="select" value={sort} onChange={(event) => setSort(event.currentTarget.value === 'title' ? 'title' : 'recent')}>
-                <option value="recent">Dernière modification</option>
-                <option value="title">Titre (A à Z)</option>
+                <option value="recent">{t("Dernière modification")}</option>
+                <option value="title">{t("Titre (A à Z)")}</option>
               </select>
             </label>
           </div>
           <div className="dashboard-toolbar-bottom">
-            <div className="tabs dashboard-filters" role="group" aria-label="Filtrer les activités">
+            <div className="tabs dashboard-filters" role="group" aria-label={t("Filtrer les activités")}>
               {FILTERS.map((f) => (
                 <button
                   key={f.key}
@@ -200,7 +201,7 @@ export default function DashboardPage() {
               ))}
             </div>
             <p className="muted small dashboard-result-count" role="status">
-              {visible.length} {visible.length === 1 ? 'activité affichée' : 'activités affichées'}
+              {visible.length} {visible.length === 1 ? t("activité affichée") : t("activités affichées")}
             </p>
           </div>
         </section>
@@ -224,33 +225,33 @@ export default function DashboardPage() {
               <ActivityCard key={a.id} activity={a}>
                 {a.status === 'PRETE' && (
                   <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => launch(a)}>
-                    Lancer
+                    {t("Lancer")}
                   </button>
                 )}
                 {!a.locked && a.status !== 'ARCHIVEE' && (
                   <Link className="btn btn-outline btn-sm" to={`/activities/${a.id}/edit`}>
-                    Modifier
+                    {t("Modifier")}
                   </Link>
                 )}
                 {a.status === 'ARCHIVEE' && (
-                  <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.restoreActivity(a.id), 'Activité restaurée.')}>
-                    Restaurer
+                  <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.restoreActivity(a.id), t("Activité restaurée."))}>
+                    {t("Restaurer")}
                   </button>
                 )}
                 <details className="dashboard-card-more">
-                  <summary className="btn btn-ghost btn-sm" aria-label={`Autres actions pour ${a.title || 'Sans titre'}`}>Autres actions</summary>
+                  <summary className="btn btn-ghost btn-sm" aria-label={`Autres actions pour ${a.title || t("Sans titre")}`}>{t("Autres actions")}</summary>
                   <div className="dashboard-card-options">
-                    <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.duplicateActivity(a.id), 'Activité dupliquée.')}>
-                      Dupliquer
+                    <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.duplicateActivity(a.id), t("Activité dupliquée."))}>
+                      {t("Dupliquer")}
                     </button>
                     {a.status === 'PRETE' && (
-                      <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.archiveActivity(a.id), 'Activité archivée.')}>
-                        Archiver
+                      <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.archiveActivity(a.id), t("Activité archivée."))}>
+                        {t("Archiver")}
                       </button>
                     )}
                     {!a.locked && (
                       <button className="btn btn-danger btn-sm" disabled={busy} onClick={() => remove(a)}>
-                        Supprimer
+                        {t("Supprimer")}
                       </button>
                     )}
                   </div>

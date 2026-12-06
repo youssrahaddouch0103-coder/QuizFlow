@@ -4,6 +4,7 @@ import { errorMessage } from '../../lib/uiErrors'
 import type { Activity } from '../../api/types'
 import { ErrorAlert, Spinner } from '../../components/ui'
 import { typeLabel } from '../../lib/format'
+import { t } from '../../lib/i18n'
 
 /** Liste des activités prêtes à être lancées, avec un bouton par activité. */
 export default function ActivityPicker({ action, busyId, onPick, emptyMessage }: {
@@ -24,16 +25,16 @@ export default function ActivityPicker({ action, busyId, onPick, emptyMessage }:
 
   if (error) return <ErrorAlert message={error} />
   if (!items) return <Spinner />
-  if (items.length === 0) return <p className="muted">{emptyMessage ?? 'Aucune activité prête. Complétez et enregistrez une activité dans QuizFlow, puis revenez ici.'}</p>
+  if (items.length === 0) return <p className="muted">{emptyMessage ?? t("Aucune activité prête. Complétez et enregistrez une activité dans QuizFlow, puis revenez ici.")}</p>
 
   return (
     <ul className="embed-list">
       {items.map((a) => (
         <li key={a.id}>
           <span>
-            <strong>{a.title || 'Sans titre'}</strong>
+            <strong>{a.title || t("Sans titre")}</strong>
             <small className="muted">
-              {typeLabel[a.type]} · {a.questions.length} question{a.questions.length > 1 ? 's' : ''}
+              {typeLabel[a.type]} · {a.questions.length > 1 ? t('{n} questions', { n: a.questions.length }) : t('{n} question', { n: a.questions.length })}
             </small>
           </span>
           <button type="button" className="btn btn-primary btn-sm" disabled={!!busyId} onClick={() => onPick(a)}>

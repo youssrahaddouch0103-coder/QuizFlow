@@ -6,6 +6,10 @@ Documentation interactive : http://localhost:8000/docs
 Deux façons de générer des questions :
 - à partir d'un texte collé           : POST /v1/questions/generate
 - à partir d'un PDF de la bibliothèque : POST /v1/documents/{id}/questions  (RAG, avec pages citées)
+
+Pendant et après une séance :
+- correction des réponses courtes      : POST /v1/answers/grade
+- explications de la révision          : POST /v1/explanations
 """
 
 import hmac
@@ -21,9 +25,19 @@ from .config import load_settings
 from .documents import DocumentError, DocumentRow, DocumentStore
 from .embeddings import load_embedder
 from .generator import GenerationError, MockLlm, generate_questions
+from .grading import explain, grade_answers, mock_explain, mock_grade
 from .llm import OpenAICompatibleClient
 from .rag import RagError, generate_from_document
-from .schemas import DocumentGenerateRequest, DocumentView, GenerateRequest, GenerateResponse
+from .schemas import (
+    DocumentGenerateRequest,
+    DocumentView,
+    ExplainRequest,
+    ExplainResponse,
+    GenerateRequest,
+    GenerateResponse,
+    GradeRequest,
+    GradeResponse,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s - %(message)s")
 log = logging.getLogger("ai-service")
@@ -112,6 +126,18 @@ def generate(req: GenerateRequest) -> GenerateResponse:
     except GenerationError as e:
         log.warning("Génération impossible : %s", e)
         raise HTTPException(status_code=502, detail="Le LLM n'a produit aucune question exploitable") from e
+
+
+@app.post("/v1/answers/grade", response_model=GradeResponse, dependencies=[Depends(check_internal)])
+def grade(req: GradeRequest) -> GradeResponse:
+    """Corrige les réponses courtes d'une question en un seul appel au LLM."""
+    return mock_grade(req, llm.model) if settings.is_mock else grade_answers(req, llm)
+
+
+@app.post("/v1/explanations", response_model=ExplainResponse, dependencies=[Depends(check_internal)])
+def explanations(req: ExplainRequest) -> ExplainResponse:
+    """Explications courtes des questions ratées (révision de fin de quiz)."""
+    return mock_explain(req, llm.model) if settings.is_mock else explain(req, llm)
 
 
 def _view(d: DocumentRow) -> DocumentView:

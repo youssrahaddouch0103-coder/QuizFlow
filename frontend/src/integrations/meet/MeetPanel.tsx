@@ -8,6 +8,7 @@ import { ErrorAlert, Logo, PageLoader } from '../../components/ui'
 import { errorMessage } from '../../lib/uiErrors'
 import ActivityPicker from '../../pages/embed/ActivityPicker'
 import type { IntegrationAdapter } from '../IntegrationAdapter'
+import { t } from '../../lib/i18n'
 
 export default function MeetPanel({ adapter }: { adapter: IntegrationAdapter }) {
   const { teacher, loading, login, logout } = useAuth()
@@ -73,48 +74,48 @@ export default function MeetPanel({ adapter }: { adapter: IntegrationAdapter }) 
         <ErrorAlert message={error} />
         {!teacher ? (
           <>
-            <h1 className="embed-title">Animer dans Google Meet</h1>
+            <h1 className="embed-title">{t("Animer dans Google Meet")}</h1>
             <form className="stack office-email-form" onSubmit={signIn}>
-              <label htmlFor="meet-email">E-mail QuizFlow</label>
+              <label htmlFor="meet-email">{t("E-mail QuizFlow")}</label>
               <input id="meet-email" name="email" className="input" type="email" autoComplete="username" required />
-              <label htmlFor="meet-password">Mot de passe</label>
+              <label htmlFor="meet-password">{t("Mot de passe")}</label>
               <input id="meet-password" name="password" className="input" type="password" autoComplete="current-password" required />
-              <button className="btn btn-primary" type="submit" disabled={!!busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
+              <button className="btn btn-primary" type="submit" disabled={!!busy}>{busy ? t("Connexion…") : t("Se connecter")}</button>
             </form>
           </>
         ) : session ? (
           <>
             <h1 className="embed-title">{session.activityTitle}</h1>
-            <p aria-label="Code de participation" className="embed-big-code">{session.code}</p>
-            <QRCodeSVG value={joinUrl} size={136} title="QR code de participation" />
-            <a className="btn btn-outline" href={joinUrl} target="_blank" rel="noreferrer">Ouvrir le lien de participation</a>
+            <p aria-label={t("Code de participation")} className="embed-big-code">{session.code}</p>
+            <QRCodeSVG value={joinUrl} size={136} title={t("QR code de participation")} />
+            <a className="btn btn-outline" href={joinUrl} target="_blank" rel="noreferrer">{t("Ouvrir le lien de participation")}</a>
             <button className="btn btn-primary" type="button" disabled={!!busy} onClick={() => {
               void run('share', async () => {
                 await adapter.shareSession({ code: session.code })
                 setSharedCode(session.code)
               })
-            }}>{busy === 'share' ? 'Partage…' : 'Partager sur la scène Meet'}</button>
-            {sharedCode === session.code && <p role="status">Scène ouverte dans Google Meet.</p>}
-            <Link className="btn btn-outline" to={'/panel/sessions/' + session.id + '/live'}>Piloter la session</Link>
-            <button className="btn btn-ghost" type="button" onClick={() => setSession(null)}>Retour aux activités</button>
+            }}>{busy === 'share' ? t("Partage…") : t("Partager sur la scène Meet")}</button>
+            {sharedCode === session.code && <p role="status">{t("Scène ouverte dans Google Meet.")}</p>}
+            <Link className="btn btn-outline" to={'/panel/sessions/' + session.id + '/live'}>{t("Piloter la session")}</Link>
+            <button className="btn btn-ghost" type="button" onClick={() => setSession(null)}>{t("Retour aux activités")}</button>
           </>
         ) : (
           <>
-            <h1 className="embed-title">Mes activités</h1>
-            <Link className="btn btn-primary" to="/panel/activities/new?type=QUIZ">Créer un quiz</Link>
-            <Link className="btn btn-outline" to="/panel/activities/new?type=SONDAGE">Créer un sondage</Link>
+            <h1 className="embed-title">{t("Mes activités")}</h1>
+            <Link className="btn btn-primary" to="/panel/activities/new?type=QUIZ">{t("Créer un quiz")}</Link>
+            <Link className="btn btn-outline" to="/panel/activities/new?type=SONDAGE">{t("Créer un sondage")}</Link>
             {activeSessions.length > 0 && (
               <>
-                <h2 className="embed-subtitle">Sessions en cours</h2>
+                <h2 className="embed-subtitle">{t("Sessions en cours")}</h2>
                 <ul className="embed-list">
                   {activeSessions.map(item => <li key={item.id}>
                     <span><strong>{item.activityTitle}</strong><small>{item.code}</small></span>
-                    <button className="btn btn-outline btn-sm" type="button" disabled={!!busy} onClick={() => setSession(item)}>Reprendre</button>
+                    <button className="btn btn-outline btn-sm" type="button" disabled={!!busy} onClick={() => setSession(item)}>{t("Reprendre")}</button>
                   </li>)}
                 </ul>
               </>
             )}
-            <ActivityPicker action="Lancer" busyId={busy} onPick={activity => launch(activity.id)} />
+            <ActivityPicker action={t("Lancer")} busyId={busy} onPick={activity => launch(activity.id)} />
           </>
         )}
         {teacher && <button className="btn btn-ghost btn-sm" type="button" disabled={!!busy} onClick={() => {
@@ -122,7 +123,7 @@ export default function MeetPanel({ adapter }: { adapter: IntegrationAdapter }) 
           setSharedCode(null)
           setActiveSessions([])
           logout()
-        }}>Se déconnecter</button>}
+        }}>{t("Se déconnecter")}</button>}
       </div>
     </main>
   )

@@ -51,6 +51,61 @@ class GenerateResponse(BaseModel):
     model: str
 
 
+# ---------- Réponses courtes (correction) ----------
+
+
+class Verdict(str, Enum):
+    JUSTE = "JUSTE"
+    PARTIEL = "PARTIEL"
+    FAUX = "FAUX"
+
+
+class AnswerToGrade(BaseModel):
+    id: str = Field(max_length=20)
+    text: str = Field(max_length=500)
+
+
+class GradeRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    expected: str = Field(min_length=1, max_length=200, description="Réponse attendue écrite par l'enseignant")
+    answers: list[AnswerToGrade] = Field(max_length=200)
+
+
+class Grade(BaseModel):
+    id: str
+    verdict: Verdict
+    feedback: str | None = None
+
+
+class GradeResponse(BaseModel):
+    grades: list[Grade]
+    model: str
+
+
+# ---------- Révision de fin de quiz (explications) ----------
+
+
+class ExplainItem(BaseModel):
+    id: str = Field(max_length=64)
+    question: str = Field(max_length=500)
+    correctAnswer: str = Field(max_length=1300)
+
+
+class ExplainRequest(BaseModel):
+    language: str = "fr"
+    items: list[ExplainItem] = Field(max_length=100)
+
+
+class Explanation(BaseModel):
+    id: str
+    text: str
+
+
+class ExplainResponse(BaseModel):
+    explanations: list[Explanation]
+    model: str
+
+
 # ---------- Documents (RAG) ----------
 
 

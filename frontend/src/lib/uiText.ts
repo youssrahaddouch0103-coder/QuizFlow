@@ -1,5 +1,7 @@
+import { translated } from './i18n'
+
 /** Textes partagés de l’interface ; les types et les règles métier restent inchangés. */
-export const uiText = {
+export const uiText = translated({
   actions: {
     createQuiz: 'Créer un quiz',
     createPoll: 'Créer un sondage',
@@ -15,4 +17,4 @@ export const uiText = {
     waitForNext: 'En attente de la prochaine question…',
     waitForEnd: 'En attente de la fin de la session…',
   },
-} as const
+} as const)

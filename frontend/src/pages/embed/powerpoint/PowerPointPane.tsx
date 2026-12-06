@@ -4,6 +4,7 @@ import { api } from '../../../api/api'
 import type { Activity } from '../../../api/types'
 import { useAuth } from '../../../auth/AuthContext'
 import { officeSession } from '../../../auth/officeSession'
+import LanguageMenu from '../../../components/LanguageMenu'
 import ThemeToggle from '../../../components/ThemeToggle'
 import { Logo, PageLoader } from '../../../components/ui'
 import { office } from '../../../lib/embed'
@@ -14,6 +15,7 @@ import OfficeEmailLogin from '../OfficeEmailLogin'
 import OfficeGoogleLogin from '../OfficeGoogleLogin'
 import '../Embed.css'
 import './PowerPointPane.css'
+import { t } from '../../../lib/i18n'
 
 type Host = { sdk: Awaited<ReturnType<typeof office>>; editing: boolean; capable: boolean; selected: SelectedSlide | null }
 type Feedback = { kind: 'ok' | 'error'; title: string; text?: string }
@@ -58,7 +60,7 @@ export default function PowerPointPane() {
     api
       .listActivities()
       .then((items) => active && setActivities(items.filter((a) => a.status !== 'ARCHIVEE')))
-      .catch((err) => active && setFeedback({ kind: 'error', title: 'Impossible de charger vos activités.', text: errorMessage(err) }))
+      .catch((err) => active && setFeedback({ kind: 'error', title: t("Impossible de charger vos activités."), text: errorMessage(err) }))
     return () => {
       active = false
     }
@@ -83,13 +85,13 @@ export default function PowerPointPane() {
       await refresh()
       show({
         kind: 'ok',
-        title: `« ${activity.title || 'Sans titre'} » est prêt sur la diapositive${current ? '' : ' ajoutée à la fin'}.`,
-        text: 'Dernière étape : Accueil → Compléments → QuizFlow. Le cadre affichera ce quiz. Pensez à enregistrer le fichier.',
+        title: t(current ? '« {title} » est prêt sur la diapositive.' : '« {title} » est prêt sur la diapositive ajoutée à la fin.', { title: activity.title || t('Sans titre') }),
+        text: t("Dernière étape : Accueil → Compléments → QuizFlow. Le cadre affichera ce quiz. Pensez à enregistrer le fichier."),
       })
     } catch (err) {
       show({
         kind: 'error',
-        title: 'Ça n’a pas marché.',
+        title: t("Ça n’a pas marché."),
         text: err instanceof Error && err.message ? err.message : errorMessage(err),
       })
     } finally {
@@ -108,7 +110,10 @@ export default function PowerPointPane() {
       <div className="brand">
         <Logo size={26} /> QuizFlow
       </div>
-      <ThemeToggle />
+      <div className="pp-tools">
+        <LanguageMenu />
+        <ThemeToggle />
+      </div>
     </header>
   )
 
@@ -116,15 +121,15 @@ export default function PowerPointPane() {
     return (
       <main className="pp">
         {header}
-        <h1 className="pp-title">Connexion</h1>
+        <h1 className="pp-title">{t("Connexion")}</h1>
         <OfficeEmailLogin />
         <details className="office-alternative">
-          <summary>Se connecter avec Google</summary>
+          <summary>{t("Se connecter avec Google")}</summary>
           <OfficeGoogleLogin officeUi={host.sdk?.context.ui} />
         </details>
         <p className="pp-links">
-          <Link to="/office/panel/register">Créer un compte</Link>
-          <Link to="/office/panel/forgot-password">Mot de passe oublié ?</Link>
+          <Link to="/office/panel/register">{t("Créer un compte")}</Link>
+          <Link to="/office/panel/forgot-password">{t("Mot de passe oublié ?")}</Link>
         </p>
       </main>
     )
@@ -147,15 +152,15 @@ export default function PowerPointPane() {
       <section className={`pp-slide ${linked ? 'is-linked' : ''}`} aria-live="polite">
         <span className="pp-step">1</span>
         <div>
-          <small>Diapositive sélectionnée</small>
+          <small>{t("Diapositive sélectionnée")}</small>
           {!canPlace ? (
-            <strong>Passez en mode édition pour choisir une diapositive.</strong>
+            <strong>{t("Passez en mode édition pour choisir une diapositive.")}</strong>
           ) : linked ? (
-            <strong>✓ {linked.title || 'Sans titre'}</strong>
+            <strong>✓ {linked.title || t("Sans titre")}</strong>
           ) : host.selected ? (
-            <strong>Pas encore de quiz</strong>
+            <strong>{t("Pas encore de quiz")}</strong>
           ) : (
-            <strong>Cliquez sur une diapositive à gauche</strong>
+            <strong>{t("Cliquez sur une diapositive à gauche")}</strong>
           )}
         </div>
       </section>
@@ -164,7 +169,7 @@ export default function PowerPointPane() {
         <div className={`pp-feedback pp-feedback--${feedback.kind}`} role="status">
           <strong>{feedback.title}</strong>
           {feedback.text && <p>{feedback.text}</p>}
-          <button type="button" className="pp-feedback__close" aria-label="Fermer" onClick={() => setFeedback(null)}>
+          <button type="button" className="pp-feedback__close" aria-label={t("Fermer")} onClick={() => setFeedback(null)}>
             ✕
           </button>
         </div>
@@ -173,25 +178,25 @@ export default function PowerPointPane() {
       {/* 2. Créer */}
       <div className="pp-create">
         <Link className="btn btn-primary" to="/office/panel/activities/new?type=QUIZ">
-          + Nouveau quiz
+          {t("+ Nouveau quiz")}
         </Link>
         <Link className="btn btn-outline" to="/office/panel/activities/new?type=SONDAGE">
-          + Nouveau sondage
+          {t("+ Nouveau sondage")}
         </Link>
       </div>
 
       {/* 3. Choisir */}
       <section className="pp-list-section">
         <h2 className="pp-subtitle">
-          <span className="pp-step">2</span> Choisissez une activité
+          <span className="pp-step">2</span> {t("Choisissez une activité")}
         </h2>
         {activities && activities.length > 5 && (
-          <input className="input" type="search" placeholder="Rechercher…" aria-label="Rechercher une activité" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="input" type="search" placeholder={t("Rechercher…")} aria-label={t("Rechercher une activité")} value={query} onChange={(e) => setQuery(e.target.value)} />
         )}
         {!activities ? (
           <PageLoader />
         ) : items.length === 0 ? (
-          <p className="muted">Aucune activité. Créez votre premier quiz ci-dessus.</p>
+          <p className="muted">{t("Aucune activité. Créez votre premier quiz ci-dessus.")}</p>
         ) : (
           <ul className="pp-list">
             {items.map((a) => {
@@ -200,29 +205,29 @@ export default function PowerPointPane() {
               return (
                 <li key={a.id} className={`${here ? 'is-here' : ''} ${returned?.previewId === a.id ? 'is-new' : ''}`}>
                   <div className="pp-item__text">
-                    <strong>{a.title || 'Sans titre'}</strong>
+                    <strong>{a.title || t("Sans titre")}</strong>
                     <small>
-                      {typeLabel[a.type]} · {a.questions.length} question{a.questions.length > 1 ? 's' : ''}
-                      {!ready && ' · brouillon'}
+                      {typeLabel[a.type]} · {a.questions.length > 1 ? t('{n} questions', { n: a.questions.length }) : t('{n} question', { n: a.questions.length })}
+                      {!ready && t(" · brouillon")}
                     </small>
                   </div>
                   <div className="pp-item__actions">
                     {ready ? (
                       here ? (
-                        <span className="pp-here">✓ Sur cette diapositive</span>
+                        <span className="pp-here">{t("✓ Sur cette diapositive")}</span>
                       ) : (
                         <button type="button" className="btn btn-primary btn-sm" disabled={!!busyId || !canPlace} onClick={() => void place(a)}>
-                          {busyId === a.id ? '…' : 'Mettre sur la diapositive'}
+                          {busyId === a.id ? '…' : t("Mettre sur la diapositive")}
                         </button>
                       )
                     ) : (
                       <Link className="btn btn-outline btn-sm" to={`/office/panel/activities/${a.id}/edit`}>
-                        Terminer
+                        {t("Terminer")}
                       </Link>
                     )}
                     {ready && (
                       <Link className="pp-edit" to={`/office/panel/activities/${a.id}/edit`}>
-                        Modifier
+                        {t("Modifier")}
                       </Link>
                     )}
                   </div>
@@ -236,13 +241,13 @@ export default function PowerPointPane() {
       {/* 3. Rappel de la suite */}
       <section className="pp-next">
         <h2 className="pp-subtitle">
-          <span className="pp-step">3</span> Pendant le diaporama
+          <span className="pp-step">3</span> {t("Pendant le diaporama")}
         </h2>
-        <p>Cliquez sur « Lancer la session » dans le cadre QuizFlow de la diapositive.</p>
+        <p>{t("Cliquez sur « Lancer la session » dans le cadre QuizFlow de la diapositive.")}</p>
       </section>
 
       <button type="button" className="pp-logout" onClick={() => void signOut()}>
-        Se déconnecter
+        {t("Se déconnecter")}
       </button>
     </main>
   )
