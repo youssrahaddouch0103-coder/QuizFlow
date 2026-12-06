@@ -30,14 +30,16 @@ public final class ActivityDtos {
             @Size(max = 500) String text,
             QuestionKind kind,
             ChoiceMode choiceMode,
-            @Size(max = ActivityValidator.MAX_CHOICES) List<@Valid ChoiceRequest> choices) {}
+            @Size(max = ActivityValidator.MAX_CHOICES) List<@Valid ChoiceRequest> choices,
+            @Size(max = 200) String expectedAnswer,
+            @Size(max = 1000) String explanation) {}
 
     public record ChoiceRequest(String id, @Size(max = 200) String label, boolean correct) {}
 
     public record ChoiceView(String id, int position, String label, boolean correct) {}
 
     public record QuestionView(String id, int position, String text, QuestionKind kind, ChoiceMode choiceMode,
-                               List<ChoiceView> choices) {}
+                               List<ChoiceView> choices, String expectedAnswer, String explanation) {}
 
     public record ActivityView(
             String id,
@@ -57,7 +59,8 @@ public final class ActivityDtos {
                 .map(q -> new QuestionView(q.getId(), q.getPosition(), q.getText(), q.getKind(), q.getChoiceMode(),
                         q.getChoices().stream()
                                 .map(c -> new ChoiceView(c.getId(), c.getPosition(), c.getLabel(), c.isCorrect()))
-                                .toList()))
+                                .toList(),
+                        q.getExpectedAnswer(), q.getExplanation()))
                 .toList();
         return new ActivityView(a.getId(), a.getType(), a.getTitle(), a.getDescription(), a.getStatus(), locked,
                 ActivityValidator.validate(a), questions, questions.size(), a.getCreatedAt(), a.getUpdatedAt());

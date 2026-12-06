@@ -4,7 +4,9 @@ export type ActivityType = 'QUIZ' | 'SONDAGE'
 export type ActivityStatus = 'BROUILLON' | 'PRETE' | 'ARCHIVEE'
 export type ChoiceMode = 'UNIQUE' | 'MULTIPLE'
 /** Type d'une question (voir ActivityEnums.QuestionKind côté Java). */
-export type QuestionKind = 'CHOIX' | 'NUAGE' | 'TEXTE' | 'NOTE' | 'CLASSEMENT' | 'QR' | 'IDEES'
+export type QuestionKind = 'CHOIX' | 'NUAGE' | 'TEXTE' | 'NOTE' | 'CLASSEMENT' | 'QR' | 'IDEES' | 'COURTE'
+/** Correction d'une réponse courte. */
+export type Verdict = 'JUSTE' | 'PARTIEL' | 'FAUX'
 export type SessionState = 'EN_ATTENTE' | 'QUESTION_OUVERTE' | 'QUESTION_FERMEE' | 'TERMINEE' | 'ANNULEE'
 
 export interface Teacher {
@@ -34,6 +36,10 @@ export interface Question {
   kind?: QuestionKind
   choiceMode: ChoiceMode
   choices: Choice[]
+  /** Réponse courte : réponse attendue (sert à la correction par l'IA). */
+  expectedAnswer?: string | null
+  /** Question notée : explication montrée aux étudiants dans la révision de fin de quiz. */
+  explanation?: string | null
 }
 
 export interface Activity {
@@ -83,6 +89,15 @@ export interface ClosedInfo {
   correctChoiceIds: string[]
   distribution: Record<string, number>
   answerCount: number
+  /** Réponse courte d'un quiz : réponse attendue, révélée à la fermeture. */
+  expectedAnswer?: string | null
+}
+
+/** Réponse courte : réponses regroupées avec leur verdict (null tant que la correction n'est pas faite). */
+export interface GradedAnswer {
+  text: string
+  count: number
+  verdict?: Verdict | null
 }
 
 export interface WordCount {
@@ -126,6 +141,7 @@ export interface LiveStats {
   rating?: RatingStats | null
   ranking?: RankItem[] | null
   contributions?: ContributionView[] | null
+  graded?: GradedAnswer[] | null
 }
 
 export interface SessionSummary {
@@ -188,6 +204,8 @@ export interface QuestionResult {
   rating?: RatingStats | null
   ranking?: RankItem[] | null
   contributions?: ContributionView[] | null
+  graded?: GradedAnswer[] | null
+  expectedAnswer?: string | null
 }
 
 export interface ResultsView {
@@ -235,6 +253,28 @@ export interface PlayerState {
   contributions?: ContributionView[] | null
   myVotes?: string[]
   myContributions?: string[]
+  /** Réponse courte : verdict et commentaire de la correction (après la fermeture). */
+  myVerdict?: Verdict | null
+  myFeedback?: string | null
+}
+
+/** Révision de fin de quiz : une question notée. */
+export type ReviewStatus = Verdict | 'SANS_REPONSE'
+export interface ReviewItem {
+  questionId: string
+  position: number
+  text: string
+  kind?: QuestionKind
+  myAnswer?: string | null
+  correctAnswer?: string | null
+  status: ReviewStatus
+  feedback?: string | null
+  explanation?: string | null
+}
+
+export interface ReviewView {
+  title: string
+  items: ReviewItem[]
 }
 
 // ---------- IA ----------
@@ -303,6 +343,7 @@ export type LiveEventType =
   | 'SESSION_ENDED'
   | 'SESSION_CANCELLED'
   | 'CONTRIBUTIONS'
+  | 'ANSWERS_GRADED'
   | 'PARTICIPANT_JOINED'
   | 'ANSWER_STATS'
   | 'SESSION_RESULTS'

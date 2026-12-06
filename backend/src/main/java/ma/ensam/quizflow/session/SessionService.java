@@ -55,13 +55,15 @@ public class SessionService {
     private final ScoringService scoring;
     private final EventPublisher events;
     private final ContributionRepository contributions;
+    private final AnswerGrader grader;
 
     public SessionService(SessionRepository sessions, ParticipantRepository participants, AnswerRepository answers,
                           ParticipantResultRepository results, QuestionStatRepository questionStats,
                           ActivityService activityService, ActivityRepository activityRepository,
                           LiveSessionRegistry registry, ScoringService scoring, EventPublisher events,
-                          ContributionRepository contributions) {
+                          ContributionRepository contributions, AnswerGrader grader) {
         this.contributions = contributions;
+        this.grader = grader;
         this.sessions = sessions;
         this.participants = participants;
         this.answers = answers;
@@ -154,6 +156,10 @@ public class SessionService {
         ActivitySnapshot snapshot = registry.get(session);
         Activity.Question question = snapshot.questionAt(session.getCurrentQuestionIndex());
         events.publish(session.getCode(), LiveEvent.of(EventType.QUESTION_CLOSED, closedInfo(session, question)));
+        if (session.getActivityType() == ActivityType.QUIZ && question.getKind() == QuestionKind.COURTE) {
+            // Correction par l'IA en arrière-plan, après la fermeture : personne n'attend le LLM.
+            grader.gradeAfterCommit(session.getId(), session.getCode(), question);
+        }
         return teacherView(session);
     }
 
@@ -176,8 +182,14 @@ public class SessionService {
         }
         ActivitySnapshot snapshot = registry.get(session);
         List<Participant> players = participants.findBySessionIdOrderByJoinedAtAsc(sessionId);
-        List<Answer> all = answers.findBySessionId(sessionId);
         boolean quiz = session.getActivityType() == ActivityType.QUIZ;
+        if (quiz) {
+            // Réponses courtes pas encore corrigées (session terminée juste après la fermeture) : on corrige maintenant.
+            snapshot.questions().stream()
+                    .filter(q -> q.getKind() == QuestionKind.COURTE)
+                    .forEach(q -> grader.gradePending(sessionId, q));
+        }
+        List<Answer> all = answers.findBySessionId(sessionId);
 
         session.end();
         if (quiz) {
@@ -265,14 +277,14 @@ public class SessionService {
         if (kind == QuestionKind.CHOIX) {
             return new LiveStats(question.getId(), kind,
                     answers.countBySessionIdAndQuestionId(sessionId, question.getId()), participantCount,
-                    liveDistribution(sessionId, question), null, null, null, null, null);
+                    liveDistribution(sessionId, question), null, null, null, null, null, null);
         }
         if (kind.isContribution()) {
             List<ContributionView> list = QuestionAggregates.contributions(
                     contributions.findBySessionIdAndQuestionId(sessionId, question.getId()), true);
             long visible = list.stream().filter(c -> !c.hidden()).count();
             return new LiveStats(question.getId(), kind, visible, participantCount, Map.of(),
-                    null, null, null, null, list);
+                    null, null, null, null, list, null);
         }
         List<Answer> list = answers.findBySessionIdAndQuestionId(sessionId, question.getId());
         return new LiveStats(question.getId(), kind, list.size(), participantCount, Map.of(),
@@ -280,7 +292,8 @@ public class SessionService {
                 kind == QuestionKind.TEXTE ? QuestionAggregates.texts(list) : null,
                 kind == QuestionKind.NOTE ? QuestionAggregates.rating(list) : null,
                 kind == QuestionKind.CLASSEMENT ? QuestionAggregates.ranking(question, list) : null,
-                null);
+                null,
+                kind == QuestionKind.COURTE ? QuestionAggregates.graded(list) : null);
     }
 
     /** Contributions visibles par les étudiants (sans celles masquées par l'enseignant). */
@@ -315,11 +328,14 @@ public class SessionService {
     }
 
     public ClosedInfo closedInfo(Session session, Activity.Question question) {
-        List<String> correct = session.getActivityType() == ActivityType.QUIZ
+        boolean quiz = session.getActivityType() == ActivityType.QUIZ;
+        List<String> correct = quiz
                 ? question.getChoices().stream().filter(Activity.Choice::isCorrect).map(Activity.Choice::getId).toList()
                 : List.of();
+        // Réponse courte : la réponse attendue n'est révélée qu'une fois la question fermée.
+        String expected = quiz && question.getKind() == QuestionKind.COURTE ? question.getExpectedAnswer() : null;
         return new ClosedInfo(question.getId(), correct, liveDistribution(session.getId(), question),
-                answers.countBySessionIdAndQuestionId(session.getId(), question.getId()));
+                answers.countBySessionIdAndQuestionId(session.getId(), question.getId()), expected);
     }
 
     // ------------------------------------------------------------------ privé
@@ -389,13 +405,14 @@ public class SessionService {
                 }
             }
             QuestionDetails d = stat.getDetails() == null
-                    ? new QuestionDetails(null, null, null, null, null) : stat.getDetails();
+                    ? new QuestionDetails(null, null, null, null, null, null) : stat.getDetails();
             questionResults.add(new QuestionResult(stat.getQuestionId(), stat.getPosition(),
                     q == null ? "(question supprimée)" : q.getText(),
                     q == null ? QuestionKind.CHOIX : q.getKind(),
                     q == null ? null : q.getChoiceMode(),
                     total, stat.getSuccessRate(), choices,
-                    d.words(), d.texts(), d.rating(), d.ranking(), d.contributions()));
+                    d.words(), d.texts(), d.rating(), d.ranking(), d.contributions(), d.graded(),
+                    q == null ? null : q.getExpectedAnswer()));
         }
         return new ResultsView(summary(session), leaderboard, questionResults);
     }

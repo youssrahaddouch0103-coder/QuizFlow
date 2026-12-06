@@ -107,13 +107,17 @@ La réponse ajoute `id`, `status`, `locked` (R1), `errors` (règles W2 non respe
 
 | `kind` | Question | `choices` | Réponse de l'étudiant |
 |---|---|---|---|
-| `CHOIX` | choix unique ou multiple (`choiceMode`) ; seul type noté dans un quiz | 2 à 6 choix | `choiceIds` |
+| `CHOIX` | choix unique ou multiple (`choiceMode`) ; noté dans un quiz | 2 à 6 choix | `choiceIds` |
+| `COURTE` | réponse courte, **quiz uniquement**, avec `expectedAnswer` ; corrigée par l'IA à la fermeture (JUSTE / PARTIEL / FAUX) | aucun | `text` (200 caractères maximum) |
 | `NUAGE` | nuage de mots | aucun | `text` (40 caractères maximum) |
 | `TEXTE` | texte libre | aucun | `text` (500 caractères maximum) |
 | `NOTE` | note de 1 à 5 | aucun | `value` |
 | `CLASSEMENT` | classement par ordre de préférence | 2 à 6 éléments, sans bonne réponse | `choiceIds` dans l'ordre choisi (tous les éléments) |
 | `QR` | questions du public | aucun | contributions + votes (voir plus bas) |
 | `IDEES` | idées | aucun | contributions + votes |
+
+Champs facultatifs d'une question : `expectedAnswer` (réponse courte) et `explanation` (question notée d'un quiz :
+explication montrée dans la révision de fin de quiz ; sans elle, l'IA en écrit une).
 
 ### IA
 
@@ -149,6 +153,7 @@ Le jeton reçu au `join` est envoyé dans l'en-tête `X-Participant-Token`.
 | POST | `/api/public/sessions/{code}/join` `{ pseudo }` | 201 `{ participantId, pseudo, token }` |
 | GET | `/api/public/sessions/{code}/state` | état complet de l'écran étudiant (question, déjà répondu, correction, résultat final) |
 | POST | `/api/public/sessions/{code}/answers` `{ questionId, choiceIds?, text?, value? }` | 201 `{ accepted: true }` (champ selon le type de question) |
+| GET | `/api/public/sessions/{code}/review?lang=fr` | révision de fin de quiz : `{ title, items: [{ questionId, position, text, kind, myAnswer, correctAnswer, status, feedback, explanation }] }` ; `status` : `JUSTE`, `PARTIEL`, `FAUX` ou `SANS_REPONSE` ; questions ratées d'abord (409 avant la fin du quiz) |
 | POST | `/api/public/sessions/{code}/contributions` `{ questionId, text }` | 201 `{ id, text, votes, done, hidden }` (Q&A et idées, 10 par étudiant et par question) |
 | POST | `/api/public/sessions/{code}/contributions/{id}/vote` | `{ voted }` : un second appel retire le vote ; pas de vote pour sa propre contribution |
 
@@ -162,12 +167,13 @@ Chaque message a la forme `{ "type": "...", "payload": { ... }, "at": "2026-11-0
 | Canal | Type | Payload |
 |---|---|---|
 | `/topic/sessions/{code}` | `QUESTION_OPENED` | `{ id, index, total, text, kind, choiceMode, choices: [{ id, label }] }` (jamais la bonne réponse) |
-| | `QUESTION_CLOSED` | `{ questionId, correctChoiceIds, distribution: { choiceId: n }, answerCount }` |
+| | `QUESTION_CLOSED` | `{ questionId, correctChoiceIds, distribution: { choiceId: n }, answerCount, expectedAnswer }` |
+| | `ANSWERS_GRADED` | `{ questionId }` : réponses courtes corrigées → l'étudiant relit son état (`myVerdict`, `myFeedback`) |
 | | `SESSION_ENDED` | `{ code }` → l'étudiant relit son état pour obtenir son score |
 | | `SESSION_CANCELLED` | `{ code }` |
 | | `CONTRIBUTIONS` | `{ questionId, contributions: [{ id, text, votes, done }] }` (Q&A et idées, sans les contributions masquées ni les pseudos) |
 | `/topic/sessions/{code}/teacher` (propriétaire uniquement) | `PARTICIPANT_JOINED` | `{ pseudo, participantCount }` |
-| | `ANSWER_STATS` | `{ questionId, kind, answerCount, participantCount, distribution, words, texts, rating, ranking, contributions }` (champs remplis selon le type) |
+| | `ANSWER_STATS` | `{ questionId, kind, answerCount, participantCount, distribution, words, texts, rating, ranking, contributions, graded }` (champs remplis selon le type ; `graded` : réponses courtes regroupées `{ text, count, verdict }`) |
 | | `SESSION_RESULTS` | même objet que `GET /results` |
 
 **Règle de reconnexion** : à chaque (re)connexion, le client relit l'état par l'API REST, car des messages ont pu être perdus pendant la coupure.

@@ -5,6 +5,7 @@ import { errorMessage } from '../../lib/uiErrors'
 import type { SessionSummary } from '../../api/types'
 import { Empty, ErrorAlert, PageLoader, StateBadge } from '../../components/ui'
 import { formatDate, typeLabel } from '../../lib/format'
+import { t } from '../../lib/i18n'
 
 export default function HistoryPage() {
   const [sessions, setSessions] = useState<SessionSummary[] | null>(null)
@@ -21,24 +22,24 @@ export default function HistoryPage() {
     <div className="stack" style={{ gap: 22 }}>
       <div className="page-head">
         <div>
-          <h1>Historique</h1>
+          <h1>{t("Historique")}</h1>
         </div>
       </div>
       {sessions.length === 0 ? (
         <Empty>
           <p style={{ fontSize: '2rem' }}>🕓</p>
-          <p>Aucune session pour le moment.</p>
+          <p>{t("Aucune session pour le moment.")}</p>
         </Empty>
       ) : (
         <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
           <table className="table">
             <thead>
               <tr>
-                <th>Activité</th>
-                <th>Type</th>
-                <th>Date</th>
-                <th>Participants</th>
-                <th>État</th>
+                <th>{t("Activité")}</th>
+                <th>{t("Type")}</th>
+                <th>{t("Date")}</th>
+                <th>{t("Participants")}</th>
+                <th>{t("État")}</th>
                 <th />
               </tr>
             </thead>
@@ -47,7 +48,7 @@ export default function HistoryPage() {
                 <tr key={s.id}>
                   <td>
                     <strong>{s.activityTitle}</strong>
-                    <div className="muted small">code {s.code}</div>
+                    <div className="muted small">{t("code")}{' '}{s.code}</div>
                   </td>
                   <td>{typeLabel[s.activityType]}</td>
                   <td>{formatDate(s.createdAt)}</td>
@@ -58,12 +59,12 @@ export default function HistoryPage() {
                   <td style={{ textAlign: 'right' }}>
                     {s.state === 'TERMINEE' && (
                       <Link className="btn btn-outline btn-sm" to={`/sessions/${s.id}/results`}>
-                        Résultats
+                        {t("Résultats")}
                       </Link>
                     )}
                     {['EN_ATTENTE', 'QUESTION_OUVERTE', 'QUESTION_FERMEE'].includes(s.state) && (
                       <Link className="btn btn-primary btn-sm" to={`/sessions/${s.id}/live`}>
-                        Reprendre
+                        {t("Reprendre")}
                       </Link>
                     )}
                   </td>

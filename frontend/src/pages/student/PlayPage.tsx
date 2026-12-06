@@ -12,6 +12,8 @@ import { useSessionChannel } from '../../realtime/useSessionChannel'
 import { CountdownRing } from '../../components/Timers'
 import { useCountdown } from '../../components/useCountdown'
 import { ContributionBoard, RankingAnswer, RatingAnswer, TextAnswer } from './PlayInputs'
+import Review, { ShortAnswerResult } from './Review'
+import { t } from '../../lib/i18n'
 
 /** Écran de l'étudiant pendant la session (mobile d'abord). */
 export default function PlayPage() {
@@ -60,7 +62,7 @@ export default function PlayPage() {
       } else if (event.type === 'CONTRIBUTIONS') {
         const update = event.payload as ContributionsUpdate
         setState((s) => (s && s.question?.id === update.questionId ? { ...s, contributions: update.contributions } : s))
-      } else if (event.type === 'QUESTION_CLOSED' || event.type === 'SESSION_ENDED') {
+      } else if (event.type === 'QUESTION_CLOSED' || event.type === 'SESSION_ENDED' || event.type === 'ANSWERS_GRADED') {
         void reload()
       } else if (event.type === 'SESSION_CANCELLED') {
         setState((s) => (s ? { ...s, state: 'ANNULEE' } : s))
@@ -192,8 +194,8 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     return (
       <div className="player-center">
         <div className="big-emoji">🙌</div>
-        <h2>Vous êtes dans la session !</h2>
-        <p className="muted">La première question va bientôt s’afficher ici.</p>
+        <h2>{t("Vous êtes dans la session !")}</h2>
+        <p className="muted">{t("La première question va bientôt s’afficher ici.")}</p>
         <Spinner />
       </div>
     )
@@ -204,8 +206,8 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     <>
       <div className="player-question-head">
         <span className="badge badge-primary">
-          Question {q.index + 1} / {q.total}
-          {kind === 'CHOIX' && q.choiceMode === 'MULTIPLE' ? ' · plusieurs réponses' : ''}
+          {t('Question {n} / {total}', { n: q.index + 1, total: q.total })}
+          {kind === 'CHOIX' && q.choiceMode === 'MULTIPLE' ? t(" · plusieurs réponses") : ''}
         </span>
         {ring}
       </div>
@@ -237,7 +239,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     return (
       <>
         {head}
-        {(kind === 'NUAGE' || kind === 'TEXTE') && <TextAnswer key={q.id} kind={kind} disabled={timeUp} sending={sending} onSubmit={(text) => onSend({ text })} />}
+        {(kind === 'NUAGE' || kind === 'TEXTE' || kind === 'COURTE') && <TextAnswer key={q.id} kind={kind} disabled={timeUp} sending={sending} onSubmit={(text) => onSend({ text })} />}
         {kind === 'NOTE' && <RatingAnswer key={q.id} disabled={timeUp} sending={sending} onSubmit={(value) => onSend({ value })} />}
         {kind === 'CLASSEMENT' && <RankingAnswer key={q.id} choices={q.choices} disabled={timeUp} sending={sending} onSubmit={(order) => onSend({ choiceIds: order })} />}
       </>
@@ -257,7 +259,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
           ))}
         </div>
         <button className="btn btn-accent btn-lg btn-block" disabled={sending || selected.length === 0 || timeUp} onClick={onSubmit}>
-          {timeUp ? 'Temps écoulé' : sending ? 'Envoi…' : uiText.actions.sendAnswer}
+          {timeUp ? t("Temps écoulé") : sending ? t("Envoi…") : uiText.actions.sendAnswer}
         </button>
       </>
     )
@@ -267,18 +269,22 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     return (
       <div className="player-center">
         <div className="big-emoji">✅</div>
-        <h2>Réponse envoyée</h2>
+        <h2>{t("Réponse envoyée")}</h2>
         {ring}
-        <p className="muted">En attente de la fin de la question…</p>
+        <p className="muted">{t("En attente de la fin de la question…")}</p>
       </div>
     )
+  }
+
+  if (state.state === 'QUESTION_FERMEE' && q && kind === 'COURTE') {
+    return <ShortAnswerResult state={state} />
   }
 
   if (state.state === 'QUESTION_FERMEE' && q && kind !== 'CHOIX') {
     return (
       <div className="player-center">
         <div className="big-emoji">{state.answered ? '✅' : '⏱️'}</div>
-        <h2>{state.answered ? 'Merci pour votre réponse !' : 'Pas de réponse'}</h2>
+        <h2>{state.answered ? t("Merci pour votre réponse !") : t("Pas de réponse")}</h2>
         <p className="muted small">{q.index + 1 < q.total ? uiText.participant.waitForNext : uiText.participant.waitForEnd}</p>
       </div>
     )
@@ -289,17 +295,17 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     // Question notée : elle a au moins une bonne réponse.
     const quiz = state.type === 'QUIZ' && (state.closed?.correctChoiceIds.length ?? 0) > 0
     const total = closed?.answerCount ?? 0
-    let headline = 'Merci pour votre réponse !'
+    let headline = t("Merci pour votre réponse !")
     let emoji = '📊'
     if (quiz) {
       if (!state.answered) {
-        headline = 'Pas de réponse'
+        headline = t("Pas de réponse")
         emoji = '⏱️'
       } else if (state.myAnswerCorrect) {
-        headline = 'Bonne réponse !'
+        headline = t("Bonne réponse !")
         emoji = '🎉'
       } else {
-        headline = 'Ce n’est pas ça…'
+        headline = t("Ce n’est pas ça…")
         emoji = '😕'
       }
     }
@@ -338,21 +344,22 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     return (
       <div className="player-center">
         <div className="big-emoji">🏁</div>
-        <h2>Session terminée</h2>
+        <h2>{t("Session terminée")}</h2>
         {r && r.questionCount > 0 ? (
           <>
             <p style={{ fontSize: '2.4rem', fontWeight: 800 }}>
               {r.score} / {r.questionCount}
             </p>
             <p className="muted">
-              Vous êtes {r.rank === 1 ? '1er 🥇' : `${r.rank}e`} sur {r.participantCount} participant(s).
+              {r.rank === 1 ? t('Vous êtes 1er 🥇 sur {total} participant(s).', { total: r.participantCount }) : t('Vous êtes {rank}e sur {total} participant(s).', { rank: r.rank, total: r.participantCount })}
             </p>
           </>
         ) : (
-          <p className="muted">Merci pour votre participation !</p>
+          <p className="muted">{t("Merci pour votre participation !")}</p>
         )}
+        {state.type === 'QUIZ' && r && r.questionCount > 0 && <Review code={state.code} />}
         <Link to="/join" className="btn btn-outline">
-          Rejoindre une autre session
+          {t("Rejoindre une autre session")}
         </Link>
       </div>
     )
@@ -362,9 +369,9 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     return (
       <div className="player-center">
         <div className="big-emoji">🚫</div>
-        <h2>Session annulée</h2>
+        <h2>{t("Session annulée")}</h2>
         <Link to="/join" className="btn btn-outline">
-          Rejoindre une autre session
+          {t("Rejoindre une autre session")}
         </Link>
       </div>
     )

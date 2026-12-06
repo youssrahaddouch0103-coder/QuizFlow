@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/api'
-import { errorMessage } from '../../lib/uiErrors'
+import { errorMessage, serverText } from '../../lib/uiErrors'
 import type { Activity, ActivityType, AiGeneratedQuestion, ChoiceMode, Question, QuestionKind } from '../../api/types'
 import { ChoiceLetter, ErrorAlert, PageLoader, StatusBadge } from '../../components/ui'
 import { usesChoices } from '../../lib/format'
 import AiPanel from './AiPanel'
 import ActivitySymbol from '../../components/ActivitySymbol'
 import { uiText } from '../../lib/uiText'
+import { t } from '../../lib/i18n'
 import { saveSlideActivity } from '../../lib/officeActivity'
 import { readOfficeView, readSelectedSlide } from '../../lib/officePowerPoint'
 import './ActivityEditorPage.css'
@@ -24,7 +25,18 @@ const MIN_CHOICES = 2
 
 /** Question en cours d'édition : "uid" sert seulement de clé React. */
 type DraftChoice = { uid: string; id?: string; label: string; correct: boolean }
-type DraftQuestion = { uid: string; id?: string; text: string; kind: QuestionKind; choiceMode: ChoiceMode; choices: DraftChoice[] }
+type DraftQuestion = {
+  uid: string
+  id?: string
+  text: string
+  kind: QuestionKind
+  choiceMode: ChoiceMode
+  choices: DraftChoice[]
+  /** Réponse courte : réponse attendue. */
+  expectedAnswer: string
+  /** Question notée : explication montrée dans la révision de fin de quiz. */
+  explanation: string
+}
 
 
 let counter = 0
@@ -42,6 +54,8 @@ const emptyQuestion = (kind: QuestionKind = 'CHOIX', choiceMode: ChoiceMode = 'U
         { uid: uid(), label: '', correct: false },
       ]
     : [],
+  expectedAnswer: '',
+  explanation: '',
 })
 
 const toDraft = (q: Question): DraftQuestion => ({
@@ -51,6 +65,8 @@ const toDraft = (q: Question): DraftQuestion => ({
   kind: q.kind ?? 'CHOIX',
   choiceMode: q.choiceMode,
   choices: q.choices.map((c) => ({ uid: uid(), id: c.id, label: c.label ?? '', correct: c.correct })),
+  expectedAnswer: q.expectedAnswer ?? '',
+  explanation: q.explanation ?? '',
 })
 
 export default function ActivityEditorPage({ inOffice = false, inPane = false, panePath }: { inOffice?: boolean; inPane?: boolean; panePath?: string }) {
@@ -184,6 +200,9 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
       kind: 'CHOIX' as QuestionKind,
       choiceMode: g.choiceMode,
       choices: g.choices.map((c) => ({ uid: uid(), label: c.label, correct: quiz && c.correct })),
+      expectedAnswer: '',
+      // L'explication de l'IA (tirée du cours) servira dans la révision de fin de quiz.
+      explanation: quiz ? g.explanation ?? '' : '',
     }))
     // Si la seule question existante est vide, on la remplace.
     update((qs) => {
@@ -205,6 +224,8 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
         kind: q.kind,
         choiceMode: q.choiceMode,
         choices: usesChoices(q.kind) ? q.choices.map((c) => ({ id: c.id, label: c.label, correct: quiz && q.kind === 'CHOIX' && c.correct })) : [],
+        expectedAnswer: q.kind === 'COURTE' ? q.expectedAnswer : undefined,
+        explanation: quiz && (q.kind === 'CHOIX' || q.kind === 'COURTE') ? q.explanation : undefined,
       })),
     }
     try {
@@ -214,7 +235,7 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
       setQuestions(result.questions.map(toDraft))
       setDirty(false)
       if (inOffice && result.status === 'PRETE') {
-        const linked = { id: result.id, title: result.title || 'Sans titre' }
+        const linked = { id: result.id, title: result.title || t("Sans titre") }
         const savedToSlide = await saveSlideActivity(linked, selected).catch(() => false)
         navigate('/office', { replace: true, state: { linked, savedToSlide } })
         return
@@ -251,9 +272,9 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
   const launchHint = !saved
     ? null
     : dirty
-      ? 'Enregistrez vos modifications pour pouvoir lancer la session.'
+      ? t("Enregistrez vos modifications pour pouvoir lancer la session.")
       : saved.status === 'BROUILLON'
-        ? 'Complétez l’activité (voir ci-dessous) puis enregistrez pour pouvoir la lancer.'
+        ? t("Complétez l’activité (voir ci-dessous) puis enregistrez pour pouvoir la lancer.")
         : null
 
   /** Amène l'enseignant au champ concerné par une erreur de validation. */
@@ -278,19 +299,19 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
 
   return (
     <div className={officeLayout ? "stack activity-editor office-editor" : "stack activity-editor"} style={{ gap: 20 }}>
-      <h1 className="sr-only">{isNew ? (quiz ? uiText.actions.createQuiz : uiText.actions.createPoll) : 'Modifier l’activité'}</h1>
+      <h1 className="sr-only">{isNew ? (quiz ? uiText.actions.createQuiz : uiText.actions.createPoll) : t("Modifier l’activité")}</h1>
       {(() => {
         const actions = (
           <div className="editor-topbar">
             <Link to={returnPath} className="editor-topbar__back">
-              {panel ? '← Panneau QuizFlow' : inOffice ? '← Diapositive' : '← Mes activités'}
+              {panel ? t("← Panneau QuizFlow") : inOffice ? t("← Diapositive") : t("← Mes activités")}
             </Link>
             <span className="spacer" />
             {saved && <StatusBadge status={saved.status} />}
-            {dirty && <span className="badge badge-warning">Non enregistré</span>}
+            {dirty && <span className="badge badge-warning">{t("Non enregistré")}</span>}
             {!readOnly && (
               <button className="btn btn-outline btn-sm" onClick={save} disabled={busy}>
-                {busy ? 'Enregistrement…' : inOffice ? 'Enregistrer et associer' : 'Enregistrer'}
+                {busy ? t("Enregistrement…") : inOffice ? t("Enregistrer et associer") : t("Enregistrer")}
               </button>
             )}
             {!officeLayout && saved && saved.status !== 'ARCHIVEE' && (
@@ -308,18 +329,18 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
       {readOnly && (
         <div className="alert alert-warning">
           {saved?.status === 'ARCHIVEE'
-            ? 'Cette activité est archivée : restaurez-la depuis le tableau de bord pour la modifier.'
-            : 'Cette activité a déjà été utilisée. Dupliquez-la pour la modifier et préserver les résultats existants.'}
+            ? t("Cette activité est archivée : restaurez-la depuis le tableau de bord pour la modifier.")
+            : t("Cette activité a déjà été utilisée. Dupliquez-la pour la modifier et préserver les résultats existants.")}
         </div>
       )}
       {saved && saved.errors.length > 0 && !readOnly && (
         <div className="alert alert-warning">
-          Brouillon enregistré. Complétez les éléments suivants pour lancer la session :
+          {t("Brouillon enregistré. Complétez les éléments suivants pour lancer la session :")}
           <ul>
             {saved.errors.map((e) => (
               <li key={e}>
                 <button type="button" className="editor-error-link" onClick={() => goToError(e)}>
-                  {e}
+                  {serverText(e)}
                 </button>
               </li>
             ))}
@@ -333,45 +354,45 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
           <section className="card editor-title-bar">
             <ActivitySymbol kind={quiz ? 'quiz' : 'poll'} />
             <div className="editor-title-bar__text">
-              <strong className={title.trim() ? '' : 'is-missing'}>{title.trim() || 'Sans titre'}</strong>
+              <strong className={title.trim() ? '' : 'is-missing'}>{title.trim() || t("Sans titre")}</strong>
               {description.trim() && <span>{description}</span>}
             </div>
             {!readOnly && (
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setInfoOpen(true)}>
-                Modifier
+                {t("Modifier")}
               </button>
             )}
           </section>
 
-          <div className="editor-questions-heading"><h2>Vos questions <span>{questions.length}</span></h2></div>
+          <div className="editor-questions-heading"><h2>{t("Vos questions")}{' '}<span>{questions.length}</span></h2></div>
           {questions.map((q, qi) => (
             <div key={q.uid} className="card question-card" hidden={q.uid !== activeQuestion}>
               <div className="question-head">
-                <span className="question-number">Question {qi + 1}</span>
+                <span className="question-number">{t('Question {n}', { n: qi + 1 })}</span>
                 <span className="spacer" />
                 <button type="button" className="qt-chip" onClick={() => setTypeDrawer(q.uid)} aria-label={`Type de la question ${qi + 1} : ${typeOption(typeValue(q.kind, q.choiceMode)).label}. Changer de type`}>
                   <TypeIcon value={typeValue(q.kind, q.choiceMode)} />
                   {typeOption(typeValue(q.kind, q.choiceMode)).label}
-                  <small>Changer</small>
+                  <small>{t("Changer")}</small>
                 </button>
-                <button type="button" className="btn btn-ghost btn-sm" title="Monter" onClick={() => move(qi, -1)} disabled={qi === 0}>
+                <button type="button" className="btn btn-ghost btn-sm" title={t("Monter")} onClick={() => move(qi, -1)} disabled={qi === 0}>
                   ↑
                 </button>
-                <button type="button" className="btn btn-ghost btn-sm" title="Descendre" onClick={() => move(qi, 1)} disabled={qi === questions.length - 1}>
+                <button type="button" className="btn btn-ghost btn-sm" title={t("Descendre")} onClick={() => move(qi, 1)} disabled={qi === questions.length - 1}>
                   ↓
                 </button>
                 <button type="button" className="btn btn-danger btn-sm" onClick={() => update((qs) => qs.filter((x) => x.uid !== q.uid))}>
-                  Supprimer
+                  {t("Supprimer")}
                 </button>
               </div>
               <div className="stack">
-                <label className="editor-field-label" htmlFor={`question-${q.uid}`}>Votre question</label>
+                <label className="editor-field-label" htmlFor={`question-${q.uid}`}>{t("Votre question")}</label>
                 <textarea
                   id={`question-${q.uid}`}
                   className="textarea"
                   style={{ minHeight: 60 }}
                   maxLength={500}
-                  placeholder="Énoncé de la question"
+                  placeholder={t("Énoncé de la question")}
                   value={q.text}
                   onChange={(e) => patchQuestion(q.uid, { text: e.target.value })}
                 />
@@ -379,23 +400,23 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
                   <div key={c.uid} className={`choice-row ${quiz && q.kind === 'CHOIX' && c.correct ? 'editor-choice-correct' : ''}`}>
                     <ChoiceLetter index={ci} />
                     <input
-                      aria-label={`${q.kind === 'CLASSEMENT' ? 'Élément' : 'Réponse'} ${ci + 1} de la question ${qi + 1}`}
+                      aria-label={t(q.kind === 'CLASSEMENT' ? 'Élément {n} de la question {q}' : 'Réponse {n} de la question {q}', { n: ci + 1, q: qi + 1 })}
                       className="input"
                       maxLength={200}
-                      placeholder={`${q.kind === 'CLASSEMENT' ? 'Élément' : 'Réponse'} ${ci + 1}`}
+                      placeholder={t(q.kind === 'CLASSEMENT' ? 'Élément {n}' : 'Réponse {n}', { n: ci + 1 })}
                       value={c.label}
                       onChange={(e) => setChoice(q, c.uid, { label: e.target.value })}
                     />
                     {quiz && q.kind === 'CHOIX' && (
                       <label className={`correct-toggle ${c.correct ? 'on' : ''}`}>
                         <input type={q.choiceMode === 'UNIQUE' ? 'radio' : 'checkbox'} name={`correct-${q.uid}`} checked={c.correct} onChange={() => toggleCorrect(q, c.uid)} />
-                        Bonne réponse
+                        {t("Bonne réponse")}
                       </label>
                     )}
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
-                      title={q.kind === 'CLASSEMENT' ? 'Retirer cet élément' : 'Retirer cette réponse'}
+                      title={q.kind === 'CLASSEMENT' ? t("Retirer cet élément") : t("Retirer cette réponse")}
                       disabled={q.choices.length <= MIN_CHOICES}
                       onClick={() => patchQuestion(q.uid, { choices: q.choices.filter((x) => x.uid !== c.uid) })}
                     >
@@ -403,6 +424,33 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
                     </button>
                   </div>
                 ))}
+                {q.kind === 'COURTE' && (
+                  <div className="editor-extra">
+                    <label className="editor-field-label" htmlFor={`expected-${q.uid}`}>{t('Réponse attendue')}</label>
+                    <input
+                      id={`expected-${q.uid}`}
+                      className="input"
+                      maxLength={200}
+                      placeholder={t('Ex. l’oxygène')}
+                      value={q.expectedAnswer}
+                      onChange={(e) => patchQuestion(q.uid, { expectedAnswer: e.target.value })}
+                    />
+                    <span className="hint">{t('L’IA accepte les synonymes et les petites fautes, et donne un commentaire à chaque étudiant.')}</span>
+                  </div>
+                )}
+                {quiz && (q.kind === 'CHOIX' || q.kind === 'COURTE') && (
+                  <details className="editor-explanation" open={!!q.explanation}>
+                    <summary>{t('Explication pour la révision (facultative)')}</summary>
+                    <textarea
+                      className="textarea"
+                      style={{ minHeight: 60 }}
+                      maxLength={1000}
+                      placeholder={t('Montrée aux étudiants qui se sont trompés, à la fin du quiz. Sinon, l’IA en écrit une.')}
+                      value={q.explanation}
+                      onChange={(e) => patchQuestion(q.uid, { explanation: e.target.value })}
+                    />
+                  </details>
+                )}
                 {usesChoices(q.kind) && (
                   <div>
                     <button
@@ -411,7 +459,7 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
                       disabled={q.choices.length >= MAX_CHOICES}
                       onClick={() => patchQuestion(q.uid, { choices: [...q.choices, { uid: uid(), label: '', correct: false }] })}
                     >
-                      {q.kind === 'CLASSEMENT' ? '+ Ajouter un élément' : 'Ajouter une réponse'}
+                      {q.kind === 'CLASSEMENT' ? t("+ Ajouter un élément") : t("Ajouter une réponse")}
                     </button>
                   </div>
                 )}
@@ -420,17 +468,17 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
           ))}
 
           <button type="button" className="btn btn-outline btn-lg editor-add-question" onClick={() => setTypeDrawer('add')}>
-            + Ajouter une question
+            {t("+ Ajouter une question")}
           </button>
           {!readOnly && (
             <button type="button" className="btn btn-primary btn-lg editor-save-bottom" onClick={save} disabled={busy}>
-              {busy ? 'Enregistrement…' : inOffice ? 'Enregistrer et associer' : 'Enregistrer'}
+              {busy ? t("Enregistrement…") : inOffice ? t("Enregistrer et associer") : t("Enregistrer")}
             </button>
           )}
         </fieldset>
 
         {!readOnly && (
-          <aside className="editor-side" aria-label="Assistant IA">
+          <aside className="editor-side" aria-label={t("Assistant IA")}>
             <AiPanel type={type} onAdd={addGenerated} />
           </aside>
         )}
@@ -439,13 +487,22 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
       <ActivityInfoDialog
         open={infoOpen}
         isNew={isNew && !saved}
+        type={type}
+        onTemplate={(tpl) => {
+          setTitle(tpl.title)
+          setDescription(tpl.description)
+          setQuestions(tpl.questions.map(toDraft))
+          setSelectedQuestion(null)
+          setDirty(true)
+          setInfoOpen(false)
+        }}
         heading={quiz ? uiText.actions.createQuiz : uiText.actions.createPoll}
         hint={quiz ? uiText.activity.quizHint : uiText.activity.pollHint}
         title={title}
         description={description}
-        onSave={(t, d) => {
-          setTitle(t)
-          setDescription(d)
+        onSave={(name, desc) => {
+          setTitle(name)
+          setDescription(desc)
           setDirty(true)
           setInfoOpen(false)
         }}
@@ -454,7 +511,7 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
       <QuestionTypeDrawer
         options={quiz ? QUIZ_TYPES : TYPE_OPTIONS}
         open={typeDrawer !== null}
-        title={typeDrawer === 'add' ? 'Ajouter une question' : 'Changer le type'}
+        title={typeDrawer === 'add' ? t("Ajouter une question") : t("Changer le type")}
         current={drawerQuestion ? typeValue(drawerQuestion.kind, drawerQuestion.choiceMode) : undefined}
         onPick={pickType}
         onClose={closeDrawer}

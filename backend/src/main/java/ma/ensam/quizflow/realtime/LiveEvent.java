@@ -15,6 +15,7 @@ public record LiveEvent(EventType type, Object payload, Instant at) {
         SESSION_ENDED,
         SESSION_CANCELLED,
         CONTRIBUTIONS,
+        ANSWERS_GRADED,  // réponses courtes corrigées : les téléphones relisent leur état
         // Canal enseignant /topic/sessions/{code}/teacher
         PARTICIPANT_JOINED,
         ANSWER_STATS,

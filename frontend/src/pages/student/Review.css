@@ -1,0 +1,20 @@
+/* Réponse courte corrigée et révision de fin de quiz (écran du téléphone) */
+.short-feedback { max-width: 420px; padding: 10px 14px; border-radius: 12px; background: #ffffff1f; text-align: center; }
+.short-compare { display: grid; gap: 8px; width: 100%; max-width: 420px; }
+.short-compare p { display: grid; gap: 2px; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--surface); color: var(--text); text-align: start; }
+.short-compare small, .review-item small { color: var(--muted); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.short-compare .is-expected { box-shadow: inset 4px 0 0 var(--success); }
+:root[dir='rtl'] .short-compare .is-expected { box-shadow: inset -4px 0 0 var(--success); }
+
+.review-start { display: grid; gap: 8px; justify-items: center; width: 100%; max-width: 420px; }
+.review { display: grid; gap: 12px; width: 100%; max-width: 520px; text-align: start; }
+.review h3 { color: #fff; text-align: center; }
+.review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.review-item { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--surface); color: var(--text); border-inline-start: 5px solid var(--danger); }
+.review-item.is-right { border-inline-start-color: var(--success); }
+.review-item.is-partial { border-inline-start-color: var(--warning); }
+.review-item__head { display: flex; gap: 8px; align-items: flex-start; }
+.review-item p { display: grid; gap: 2px; margin: 0; }
+.review-item .is-expected { color: var(--success); font-weight: 700; }
+.review-item__feedback { font-style: italic; color: var(--muted); }
+.review-item__explanation { display: block !important; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); }

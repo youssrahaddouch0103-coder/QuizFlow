@@ -76,7 +76,7 @@ public final class SessionDtos {
 
     /** Envoyé à la fermeture d'une question : bonne(s) réponse(s) et répartition. */
     public record ClosedInfo(String questionId, List<String> correctChoiceIds, Map<String, Long> distribution,
-                             long answerCount) {}
+                             long answerCount, String expectedAnswer) {}
 
     /** Un mot du nuage et le nombre d'étudiants qui l'ont proposé. */
     public record WordCount(String text, long count) {}
@@ -90,9 +90,16 @@ public final class SessionDtos {
     /** Question du public ou idée, avec son nombre de votes. Jamais le pseudo de l'auteur : c'est anonyme. */
     public record ContributionView(String id, String text, int votes, boolean done, boolean hidden) {}
 
+    /**
+     * Réponse courte : une réponse (les réponses identiques sont regroupées), combien d'étudiants l'ont donnée
+     * et son verdict (JUSTE, PARTIEL, FAUX ; null tant que la correction n'est pas faite).
+     */
+    public record GradedAnswer(String text, long count, String verdict) {}
+
     /** Résultats figés propres au type de la question (enregistrés en JSON à la fin de la séance). */
     public record QuestionDetails(List<WordCount> words, List<String> texts, RatingStats rating,
-                                  List<RankItem> ranking, List<ContributionView> contributions) {}
+                                  List<RankItem> ranking, List<ContributionView> contributions,
+                                  List<GradedAnswer> graded) {}
 
     /** Contributions visibles par tous (envoyées aux téléphones pour qu'ils puissent voter). */
     public record ContributionsUpdate(String questionId, List<ContributionView> contributions) {}
@@ -104,7 +111,8 @@ public final class SessionDtos {
      */
     public record LiveStats(String questionId, QuestionKind kind, long answerCount, long participantCount,
                             Map<String, Long> distribution, List<WordCount> words, List<String> texts,
-                            RatingStats rating, List<RankItem> ranking, List<ContributionView> contributions) {}
+                            RatingStats rating, List<RankItem> ranking, List<ContributionView> contributions,
+                            List<GradedAnswer> graded) {}
 
     public record ParticipantJoined(String pseudo, long participantCount) {}
 
@@ -127,7 +135,8 @@ public final class SessionDtos {
     public record QuestionResult(String id, int position, String text, QuestionKind kind, ChoiceMode choiceMode,
                                  int answerCount, Double successRate, List<ChoiceResult> choices,
                                  List<WordCount> words, List<String> texts, RatingStats rating,
-                                 List<RankItem> ranking, List<ContributionView> contributions) {}
+                                 List<RankItem> ranking, List<ContributionView> contributions,
+                                 List<GradedAnswer> graded, String expectedAnswer) {}
 
     public record ResultsView(SessionSummary session, List<LeaderboardEntry> leaderboard,
                               List<QuestionResult> questions) {}
@@ -145,5 +154,16 @@ public final class SessionDtos {
                               QuestionLive question, boolean answered, List<String> myChoiceIds,
                               ClosedInfo closed, Boolean myAnswerCorrect, MyResult result,
                               String myText, Integer myValue, List<ContributionView> contributions,
-                              List<String> myVotes, List<String> myContributions) {}
+                              List<String> myVotes, List<String> myContributions,
+                              String myVerdict, String myFeedback) {}
+
+    /**
+     * Révision de fin de quiz, pour une question notée. status : JUSTE, PARTIEL, FAUX ou SANS_REPONSE ;
+     * feedback : commentaire de la correction (réponse courte) ; explanation : explication de l'enseignant ou de l'IA.
+     */
+    public record ReviewItem(String questionId, int position, String text, QuestionKind kind, String myAnswer,
+                             String correctAnswer, String status, String feedback, String explanation) {}
+
+    /** Révision complète : les questions ratées d'abord. */
+    public record ReviewView(String title, List<ReviewItem> items) {}
 }

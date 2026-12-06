@@ -10,6 +10,7 @@ import './AuthPages.css'
 import { readPending, storePending } from '../../auth/pendingRegistration'
 import EmailVerificationForm from './EmailVerificationForm'
 import GoogleAuthButton from './GoogleAuthButton'
+import { t } from '../../lib/i18n'
 
 /** Page où revenir après la connexion (?next=/office par exemple). Seulement une adresse de QuizFlow. */
 function nextPage(): string {
@@ -47,29 +48,29 @@ export function LoginPage() {
         <div className="brand">
           <Logo size={36} /> QuizFlow
         </div>
-        <h1>Connexion</h1>
+        <h1>{t("Connexion")}</h1>
         <div className="qf-auth__feedback" aria-live="polite" aria-atomic="true">
           <ErrorAlert message={error} />
         </div>
         <AuthField icon="email">
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email">{t("Email")}</label>
           <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </AuthField>
         <AuthField icon="lock">
-          <label htmlFor="password">Mot de passe</label>
+          <label htmlFor="password">{t("Mot de passe")}</label>
           <PasswordInput id="password" className="input" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </AuthField>
-        <Link className="small" to="/forgot-password">Mot de passe oublié ?</Link>
+        <Link className="small" to="/forgot-password">{t("Mot de passe oublié ?")}</Link>
         <button className="btn btn-primary btn-block btn-lg" disabled={busy}>
-          {busy ? 'Connexion…' : 'Se connecter'}
+          {busy ? t("Connexion…") : t("Se connecter")}
         </button>
         {nextPage() === '/office' ? (
-          <Link className="btn btn-outline btn-block" to="/office">Utiliser Google dans PowerPoint</Link>
+          <Link className="btn btn-outline btn-block" to="/office">{t("Utiliser Google dans PowerPoint")}</Link>
         ) : <GoogleAuthButton disabled={busy} />}
         <p className="muted small" style={{ textAlign: 'center' }}>
-          Pas encore de compte ? <Link to="/register">Créer un compte</Link>
+          {t("Pas encore de compte ?")}{' '}<Link to="/register">{t("Créer un compte")}</Link>
           <br />
-          Vous avez un code ? <Link to="/join">Rejoindre une session</Link>
+          {t("Vous avez un code ?")}{' '}<Link to="/join">{t("Rejoindre une session")}</Link>
         </p>
       </form>
     </AuthPageLayout>
@@ -110,28 +111,28 @@ export function RegisterPage({ inPane = false }: { inPane?: boolean }) {
         <div className="brand">
           <Logo size={36} /> QuizFlow
         </div>
-        <h1>Créer un compte</h1>
+        <h1>{t("Créer un compte")}</h1>
         <div className="qf-auth__feedback" aria-live="polite" aria-atomic="true">
           <ErrorAlert message={error} />
         </div>
         <AuthField icon="user">
-          <label htmlFor="name">Nom affiché</label>
-          <input id="name" className="input" required maxLength={100} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Ex. Samira" />
+          <label htmlFor="name">{t("Nom affiché")}</label>
+          <input id="name" className="input" required maxLength={100} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder={t("Ex. Samira")} />
         </AuthField>
         <AuthField icon="email">
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email">{t("Email")}</label>
           <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </AuthField>
         <AuthField icon="lock">
-          <label htmlFor="password">Mot de passe (8 caractères minimum)</label>
+          <label htmlFor="password">{t("Mot de passe (8 caractères minimum)")}</label>
           <PasswordInput id="password" className="input" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </AuthField>
         <button className="btn btn-primary btn-block btn-lg" disabled={busy}>
-          {busy ? 'Création…' : 'Créer mon compte'}
+          {busy ? t("Création…") : t("Créer mon compte")}
         </button>
         <GoogleAuthButton disabled={busy} />
         <p className="muted small" style={{ textAlign: 'center' }}>
-          Déjà inscrit ? <Link to={inPane ? '/office/panel' : '/login'}>Se connecter</Link>
+          {t("Déjà inscrit ?")}{' '}<Link to={inPane ? '/office/panel' : '/login'}>{t("Se connecter")}</Link>
         </p>
       </form>
     </AuthPageLayout>

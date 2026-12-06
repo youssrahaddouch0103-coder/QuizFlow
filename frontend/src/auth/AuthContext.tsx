@@ -4,6 +4,7 @@ import { setUnauthorizedHandler, tokenStore } from '../api/client'
 import type { AuthResponse, Teacher } from '../api/types'
 import { storePending, type PendingRegistration } from './pendingRegistration'
 import { canRememberOfficeSession, isOfficePresentation, officeSession } from './officeSession'
+import { t } from '../lib/i18n'
 
 interface AuthState {
   teacher: Teacher | null
@@ -87,6 +88,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth(): AuthState {
   const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth doit être utilisé dans <AuthProvider>')
+  if (!ctx) throw new Error(t("useAuth doit être utilisé dans <AuthProvider>"))
   return ctx
 }

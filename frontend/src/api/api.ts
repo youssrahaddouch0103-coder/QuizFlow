@@ -17,6 +17,7 @@ import type {
   ResultsView,
   SessionSummary,
   Teacher,
+  ReviewView,
   TeacherSessionView,
 } from './types'
 
@@ -96,6 +97,12 @@ export const api = {
     request<ContributionView>(`/api/public/sessions/${code}/contributions`, {
       method: 'POST',
       body: { questionId, text },
+      headers: { [PLAYER_HEADER]: token },
+      auth: false,
+    }),
+  /** Révision de fin de quiz ; lang : langue des explications générées par l'IA. */
+  review: (code: string, token: string, lang: string) =>
+    request<ReviewView>(`/api/public/sessions/${code}/review?lang=${encodeURIComponent(lang)}`, {
       headers: { [PLAYER_HEADER]: token },
       auth: false,
     }),

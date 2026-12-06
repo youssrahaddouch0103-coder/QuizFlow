@@ -17,9 +17,10 @@ public final class ActivityEnums {
      * NUAGE : un mot ou une courte expression, affichés en nuage de mots. TEXTE : réponse libre.
      * NOTE : note de 1 à 5. CLASSEMENT : les éléments sont classés par ordre de préférence.
      * QR : les étudiants posent des questions et votent pour celles des autres. IDEES : même principe pour des idées.
+     * COURTE : réponse courte écrite, comparée à la réponse attendue par l'IA (quiz uniquement).
      */
     public enum QuestionKind {
-        CHOIX, NUAGE, TEXTE, NOTE, CLASSEMENT, QR, IDEES;
+        CHOIX, NUAGE, TEXTE, NOTE, CLASSEMENT, QR, IDEES, COURTE;
 
         /** Le type utilise la liste des choix (réponses proposées ou éléments à classer). */
         public boolean usesChoices() {

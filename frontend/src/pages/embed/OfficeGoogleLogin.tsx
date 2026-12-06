@@ -3,6 +3,7 @@ import { canRememberOfficeSession, officeSession } from '../../auth/officeSessio
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorAlert } from '../../components/ui'
 import { errorMessage } from '../../lib/uiErrors'
+import { t } from '../../lib/i18n'
 
 interface OfficeUi { openBrowserWindow?: (url: string) => void }
 
@@ -44,23 +45,23 @@ export default function OfficeGoogleLogin({ officeUi }: { officeUi?: OfficeUi })
   return (
     <form className="stack" onSubmit={redeem} aria-busy={busy}>
       <a className="btn btn-outline" href={browserUrl} target="_blank" rel="noopener noreferrer" onClick={openInBrowser}>
-        Continuer avec Google dans le navigateur
+        {t("Continuer avec Google dans le navigateur")}
       </a>
       <div className="field">
-        <label htmlFor="office-google-code">Code de connexion PowerPoint</label>
+        <label htmlFor="office-google-code">{t("Code de connexion PowerPoint")}</label>
         <input id="office-google-code" className="input" value={code} onChange={(e) => setCode(e.target.value)}
           aria-describedby="office-code-help" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required />
-        <p id="office-code-help" className="muted small">Après la connexion Google, collez ici le code affiché dans le navigateur.</p>
+        <p id="office-code-help" className="muted small">{t("Après la connexion Google, collez ici le code affiché dans le navigateur.")}</p>
       </div>
       {canRememberOfficeSession() && (
         <label className="row small office-remember">
           <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-          Rester connecté sur ce PC pendant 14 jours
+          {t("Rester connecté sur ce PC pendant 14 jours")}
         </label>
       )}
       <ErrorAlert message={error} />
       <button className="btn btn-outline" disabled={busy || !code.trim()}>
-        {busy ? 'Connexion…' : 'Valider le code'}
+        {busy ? t("Connexion…") : t("Valider le code")}
       </button>
     </form>
   )

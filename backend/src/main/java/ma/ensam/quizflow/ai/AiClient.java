@@ -137,6 +137,30 @@ public class AiClient {
         return checked(response);
     }
 
+    // ---------- Réponses courtes et révision ----------
+
+    /** Corrige un lot de réponses courtes à une même question (un seul appel au LLM). */
+    public AiDtos.GradeResponse gradeAnswers(AiDtos.GradeRequest req) {
+        return call(() -> client.post()
+                .uri("/v1/answers/grade")
+                .header(TOKEN_HEADER, internalToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(req)
+                .retrieve()
+                .body(AiDtos.GradeResponse.class));
+    }
+
+    /** Explications courtes des questions ratées, pour la révision de fin de quiz. */
+    public AiDtos.ExplainResponse explain(AiDtos.ExplainRequest req) {
+        return call(() -> client.post()
+                .uri("/v1/explanations")
+                .header(TOKEN_HEADER, internalToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(req)
+                .retrieve()
+                .body(AiDtos.ExplainResponse.class));
+    }
+
     // ---------- Gestion des erreurs ----------
 
     private GenerateResponse checked(GenerateResponse response) {

@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import LanguageMenu from '../components/LanguageMenu'
 import ThemeToggle from '../components/ThemeToggle'
 import { Logo } from '../components/ui'
 import { LETTERS } from '../lib/format'
 import { uiText } from '../lib/uiText'
 import './LandingPage.css'
+import { t, translated } from '../lib/i18n'
 
 
 const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -13,14 +15,14 @@ const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?
 /* ---------- Scène animée : écran projeté + téléphone ---------- */
 
 /** Plusieurs questions d'exemple : la scène change à chaque visite et après chaque série de votes. */
-const SCENES: { question: string; choices: string[]; weights: number[] }[] = [
+const SCENES: { question: string; choices: string[]; weights: number[] }[] = translated([
   { question: 'Quel sujet souhaitez-vous découvrir ?', choices: ['Innovation', 'Communication', 'Organisation', 'Numérique'], weights: [0.62, 0.22, 0.1, 0.06] },
   { question: 'Quelle priorité devons-nous traiter ?', choices: ['Qualité', 'Délais', 'Budget', 'Satisfaction'], weights: [0.18, 0.58, 0.19, 0.05] },
   { question: 'Quelle activité préférez-vous ?', choices: ['Atelier', 'Débat', 'Démonstration', 'Rencontre'], weights: [0.12, 0.7, 0.1, 0.08] },
   { question: 'Comment évaluez-vous cette réunion ?', choices: ['Très utile', 'Utile', 'Peu utile', 'Sans avis'], weights: [0.3, 0.55, 0.1, 0.05] },
   { question: 'Quel métal conduit le mieux l’électricité ?', choices: ['Cuivre', 'Fer', 'Argent', 'Aluminium'], weights: [0.48, 0.07, 0.35, 0.1] },
   { question: 'En quelle année a eu lieu la Révolution française ?', choices: ['1689', '1789', '1815', '1848'], weights: [0.1, 0.72, 0.1, 0.08] },
-]
+])
 const MAX_VOTES = 32
 const seed = (weights: number[]) => weights.map((w) => Math.round(w * 8))
 
@@ -76,9 +78,9 @@ function LiveScene() {
     <div className="scene" aria-hidden="true">
       <div className="scene-screen">
         <div className="scene-screen__top">
-          <span className="scene-chip">Question {sceneIndex + 1} / {SCENES.length}</span>
+          <span className="scene-chip">{t('Question {n} / {total}', { n: sceneIndex + 1, total: SCENES.length })}</span>
           <span className="scene-live">
-            <i /> En direct
+            <i /> {t("En direct")}
           </span>
         </div>
         <p className="scene-question">{scene.question}</p>
@@ -101,7 +103,7 @@ function LiveScene() {
         </ul>
         <div className="scene-screen__foot">
           <span>
-            <strong>{total}</strong> réponses
+            <strong>{total}</strong> {t("réponses")}
           </span>
           <span className="scene-qr">
             <svg viewBox="0 0 21 21" shapeRendering="crispEdges">
@@ -110,20 +112,20 @@ function LiveScene() {
                 d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h2v2H8zM11 1h2v3h-2zM8 3h2v2H8zM9 6h3v2H9zM8 9h2v3H8zM11 9h3v2h-3zM15 8h2v3h-2zM18 9h3v2h-3zM0 8h3v2H0zM4 9h3v2H4zM12 12h2v2h-2zM15 12h3v3h-3zM19 13h2v2h-2zM8 13h3v2H8zM9 16h3v2H9zM13 15h2v3h-2zM8 19h4v2H8zM16 17h2v4h-2zM19 17h2v2h-2zM13 19h2v2h-2z"
               />
             </svg>
-            Code <b>AB12CD</b>
+            {t("Code")}{' '}<b>AB12CD</b>
           </span>
         </div>
       </div>
 
       <div className="scene-phone">
         <div className="scene-phone__notch" />
-        <span className="scene-phone__title">Votre réponse</span>
+        <span className="scene-phone__title">{t("Votre réponse")}</span>
         {scene.choices.map((label, i) => (
           <span key={label} className={`scene-answer ${tapped === i ? 'is-tapped' : ''}`} style={{ background: `var(--c${i})` }}>
             {LETTERS[i]} · {label}
           </span>
         ))}
-        <span className={`scene-sent ${tapped !== null ? 'is-on' : ''}`}>Réponse envoyée ✓</span>
+        <span className={`scene-sent ${tapped !== null ? 'is-on' : ''}`}>{t("Réponse envoyée ✓")}</span>
       </div>
 
       <div className="scene-pops">
@@ -180,18 +182,18 @@ function PollArt() {
 function MockEditor() {
   return (
     <div className="mock mock--editor" aria-hidden="true">
-      <div className="mock__bar"><b>QuizFlow</b><span>Les bons réflexes en réunion</span><i className="mock__btn">{uiText.actions.launchSession}</i></div>
+      <div className="mock__bar"><b>QuizFlow</b><span>{t("Les bons réflexes en réunion")}</span><i className="mock__btn">{uiText.actions.launchSession}</i></div>
       <div className="mock__body">
         <div className="mock__side">
-          <i className="mock__btn mock__btn--light">+ Ajouter une question</i>
-          {['Quand annoncer l’objectif d’une réunion ?', 'À quoi sert un ordre du jour ?', 'Que noter avant de terminer ?'].map((t, i) => (
+          <i className="mock__btn mock__btn--light">{t("+ Ajouter une question")}</i>
+          {[t("Quand annoncer l’objectif d’une réunion ?"), t("À quoi sert un ordre du jour ?"), t("Que noter avant de terminer ?")].map((t, i) => (
             <span key={t} className={i === 0 ? 'is-on' : ''}>{i + 1}. {t}</span>
           ))}
         </div>
         <div className="mock__main">
-          <small>Question 1 · Choix unique</small>
-          <strong>Quand annoncer l’objectif d’une réunion ?</strong>
-          {['Au début', 'À la fin', 'Après la réunion'].map((t, i) => (
+          <small>{t("Question 1 · Choix unique")}</small>
+          <strong>{t("Quand annoncer l’objectif d’une réunion ?")}</strong>
+          {[t("Au début"), t("À la fin"), t("Après la réunion")].map((t, i) => (
             <span key={t} className={`mock__choice ${i === 0 ? 'is-good' : ''}`}><em>{LETTERS[i]}</em>{t}{i === 0 && <b>✓</b>}</span>
           ))}
         </div>
@@ -209,10 +211,10 @@ function MockLobby() {
         </svg>
       </div>
       <div className="mock__lobby-text">
-        <small>Scannez le QR code ou entrez le code</small>
+        <small>{t("Scannez le QR code ou entrez le code")}</small>
         <strong>K4P2ZQ</strong>
-        <span>24 participants</span>
-        <div className="mock__chips">{['Salma', 'Amine', 'Hiba', 'Omar', 'Nour', 'Yassine'].map((n) => <i key={n}>{n}</i>)}</div>
+        <span>{t("24 participants")}</span>
+        <div className="mock__chips">{[t("Salma"), t("Amine"), t("Hiba"), t("Omar"), t("Nour"), t("Yassine")].map((n) => <i key={n}>{n}</i>)}</div>
       </div>
     </div>
   )
@@ -221,14 +223,14 @@ function MockLobby() {
 function MockResults() {
   return (
     <div className="mock mock--results" aria-hidden="true">
-      <strong>Résultats d’un quiz compétitif</strong>
+      <strong>{t("Résultats d’un quiz compétitif")}</strong>
       <div className="mock__kpis">
-        <span><b>24</b>participants</span>
-        <span><b>78 %</b>de réussite</span>
+        <span><b>24</b>{t("participants")}</span>
+        <span><b>78 %</b>{t("de réussite")}</span>
       </div>
       <div className="mock__podium">
-        {[['Salma', 9, 1], ['Amine', 8, 2], ['Hiba', 8, 2]].map(([n, s, r]) => (
-          <span key={n as string}><em>{r}</em>{n}<b>{s} pts</b></span>
+        {[[t("Salma"), 9, 1], [t("Amine"), 8, 2], [t("Hiba"), 8, 2]].map(([n, s, r]) => (
+          <span key={n as string}><em>{r}</em>{n}<b>{s} {t("pts")}</b></span>
         ))}
       </div>
       <div className="mock__bars">
@@ -290,24 +292,25 @@ export default function LandingPage() {
           <Link to="/" className="brand landing-brand">
             <Logo size={32} /> QuizFlow
           </Link>
-          <nav className="landing-nav__links" aria-label="Sections">
-            <a href="#facons">Quiz et sondages</a>
-            <a href="#etapes">Comment ça marche</a>
-            <a href="#ia">Assistant IA</a>
+          <nav className="landing-nav__links" aria-label={t("Sections")}>
+            <a href="#facons">{t("Quiz et sondages")}</a>
+            <a href="#etapes">{t("Comment ça marche")}</a>
+            <a href="#ia">{t("Assistant IA")}</a>
           </nav>
           <div className="landing-nav__actions">
+            <LanguageMenu />
             <ThemeToggle />
             {teacher ? (
               <Link to="/dashboard" className="btn btn-primary">
-                Mon espace
+                {t("Mon espace")}
               </Link>
             ) : (
               <>
                 <Link to="/login" className="btn btn-ghost">
-                  Se connecter
+                  {t("Se connecter")}
                 </Link>
                 <Link to="/register" className="btn btn-primary landing-hide-sm">
-                  Créer un compte
+                  {t("Créer un compte")}
                 </Link>
               </>
             )}
@@ -319,30 +322,30 @@ export default function LandingPage() {
         <section className="landing-hero">
           <div className="landing-wrap landing-hero__inner">
             <form className="landing-join" onSubmit={join}>
-              <label htmlFor="landing-code">Rejoindre une session</label>
+              <label htmlFor="landing-code">{t("Rejoindre une session")}</label>
               <input
                 id="landing-code"
                 className="input"
-                placeholder="Code à 6 caractères"
+                placeholder={t("Code à 6 caractères")}
                 autoComplete="off"
                 maxLength={6}
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
               />
               <button className="btn btn-accent" disabled={code.length !== 6}>
-                Rejoindre
+                {t("Rejoindre")}
               </button>
               <Link to="/join" className="landing-join__scan">
-                Scanner un QR code
+                {t("Scanner un QR code")}
               </Link>
             </form>
 
             <h1>
-              Faites participer <span>votre public.</span>
+              {t('Faites participer')} <span>{t('votre public.')}</span>
             </h1>
-            <p className="landing-lead">Quiz et sondages en direct : votre public répond sur téléphone, les résultats s’affichent aussitôt.</p>
+            <p className="landing-lead">{t("Quiz et sondages en direct : votre public répond sur téléphone, les résultats s’affichent aussitôt.")}</p>
             <Link to={startLink} className="btn btn-primary btn-lg">
-              {teacher ? 'Mon espace' : 'Créer un compte'}
+              {teacher ? t("Mon espace") : t("Créer un compte")}
             </Link>
           </div>
 
@@ -351,9 +354,9 @@ export default function LandingPage() {
               <LiveScene key={replay} />
             </div>
             <div className="landing-demo__caption">
-              <span>Quiz et sondage en direct</span>
+              <span>{t("Quiz et sondage en direct")}</span>
               <button type="button" className="landing-link-btn" onClick={() => setReplay((r) => r + 1)}>
-                Rejouer
+                {t("Rejouer")}
               </button>
             </div>
           </div>
@@ -361,19 +364,19 @@ export default function LandingPage() {
 
         <section id="facons" className="landing-section landing-section--tint">
           <div className="landing-wrap">
-            <h2>Deux façons de faire participer</h2>
+            <h2>{t("Deux façons de faire participer")}</h2>
             <div className="landing-ways">
               <Link to={teacher ? '/activities/new?type=QUIZ' : '/register'} className="landing-way">
                 <div>
-                  <h3>Quiz</h3>
-                  <p>Animez un quiz compétitif avec bonnes réponses, scores et classement.</p>
+                  <h3>{t("Quiz")}</h3>
+                  <p>{t("Animez un quiz compétitif avec bonnes réponses, scores et classement.")}</p>
                 </div>
                 <QuizArt />
               </Link>
               <Link to={teacher ? '/activities/new?type=SONDAGE' : '/register'} className="landing-way landing-way--poll">
                 <div>
-                  <h3>Sondages</h3>
-                  <p>Recueillez les avis et les idées de votre public, sans notation.</p>
+                  <h3>{t("Sondages")}</h3>
+                  <p>{t("Recueillez les avis et les idées de votre public, sans notation.")}</p>
                 </div>
                 <PollArt />
               </Link>
@@ -383,19 +386,19 @@ export default function LandingPage() {
 
         <section id="etapes" className="landing-section">
           <div className="landing-wrap">
-            <h2 className="landing-h2-left">De la première question aux résultats</h2>
+            <h2 className="landing-h2-left">{t("De la première question aux résultats")}</h2>
             <div className="landing-steps">
               <div className="landing-steps__visual">
                 {STEPS[step].mock}
                 <div className="landing-steps__pager">
                   <button type="button" className="btn btn-outline" onClick={() => setStep((s) => (s + STEPS.length - 1) % STEPS.length)}>
-                    Précédent
+                    {t("Précédent")}
                   </button>
                   <span>
                     {step + 1} / {STEPS.length}
                   </span>
                   <button type="button" className="btn btn-outline" onClick={() => setStep((s) => (s + 1) % STEPS.length)}>
-                    Suivant
+                    {t("Suivant")}
                   </button>
                 </div>
               </div>
@@ -406,10 +409,10 @@ export default function LandingPage() {
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         {s.icon}
                       </svg>
-                      <span>{s.title}</span>
+                      <span>{t(s.title)}</span>
                       <i aria-hidden="true">⌄</i>
                     </button>
-                    {i === step && <p>{s.text}</p>}
+                    {i === step && <p>{t(s.text)}</p>}
                   </div>
                 ))}
               </div>
@@ -420,18 +423,18 @@ export default function LandingPage() {
         <section id="ia" className="landing-section landing-ai">
           <div className="landing-wrap landing-ai__inner">
             <div>
-              <h2>Générez des questions avec l’IA</h2>
-              <p>Collez un texte ou importez un PDF. Relisez les questions proposées avant de les ajouter.</p>
+              <h2>{t("Générez des questions avec l’IA")}</h2>
+              <p>{t("Collez un texte ou importez un PDF. Relisez les questions proposées avant de les ajouter.")}</p>
             </div>
             <Link to={startLink} className="btn btn-accent btn-lg">
-              Essayer l’assistant →
+              {t("Essayer l’assistant →")}
             </Link>
           </div>
         </section>
       </main>
 
       <footer className="landing-footer">
-        <Link className="small" to="/integrations/powerpoint">QuizFlow pour PowerPoint</Link>
+        <Link className="small" to="/integrations/powerpoint">{t("QuizFlow pour PowerPoint")}</Link>
         <div className="landing-wrap landing-footer__inner">
           <span className="brand landing-brand">
             <Logo size={26} /> QuizFlow

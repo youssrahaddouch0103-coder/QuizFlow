@@ -5,6 +5,7 @@ import type { ActivityType, AiGeneratedQuestion, CourseDocument } from '../../ap
 import { ErrorAlert, Spinner } from '../../components/ui'
 import DocumentLibrary from './DocumentLibrary'
 import './AiPanel.css'
+import { t, getLang } from '../../lib/i18n'
 
 type Source = 'text' | 'pdf'
 
@@ -33,8 +34,8 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
     try {
       const res =
         source === 'pdf' && doc
-          ? await api.generateFromDocument(doc.id, { topic: topic.trim() || undefined, type, count, difficulty, language: 'fr' })
-          : await api.generateQuestions({ text, type, count, difficulty, language: 'fr' })
+          ? await api.generateFromDocument(doc.id, { topic: topic.trim() || undefined, type, count, difficulty, language: getLang() })
+          : await api.generateQuestions({ text, type, count, difficulty, language: getLang() })
       setSuggestions(res.questions)
       setModel(res.model)
     } catch (e) {
@@ -59,36 +60,36 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
       <div className="ai-hero__grid">
         <h2 id="ai-hero-title" className="ai-hero__title">
           <button type="button" className="ai-hero__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-            <span>Générer avec l’IA</span>
+            <span>{t("Générer avec l’IA")}</span>
             <span aria-hidden="true">{open ? '−' : '+'}</span>
           </button>
         </h2>
 
         {open && (
         <div className="ai-hero__panel">
-          <div className="ai-hero__tabs" role="tablist" aria-label="Source du contenu">
+          <div className="ai-hero__tabs" role="tablist" aria-label={t("Source du contenu")}>
             <button type="button" role="tab" aria-selected={source === 'text'} className={source === 'text' ? 'is-selected' : ''} onClick={() => setSource('text')}>
-              Coller un texte
+              {t("Coller un texte")}
             </button>
             <button type="button" role="tab" aria-selected={source === 'pdf'} className={source === 'pdf' ? 'is-selected' : ''} onClick={() => setSource('pdf')}>
-              Importer un PDF
+              {t("Importer un PDF")}
             </button>
           </div>
 
           {source === 'text' ? (
             <>
               <label className="ai-hero__field">
-                <span className="sr-only">Votre texte</span>
+                <span className="sr-only">{t("Votre texte")}</span>
                 <textarea
                   className="textarea ai-hero__textarea"
                   maxLength={20000}
-                  placeholder="Collez le texte à utiliser pour créer vos questions"
+                  placeholder={t("Collez le texte à utiliser pour créer vos questions")}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                 />
               </label>
               <p className={`ai-hero__count ${tooShort ? '' : 'is-ready'}`}>
-                {tooShort ? `${length} / 50 caractères minimum` : `${length} caractères`}
+                {tooShort ? t('{n} / 50 caractères minimum', { n: length }) : t('{n} caractères', { n: length })}
               </p>
             </>
           ) : (
@@ -97,12 +98,12 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
               {doc && (
                 <label className="ai-hero__topic">
                   <span>
-                    Sujet à traiter <em>(facultatif)</em>
+                    {t('Sujet à traiter')} <em>{t('(facultatif)')}</em>
                   </span>
                   <input
                     className="input"
                     maxLength={200}
-                    placeholder="Ex. Les priorités du projet"
+                    placeholder={t("Ex. Les priorités du projet")}
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
                   />
@@ -113,22 +114,22 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
 
           <div className="ai-hero__options">
             <label>
-              Nombre de questions
+              {t("Nombre de questions")}
               <select className="select" value={count} onChange={(e) => setCount(Number(e.target.value))}>
                 {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
                   <option key={n} value={n}>
-                    {n} question{n > 1 ? 's' : ''}
+                    {n > 1 ? t('{n} questions', { n }) : t('{n} question', { n })}
                   </option>
                 ))}
               </select>
             </label>
             {type === 'QUIZ' && (
               <label>
-                Difficulté
+                {t("Difficulté")}
                 <select className="select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-                  <option value="facile">Facile</option>
-                  <option value="moyen">Moyen</option>
-                  <option value="difficile">Difficile</option>
+                  <option value="facile">{t("Facile")}</option>
+                  <option value="moyen">{t("Moyen")}</option>
+                  <option value="difficile">{t("Difficile")}</option>
                 </select>
               </label>
             )}
@@ -137,10 +138,10 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
           <button type="button" className="btn btn-accent ai-hero__generate" disabled={busy || !canGenerate} onClick={generate}>
             {busy ? (
               <>
-                <Spinner /> Génération des questions…
+                <Spinner /> {t("Génération des questions…")}
               </>
             ) : (
-              <>Générer les questions →</>
+              <>{t("Générer les questions →")}</>
             )}
           </button>
           <ErrorAlert message={error} />
@@ -151,10 +152,10 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
       {open && suggestions.length > 0 && (
         <div className="ai-hero__results">
           <div className="ai-hero__results-head">
-            <strong>{suggestions.length} proposition{suggestions.length > 1 ? 's' : ''} à relire</strong>
+            <strong>{suggestions.length > 1 ? t('{n} propositions à relire', { n: suggestions.length }) : t('{n} proposition à relire', { n: suggestions.length })}</strong>
             <span className="spacer" />
             <button type="button" className="btn btn-accent btn-sm" onClick={() => accept(suggestions)}>
-              Tout ajouter
+              {t("Tout ajouter")}
             </button>
           </div>
           <div className="ai-hero__cards">
@@ -170,7 +171,7 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
                     </li>
                   ))}
                 </ul>
-                {q.explanation && <p className="muted small">Explication — {q.explanation}</p>}
+                {q.explanation && <p className="muted small">{t("Explication —")}{' '}{q.explanation}</p>}
                 {q.source && q.source.pages.length > 0 && (
                   <details className="ai-source">
                     <summary>
@@ -183,12 +184,12 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
                   </details>
                 )}
                 <button type="button" className="btn btn-outline btn-sm" onClick={() => accept([q])}>
-                  Ajouter
+                  {t("Ajouter")}
                 </button>
               </article>
             ))}
           </div>
-          {model && <p className="ai-hero__model">Modèle : {model}</p>}
+          {model && <p className="ai-hero__model">{t("Modèle :")}{' '}{model}</p>}
         </div>
       )}
     </section>

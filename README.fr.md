@@ -43,6 +43,18 @@ même adresse. Le QR code pointe alors vers une URL que les téléphones peuvent
 
 Sans clé d'API, le service IA fonctionne en mode `mock` (questions de démonstration) : toute la chaîne reste testable.
 
+## Accès des téléphones depuis n'importe où (tunnel)
+
+`tunnel.cmd` (Windows) lance un tunnel Cloudflare gratuit, met son adresse HTTPS dans `PUBLIC_URL` (fichier `.env`) et
+relance QuizFlow : les téléphones rejoignent depuis n'importe quel réseau et scannent le QR code avec la caméra.
+`tunnel.cmd stop` l'arrête. Prérequis, une seule fois : `winget install --id Cloudflare.cloudflared`.
+
+## Langues
+
+L'interface existe en français, anglais et arabe (de droite à gauche), au choix avec le menu globe. Les textes sont
+écrits en français dans le code avec `t('…')` ; les traductions sont dans `frontend/src/locales`.
+`npm run i18n:check` (dans `frontend/`) liste les textes pas encore traduits.
+
 ## PowerPoint et Teams
 
 QuizFlow peut se lancer depuis une diapositive PowerPoint ou dans une réunion Teams : voir [microsoft/README.md](microsoft/README.md).

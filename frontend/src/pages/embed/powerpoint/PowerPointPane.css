@@ -43,3 +43,4 @@
 .pp-logout { justify-self: center; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
 .pp .office-email-form > a[href="/forgot-password"] { display: none; }
 .pp-section { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.pp-tools { display: flex; gap: 6px; }

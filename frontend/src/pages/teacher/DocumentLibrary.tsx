@@ -3,6 +3,7 @@ import { api } from '../../api/api'
 import { errorMessage, documentErrorMessage } from '../../lib/uiErrors'
 import type { CourseDocument } from '../../api/types'
 import { Spinner } from '../../components/ui'
+import { t } from '../../lib/i18n'
 
 const MAX_MB = 20
 
@@ -58,11 +59,11 @@ export default function DocumentLibrary({ selectedId, onSelect }: { selectedId: 
   const upload = async (file: File) => {
     setError(null)
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      setError('Choisissez un fichier PDF.')
+      setError(t("Choisissez un fichier PDF."))
       return
     }
     if (file.size > MAX_MB * 1024 * 1024) {
-      setError(`Fichier trop lourd : ${MAX_MB} Mo maximum.`)
+      setError(t('Fichier trop lourd : {n} Mo maximum.', { n: MAX_MB }))
       return
     }
     setUploading(true)
@@ -115,14 +116,14 @@ export default function DocumentLibrary({ selectedId, onSelect }: { selectedId: 
         </svg>
         {uploading ? (
           <span>
-            <Spinner /> Envoi du fichier…
+            <Spinner /> {t("Envoi du fichier…")}
           </span>
         ) : (
           <span>
             <span>
-              <strong>Déposez un PDF</strong> ou <u>choisissez un fichier</u>
+              <strong>{t("Déposez un PDF")}</strong> {t("ou")}{' '}<u>{t("choisissez un fichier")}</u>
             </span>
-            <small>PDF avec du texte (pas un scan), {MAX_MB} Mo maximum</small>
+            <small>{t('PDF avec du texte (pas un scan), {n} Mo maximum', { n: MAX_MB })}</small>
           </span>
         )}
       </label>
@@ -134,9 +135,9 @@ export default function DocumentLibrary({ selectedId, onSelect }: { selectedId: 
           <Spinner />
         </div>
       ) : docs.length === 0 ? (
-        <p className="doc-empty">Aucun document. Importez un PDF pour commencer.</p>
+        <p className="doc-empty">{t("Aucun document. Importez un PDF pour commencer.")}</p>
       ) : (
-        <ul className="doc-list" aria-label="Vos documents">
+        <ul className="doc-list" aria-label={t("Vos documents")}>
           {docs.map((d) => {
             const selected = d.id === selectedId
             return (
@@ -150,7 +151,7 @@ export default function DocumentLibrary({ selectedId, onSelect }: { selectedId: 
                     <small>
                       {d.status === 'PROCESSING' && (
                         <>
-                          <Spinner /> Analyse du document… {d.progress ? `${d.progress} %` : ''}
+                          <Spinner /> {t("Analyse du document…")}{' '}{d.progress ? `${d.progress} %` : ''}
                         </>
                       )}
                       {d.status === 'READY' && `${d.pages} page${d.pages > 1 ? 's' : ''} · ${d.chunks} passage${d.chunks > 1 ? 's' : ''} · ${sizeLabel(d.sizeBytes)}`}
@@ -166,10 +167,10 @@ export default function DocumentLibrary({ selectedId, onSelect }: { selectedId: 
                 {confirmId === d.id ? (
                   <span className="doc-item__confirm">
                     <button type="button" className="btn btn-danger btn-sm" onClick={() => void remove(d)}>
-                      Supprimer
+                      {t("Supprimer")}
                     </button>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmId(null)}>
-                      Annuler
+                      {t("Annuler")}
                     </button>
                   </span>
                 ) : (

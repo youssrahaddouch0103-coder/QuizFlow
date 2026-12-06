@@ -4,6 +4,7 @@ import { errorMessage } from '../../lib/uiErrors'
 import type { AuthResponse } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorAlert } from '../../components/ui'
+import { t } from '../../lib/i18n'
 
 type GoogleChallenge = { clientId: string; nonce: string }
 export type PowerPointCode = { code: string; expiresInSeconds: number }
@@ -37,7 +38,7 @@ function loadIdentity(): Promise<GoogleIdentity> {
       script.async = true
       const fail = () => {
         script.remove()
-        reject(new Error('Impossible de charger la connexion Google.'))
+        reject(new Error(t("Impossible de charger la connexion Google.")))
       }
       script.onerror = fail
       script.onload = () => {
@@ -129,7 +130,7 @@ export default function GoogleAuthButton({ disabled, onPowerPointCode }: {
         api.renderButton(element, { theme: 'outline', size: 'medium', text: 'continue_with', locale: 'fr' })
         setReady(true)
       } catch {
-        if (active) setError('La connexion Google est indisponible. Réessayez dans quelques instants.')
+        if (active) setError(t("La connexion Google est indisponible. Réessayez dans quelques instants."))
       }
     }
     void prepare()
@@ -149,16 +150,16 @@ export default function GoogleAuthButton({ disabled, onPowerPointCode }: {
   return (
     <div hidden={!enabled && !error} className="stack" aria-busy={busy}
       style={enabled || error ? undefined : { display: 'none' }}>
-      <span className="muted small" style={{ textAlign: 'center' }}>ou</span>
+      <span className="muted small" style={{ textAlign: 'center' }}>{t("ou")}</span>
       <div ref={button} hidden={!ready}
         inert={busy || disabled} style={{ alignSelf: 'center', maxWidth: '100%' }} />
       <div aria-live="polite">
-        {busy && <span className="muted small">Connexion Google en cours…</span>}
+        {busy && <span className="muted small">{t("Connexion Google en cours…")}</span>}
         {error && <ErrorAlert message={error} />}
       </div>
       {error && !ready && (
         <button type="button" className="btn btn-outline" onClick={restart} disabled={busy || disabled}>
-          Réessayer avec Google
+          {t("Réessayer avec Google")}
         </button>
       )}
     </div>

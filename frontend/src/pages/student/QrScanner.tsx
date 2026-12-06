@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import jsQR from 'jsqr'
 import './QrScanner.css'
+import { t } from '../../lib/i18n'
 
 /** Extrait le code de session d'un contenu de QR code (URL .../join/ABC123 ou code seul). */
 function codeFromQr(raw: string): string | null {
@@ -54,7 +55,7 @@ export default function QrScanner({ onCode, onClose }: { onCode: (code: string) 
 
     const start = async () => {
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        setError('La caméra n’est disponible que sur une adresse sécurisée (https). Scannez le QR code avec l’appareil photo du téléphone, ou saisissez le code.')
+        setError(t("La caméra n’est disponible que sur une adresse sécurisée (https). Scannez le QR code avec l’appareil photo du téléphone, ou saisissez le code."))
         return
       }
       try {
@@ -69,8 +70,8 @@ export default function QrScanner({ onCode, onClose }: { onCode: (code: string) 
         const name = e instanceof DOMException ? e.name : ''
         setError(
           name === 'NotAllowedError'
-            ? 'Accès à la caméra refusé. Autorisez-le dans les réglages du navigateur, ou saisissez le code.'
-            : 'Impossible d’ouvrir la caméra. Saisissez le code de session.',
+            ? t("Accès à la caméra refusé. Autorisez-le dans les réglages du navigateur, ou saisissez le code.")
+            : t("Impossible d’ouvrir la caméra. Saisissez le code de session."),
         )
       }
     }
@@ -89,13 +90,13 @@ export default function QrScanner({ onCode, onClose }: { onCode: (code: string) 
         <div className="alert alert-warning">{error}</div>
       ) : (
         <div className="qr-scanner__view">
-          <video ref={videoRef} muted playsInline aria-label="Aperçu de la caméra" />
+          <video ref={videoRef} muted playsInline aria-label={t("Aperçu de la caméra")} />
           <span className="qr-scanner__frame" aria-hidden="true" />
-          <span className="qr-scanner__hint">{invalid ? 'Ce QR code ne correspond pas à une session QuizFlow' : 'Visez le QR code de la session'}</span>
+          <span className="qr-scanner__hint">{invalid ? t("Ce QR code ne correspond pas à une session QuizFlow") : t("Visez le QR code de la session")}</span>
         </div>
       )}
       <button type="button" className="btn btn-outline btn-block" onClick={onClose}>
-        Saisir le code à la place
+        {t("Saisir le code à la place")}
       </button>
     </div>
   )

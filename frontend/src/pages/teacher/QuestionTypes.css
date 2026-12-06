@@ -70,3 +70,9 @@
   .qt-drawer, .qt-backdrop { transition: none; }
 }
 .qt-drawer__list { flex: 1; min-height: 0; align-content: start; grid-auto-rows: max-content; }
+/* Réponse courte : un champ de saisie corrigé (✓) par l'IA */
+.qt-prev--short { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.qt-prev--short span { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 160px; height: 24px; padding: 0 8px; border-radius: 7px; background: var(--surface); }
+.qt-prev--short i { flex: 1; height: 6px; border-radius: 999px; background: var(--star-off); }
+.qt-prev--short b { color: var(--success); font-size: 0.9rem; }
+.qt-prev--short small { padding: 2px 6px; border-radius: 6px; background: var(--accent); color: var(--navy); font-size: 0.65rem; font-weight: 800; }

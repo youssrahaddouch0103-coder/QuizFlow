@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { uiText } from '../../lib/uiText'
+import { t } from '../../lib/i18n'
 import type { ChoiceLive, ContributionView, QuestionKind } from '../../api/types'
 
 /** Nuage de mots (un mot ou une courte expression) et texte libre. */
@@ -11,6 +12,7 @@ export function TextAnswer({ kind, disabled, sending, onSubmit }: {
 }) {
   const [text, setText] = useState('')
   const cloud = kind === 'NUAGE'
+  const short = kind === 'COURTE'
   const ready = text.trim().length > 0
   return (
     <form
@@ -21,13 +23,15 @@ export function TextAnswer({ kind, disabled, sending, onSubmit }: {
         if (ready) onSubmit(text.trim())
       }}
     >
-      {cloud ? (
-        <input className="input player-text-input" maxLength={40} placeholder="Votre mot" value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} aria-label="Votre mot" />
+      {short ? (
+        <input className="input player-text-input" maxLength={200} placeholder={t('Votre réponse')} value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} aria-label={t('Votre réponse')} autoComplete="off" />
+      ) : cloud ? (
+        <input className="input player-text-input" maxLength={40} placeholder={t("Votre mot")} value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} aria-label={t("Votre mot")} />
       ) : (
-        <textarea className="textarea player-text-input" maxLength={500} rows={4} placeholder="Votre réponse" value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} aria-label="Votre réponse" />
+        <textarea className="textarea player-text-input" maxLength={500} rows={4} placeholder={t("Votre réponse")} value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} aria-label={t("Votre réponse")} />
       )}
       <button className="btn btn-accent btn-lg btn-block" disabled={!ready || disabled || sending}>
-        {disabled ? 'Temps écoulé' : sending ? 'Envoi…' : uiText.actions.sendAnswer}
+        {disabled ? t("Temps écoulé") : sending ? t("Envoi…") : uiText.actions.sendAnswer}
       </button>
     </form>
   )
@@ -38,7 +42,7 @@ export function RatingAnswer({ disabled, sending, onSubmit }: { disabled: boolea
   const [value, setValue] = useState(0)
   return (
     <div className="stack" style={{ gap: 14 }}>
-      <div className="player-stars" role="radiogroup" aria-label="Votre note">
+      <div className="player-stars" role="radiogroup" aria-label={t("Votre note")}>
         {[1, 2, 3, 4, 5].map((v) => (
           <button
             key={v}
@@ -55,7 +59,7 @@ export function RatingAnswer({ disabled, sending, onSubmit }: { disabled: boolea
         ))}
       </div>
       <button className="btn btn-accent btn-lg btn-block" disabled={value === 0 || disabled || sending} onClick={() => onSubmit(value)}>
-        {disabled ? 'Temps écoulé' : sending ? 'Envoi…' : uiText.actions.sendAnswer}
+        {disabled ? t("Temps écoulé") : sending ? t("Envoi…") : uiText.actions.sendAnswer}
       </button>
     </div>
   )
@@ -95,7 +99,7 @@ export function RankingAnswer({ choices, disabled, sending, onSubmit }: {
         ))}
       </ol>
       <button className="btn btn-accent btn-lg btn-block" disabled={disabled || sending} onClick={() => onSubmit(order)}>
-        {disabled ? 'Temps écoulé' : sending ? 'Envoi…' : uiText.actions.sendAnswer}
+        {disabled ? t("Temps écoulé") : sending ? t("Envoi…") : uiText.actions.sendAnswer}
       </button>
     </div>
   )
@@ -128,13 +132,13 @@ export function ContributionBoard({ kind, contributions, myVotes, mine, open, se
             className="textarea"
             rows={2}
             maxLength={300}
-            placeholder={qa ? 'Votre question' : 'Votre idée'}
-            aria-label={qa ? 'Votre question' : 'Votre idée'}
+            placeholder={qa ? t("Votre question") : t("Votre idée")}
+            aria-label={qa ? t("Votre question") : t("Votre idée")}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
           <button className="btn btn-accent" disabled={!text.trim() || sending}>
-            {sending ? 'Envoi…' : 'Publier'}
+            {sending ? t("Envoi…") : t("Publier")}
           </button>
         </form>
       )}
@@ -149,7 +153,7 @@ export function ContributionBoard({ kind, contributions, myVotes, mine, open, se
                 type="button"
                 className={`player-vote ${voted ? 'on' : ''}`}
                 aria-pressed={voted}
-                aria-label={own ? `${c.votes} vote(s)` : voted ? 'Retirer mon vote' : 'Voter'}
+                aria-label={own ? `${c.votes} vote(s)` : voted ? t("Retirer mon vote") : t("Voter")}
                 disabled={!open || own}
                 onClick={() => onVote(c.id)}
               >

@@ -44,6 +44,14 @@ public class Answer {
     @Column(name = "number_value")
     private Integer numberValue;
 
+    /** Réponse courte corrigée : JUSTE, PARTIEL ou FAUX (null tant qu'elle n'est pas corrigée). */
+    @Column(name = "verdict", length = 10)
+    private String verdict;
+
+    /** Réponse courte : commentaire de la correction, montré à l'étudiant. */
+    @Column(name = "feedback", length = 400)
+    private String feedback;
+
     protected Answer() {
     }
 
@@ -79,6 +87,17 @@ public class Answer {
         return new Answer(participantId, sessionId, questionId, null, Set.of(), String.join(",", order), null);
     }
 
+    /** Résultat de la correction d'une réponse courte : seule une réponse JUSTE rapporte le point. */
+    public void grade(Verdict verdict, String feedback) {
+        this.verdict = verdict.name();
+        this.correct = verdict == Verdict.JUSTE;
+        this.feedback = feedback == null || feedback.isBlank() ? null
+                : feedback.length() > 400 ? feedback.substring(0, 399) + "…" : feedback.trim();
+    }
+
+    /** Verdict d'une réponse courte. */
+    public enum Verdict { JUSTE, PARTIEL, FAUX }
+
     public UUID getId() { return id; }
     public UUID getParticipantId() { return participantId; }
     public UUID getSessionId() { return sessionId; }
@@ -88,6 +107,8 @@ public class Answer {
     public Set<String> getChoiceIds() { return choiceIds; }
     public String getTextValue() { return textValue; }
     public Integer getNumberValue() { return numberValue; }
+    public String getVerdict() { return verdict; }
+    public String getFeedback() { return feedback; }
 
     /** Classement : ordre choisi (liste vide pour les autres types). */
     public List<String> getRanking() {

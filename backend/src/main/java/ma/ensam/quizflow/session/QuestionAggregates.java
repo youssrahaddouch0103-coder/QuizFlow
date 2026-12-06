@@ -2,6 +2,7 @@ package ma.ensam.quizflow.session;
 
 import ma.ensam.quizflow.activity.Activity;
 import ma.ensam.quizflow.session.SessionDtos.ContributionView;
+import ma.ensam.quizflow.session.SessionDtos.GradedAnswer;
 import ma.ensam.quizflow.session.SessionDtos.RankItem;
 import ma.ensam.quizflow.session.SessionDtos.RatingStats;
 import ma.ensam.quizflow.session.SessionDtos.WordCount;
@@ -60,6 +61,36 @@ public final class QuestionAggregates {
                 .limit(MAX_TEXTS)
                 .map(a -> clean(a.getTextValue()))
                 .toList();
+    }
+
+    /**
+     * Réponse courte : réponses regroupées (casse, accents et ponctuation ignorés), les plus fréquentes d'abord,
+     * avec le verdict le plus fréquent du groupe.
+     */
+    public static List<GradedAnswer> graded(Collection<Answer> answers) {
+        Map<String, String> display = new LinkedHashMap<>();
+        Map<String, Long> counts = new HashMap<>();
+        Map<String, Map<String, Long>> verdicts = new HashMap<>();
+        for (Answer a : answers) {
+            String text = clean(a.getTextValue());
+            if (text.isEmpty()) {
+                continue;
+            }
+            String key = ShortAnswerMatcher.normalize(text);
+            display.putIfAbsent(key, text);
+            counts.merge(key, 1L, Long::sum);
+            if (a.getVerdict() != null) {
+                verdicts.computeIfAbsent(key, k -> new HashMap<>()).merge(a.getVerdict(), 1L, Long::sum);
+            }
+        }
+        List<GradedAnswer> list = new ArrayList<>();
+        display.forEach((key, text) -> {
+            String verdict = verdicts.getOrDefault(key, Map.of()).entrySet().stream()
+                    .max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
+            list.add(new GradedAnswer(text, counts.get(key), verdict));
+        });
+        list.sort(Comparator.comparingLong(GradedAnswer::count).reversed());
+        return list.size() > MAX_TEXTS ? list.subList(0, MAX_TEXTS) : list;
     }
 
     /** Note : moyenne et répartition de 1 à 5. */

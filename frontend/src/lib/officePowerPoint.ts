@@ -1,5 +1,6 @@
 import { office } from './embed'
 import { parseSlideLink, sameSlideLink, SLIDE_LINK_TAG, type SlideLink } from './slideLinks'
+import { t } from './i18n'
 
 type OfficeView = 'edit' | 'read' | 'unknown'
 type ViewResult = { status: string; value?: unknown }
@@ -126,7 +127,7 @@ export async function readSelectedSlide(): Promise<SelectedSlide | null> {
 async function editingApi() {
   const runtime = await selectionApi()
   if (!runtime || await readOfficeView() !== 'edit') {
-    throw new Error('Ouvrez la présentation en mode édition dans une version compatible de PowerPoint.')
+    throw new Error(t("Ouvrez la présentation en mode édition dans une version compatible de PowerPoint."))
   }
   return runtime
 }
@@ -136,10 +137,10 @@ export async function writeSelectedSlideLink(expected: SelectedSlide, activityId
   return runtime.run(async (context) => {
     const slide = await singleSelectedSlide(context)
     if (slide?.id !== expected.id || !sameSlideLink(await readTag(context, slide), expected.link)) {
-      throw new Error('La diapositive ou sa liaison a changé. Vérifiez la sélection, puis réessayez.')
+      throw new Error(t("La diapositive ou sa liaison a changé. Vérifiez la sélection, puis réessayez."))
     }
     const current = await singleSelectedSlide(context)
-    if (current?.id !== expected.id) throw new Error('Sélectionnez à nouveau la diapositive avant de continuer.')
+    if (current?.id !== expected.id) throw new Error(t("Sélectionnez à nouveau la diapositive avant de continuer."))
 
     const link: SlideLink = { version: 1, slideId: current.id, activityId }
     current.tags.add(SLIDE_LINK_TAG, JSON.stringify(link))
@@ -160,7 +161,7 @@ export async function createLinkedSlide(activityId: string): Promise<SlideLink> 
     await context.sync()
     const added = slides.items.filter((slide) => !previous.has(slide.id))
     if (added.length !== 1) {
-      throw new Error('Vérifiez les diapositives ajoutées et choisissez celle à associer depuis le panneau.')
+      throw new Error(t("Vérifiez les diapositives ajoutées et choisissez celle à associer depuis le panneau."))
     }
     const slide = added[0]
     const link: SlideLink = { version: 1, slideId: slide.id, activityId }

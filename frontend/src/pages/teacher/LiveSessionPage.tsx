@@ -12,6 +12,7 @@ import { ConnectionIndicator, ErrorAlert, Logo, PageLoader, ResultBars, StateBad
 import { CountdownRing, SessionClock } from '../../components/Timers'
 import { useCountdown } from '../../components/useCountdown'
 import { useSessionChannel } from '../../realtime/useSessionChannel'
+import { t } from '../../lib/i18n'
 
 // Fond 3D de l'écran projeté, chargé à part.
 
@@ -42,7 +43,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
   const panel = panePath ?? (inPane ? '/office/panel' : undefined)
   const officeLayout = inOffice || !!panel
   const returnPath = panel ?? (inOffice ? '/office' : '/dashboard')
-  const returnLabel = panel ? 'Retour au panneau' : inOffice ? 'Retour à la diapositive' : 'Retour aux activités'
+  const returnLabel = panel ? t("Retour au panneau") : inOffice ? t("Retour à la diapositive") : t("Retour aux activités")
   const [view, setView] = useState<TeacherSessionView | null>(null)
   const [results, setResults] = useState<ResultsView | null>(null)
   const [publicUrl, setPublicUrl] = useState<string>(window.location.origin)
@@ -194,7 +195,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
   const running = view.state === 'QUESTION_OUVERTE' || view.state === 'QUESTION_FERMEE'
   const kind = q?.kind ?? 'CHOIX'
   const contribution = isContribution(kind)
-  const countLabel = kind === 'QR' ? 'questions' : kind === 'IDEES' ? 'idées' : 'réponses'
+  const countLabel = kind === 'QR' ? 'questions' : kind === 'IDEES' ? t("idées") : t("réponses")
   const moderate = async (contributionId: string, change: { done?: boolean; hidden?: boolean }) => {
     try {
       const stats = await api.moderate(view.id, contributionId, change)
@@ -206,8 +207,8 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
 
   goNextRef.current = () => void act(() => api.nextQuestion(view.id, timerArg))
 
-  const endPrompt = 'Terminer la session maintenant ? Les résultats seront calculés sur les questions déjà posées.'
-  const cancelPrompt = 'Annuler cette session ?'
+  const endPrompt = t("Terminer la session maintenant ? Les résultats seront calculés sur les questions déjà posées.")
+  const cancelPrompt = t("Annuler cette session ?")
   const applySessionAction = (action: 'end' | 'cancel') =>
     void act(action === 'end' ? () => api.endSession(view.id) : () => api.cancelSession(view.id))
   const confirmSessionAction = (action: 'end' | 'cancel') => {
@@ -221,18 +222,18 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
   const timerSettings = (
     <div className="timer-settings">
       <label>
-        Minuteur
+        {t("Minuteur")}
         <select className="select" value={timerSeconds} onChange={(e) => changeTimer(Number(e.target.value))}>
           {TIMER_OPTIONS.map((s) => (
             <option key={s} value={s}>
-              {s === 0 ? 'Sans (je ferme moi-même)' : s < 60 ? `${s} secondes` : `${s / 60} min${s % 60 ? ` ${s % 60} s` : ''}`}
+              {s === 0 ? t("Sans (je ferme moi-même)") : s < 60 ? `${s} secondes` : `${s / 60} min${s % 60 ? ` ${s % 60} s` : ''}`}
             </option>
           ))}
         </select>
       </label>
-      <label className={`timer-settings__auto ${timerSeconds === 0 ? 'is-disabled' : ''}`} title={timerSeconds === 0 ? 'Choisissez d’abord un minuteur' : undefined}>
+      <label className={`timer-settings__auto ${timerSeconds === 0 ? 'is-disabled' : ''}`} title={timerSeconds === 0 ? t("Choisissez d’abord un minuteur") : undefined}>
         <input type="checkbox" checked={autoNext && timerSeconds > 0} disabled={timerSeconds === 0} onChange={(e) => changeAutoNext(e.target.checked)} />
-        Enchaîner automatiquement
+        {t("Enchaîner automatiquement")}
       </label>
     </div>
   )
@@ -250,7 +251,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
         <span className="spacer" />
         {active && (
           <span className="muted">
-            Code de session <strong style={{ color: 'var(--primary)', letterSpacing: '0.08em' }}>{view.code}</strong>
+            {t("Code de session")}{' '}<strong style={{ color: 'var(--primary)', letterSpacing: '0.08em' }}>{view.code}</strong>
           </span>
         )}
         <SessionClock startedAt={view.startedAt} endedAt={view.endedAt} />
@@ -258,7 +259,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
         {active && <ConnectionIndicator status={status} />}
         {running && (
           <button className="btn btn-ghost btn-sm presenter-end" disabled={busy} onClick={() => confirmSessionAction('end')}>
-            Terminer la session
+            {t("Terminer la session")}
           </button>
         )}
       </div>
@@ -269,11 +270,11 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
           <div className="alert alert-warning stack" role="alert">
             <p>{confirmation === 'end' ? endPrompt : cancelPrompt}</p>
             <div className="row">
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => setConfirmation(null)}>Revenir</button>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setConfirmation(null)}>{t("Revenir")}</button>
               <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => {
                 setConfirmation(null)
                 applySessionAction(confirmation)
-              }}>Confirmer</button>
+              }}>{t("Confirmer")}</button>
             </div>
           </div>
         )}
@@ -285,11 +286,11 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
             </div>
             <div className="stack" style={{ gap: 18 }}>
               <p className="join-url">
-                Scannez le QR code ou allez sur <strong>{displayHost}</strong> avec le code
+                {t('Scannez le QR code ou allez sur')} <strong dir="ltr">{displayHost}</strong> {t('avec le code')}
               </p>
               <div className="big-code">{view.code}</div>
               <div className="counter">
-                {view.participantCount} <small>participant(s) connecté(s)</small>
+                {view.participantCount} <small>{t("participant(s) connecté(s)")}</small>
               </div>
               <div className="participants">
                 {view.participants.map((p) => (
@@ -300,7 +301,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
               </div>
               {publicUrl.includes('localhost') && (
                 <p className="alert alert-warning small">
-                  Cette adresse fonctionne uniquement sur cet ordinateur. Pour participer sur téléphone, utilisez une adresse accessible depuis le même réseau.
+                  {t("Cette adresse fonctionne uniquement sur cet ordinateur. Pour participer sur téléphone, utilisez une adresse accessible depuis le même réseau.")}
                 </p>
               )}
             </div>
@@ -312,9 +313,9 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
             <div className="stack" style={{ gap: 10 }}>
               <div className="row">
                 <span className="badge badge-primary">
-                  Question {q.index + 1} / {q.total}
+                  {t('Question {n} / {total}', { n: q.index + 1, total: q.total })}
                 </span>
-                {kind === 'CHOIX' && q.choiceMode === 'MULTIPLE' && <span className="badge">Plusieurs réponses possibles</span>}
+                {kind === 'CHOIX' && q.choiceMode === 'MULTIPLE' && <span className="badge">{t("Plusieurs réponses possibles")}</span>}
                 <span className="spacer" />
                 <div className="counter">
                   {contribution ? (
@@ -338,7 +339,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
             <div className="question-title">{q.text}</div>
             {kind !== 'CHOIX' ? (
               showLive || closed || contribution ? (
-                <KindResults kind={kind} data={view.stats ?? {}} onModerate={contribution ? moderate : undefined} />
+                <KindResults kind={kind} data={{ ...(view.stats ?? {}), expectedAnswer: view.closed?.expectedAnswer }} onModerate={contribution ? moderate : undefined} />
               ) : null
             ) : showLive || closed ? (
               <ResultBars
@@ -354,34 +355,34 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
 
         {view.state === 'TERMINEE' && (
           <div className="stack" style={{ gap: 20 }}>
-            <h1>Session terminée 🎉</h1>
+            <h1>{t("Session terminée 🎉")}</h1>
             {results ? (
               <>
                 <div className="kpis">
                   <div className="kpi">
                     <div className="value">{results.session.participantCount}</div>
-                    <div className="label">participants</div>
+                    <div className="label">{t("participants")}</div>
                   </div>
                   <div className="kpi">
                     <div className="value">{results.questions.length}</div>
-                    <div className="label">questions</div>
+                    <div className="label">{t("questions")}</div>
                   </div>
                   {view.activityType === 'QUIZ' && (
                     <div className="kpi">
                       <div className="value">{averageSuccess(results)}%</div>
-                      <div className="label">de bonnes réponses</div>
+                      <div className="label">{t("de bonnes réponses")}</div>
                     </div>
                   )}
                 </div>
                 {view.activityType === 'QUIZ' && results.leaderboard.length > 0 && (
                   <div className="podium">
-                    <h2>Classement</h2>
+                    <h2>{t("Classement")}</h2>
                     {results.leaderboard.slice(0, 5).map((e) => (
                       <div key={e.pseudo} className={`podium-row r${e.rank}`}>
                         <span className="podium-rank">{e.rank}</span>
                         {e.pseudo}
                         <span className="spacer" />
-                        <strong>{e.score} pt{e.score > 1 ? 's' : ''}</strong>
+                        <strong>{e.score > 1 ? t('{n} pts', { n: e.score }) : t('{n} pt', { n: e.score })}</strong>
                       </div>
                     ))}
                   </div>
@@ -398,23 +399,23 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
         {view.state === 'EN_ATTENTE' && (
           <>
             <button className="btn btn-ghost" disabled={busy} onClick={() => confirmSessionAction('cancel')}>
-              Annuler la session
+              {t("Annuler la session")}
             </button>
             <span className="spacer" />
             {timerSettings}
             <button className="btn btn-primary btn-lg" disabled={busy} onClick={() => act(() => api.startSession(view.id, timerArg))}>
-              Démarrer
+              {t("Démarrer")}
             </button>
           </>
         )}
         {view.state === 'QUESTION_OUVERTE' && (
           <>
             <label className="row small muted" style={{ cursor: 'pointer' }}>
-              <input type="checkbox" checked={showLive} onChange={(e) => setShowLive(e.target.checked)} /> Afficher les réponses en direct
+              <input type="checkbox" checked={showLive} onChange={(e) => setShowLive(e.target.checked)} /> {t("Afficher les réponses en direct")}
             </label>
             <span className="spacer" />
             <button className="btn btn-primary btn-lg" disabled={busy} onClick={() => act(() => api.closeQuestion(view.id))}>
-              Fermer les réponses
+              {t("Fermer les réponses")}
             </button>
           </>
         )}
@@ -422,9 +423,9 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
           <>
             {autoNextIn !== null ? (
               <span className="auto-next">
-                Question suivante dans {Math.max(0, autoNextIn)} s
+                {t('Question suivante dans {s} s', { s: Math.max(0, autoNextIn) })}
                 <button className="btn btn-ghost btn-sm" onClick={() => setAutoNextCancelled(closedQuestionId)}>
-                  Rester ici
+                  {t("Rester ici")}
                 </button>
               </span>
             ) : (
@@ -433,11 +434,11 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
             <span className="spacer" />
             {isLast ? (
               <button className="btn btn-primary btn-lg" disabled={busy} onClick={() => act(() => api.endSession(view.id))}>
-                Terminer et voir les résultats
+                {t("Terminer et voir les résultats")}
               </button>
             ) : (
               <button className="btn btn-primary btn-lg" disabled={busy} onClick={() => act(() => api.nextQuestion(view.id, timerArg))}>
-                Question suivante →
+                {t("Question suivante →")}
               </button>
             )}
           </>

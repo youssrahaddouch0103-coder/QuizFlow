@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { storePending, type PendingRegistration } from '../../auth/pendingRegistration'
 import { ErrorAlert, Logo } from '../../components/ui'
 import AuthPageLayout from './AuthPageLayout'
+import { t } from '../../lib/i18n'
 
 export default function EmailVerificationForm({ pending, onUpdate, onRestart }: {
   pending: PendingRegistration
@@ -40,25 +41,25 @@ export default function EmailVerificationForm({ pending, onUpdate, onRestart }: 
     try {
       const next = await api.resendEmail(pending.challengeId)
       storePending(next); onUpdate(next); setCode('')
-      setNotice('Si votre inscription est en attente, un nouveau code vous a été envoyé. Utilisez le dernier code reçu.')
+      setNotice(t("Si votre inscription est en attente, un nouveau code vous a été envoyé. Utilisez le dernier code reçu."))
     } catch (err) { setError(errorMessage(err)) }
     finally { setBusy(false) }
   }
   return <AuthPageLayout mode="register">
     <form className="card auth-card stack qf-auth__form" onSubmit={submit} aria-busy={busy}>
       <div className="brand"><Logo size={36} /> QuizFlow</div>
-      <h1>Confirmez votre email</h1>
-      <p className="muted">Saisissez le code à 6 chiffres reçu par email.</p>
+      <h1>{t("Confirmez votre email")}</h1>
+      <p className="muted">{t("Saisissez le code à 6 chiffres reçu par email.")}</p>
       <div aria-live="polite"><ErrorAlert message={error} />{notice && <p>{notice}</p>}</div>
       <div className="field">
-        <label htmlFor="verification-code">Code de confirmation</label>
+        <label htmlFor="verification-code">{t("Code de confirmation")}</label>
         <input id="verification-code" className="input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} disabled={busy} onChange={e => setCode(e.target.value.replace(/[^0-9]/g, ''))} aria-describedby={expired ? 'verification-help' : undefined} />
       </div>
-      {expired && <p id="verification-help" className="muted small">Le code a expiré. Demandez un nouveau code.</p>}
-      <button className="btn btn-primary btn-block" disabled={busy || expired || code.length !== 6}>{busy ? 'Veuillez patienter…' : 'Confirmer mon email'}</button>
-      <button type="button" className="btn btn-outline" disabled={busy || wait > 0} onClick={() => void resend()}>{wait > 0 ? `Renvoyer le code dans ${wait} s` : 'Renvoyer un code'}</button>
-      <button type="button" className="btn btn-ghost" disabled={busy} onClick={onRestart}>Utiliser une autre adresse</button>
-      <p className="muted small">Déjà inscrit ? <Link to="/login">Se connecter</Link></p>
+      {expired && <p id="verification-help" className="muted small">{t("Le code a expiré. Demandez un nouveau code.")}</p>}
+      <button className="btn btn-primary btn-block" disabled={busy || expired || code.length !== 6}>{busy ? t("Veuillez patienter…") : t("Confirmer mon email")}</button>
+      <button type="button" className="btn btn-outline" disabled={busy || wait > 0} onClick={() => void resend()}>{wait > 0 ? `Renvoyer le code dans ${wait} s` : t("Renvoyer un code")}</button>
+      <button type="button" className="btn btn-ghost" disabled={busy} onClick={onRestart}>{t("Utiliser une autre adresse")}</button>
+      <p className="muted small">{t("Déjà inscrit ?")}{' '}<Link to="/login">{t("Se connecter")}</Link></p>
     </form>
   </AuthPageLayout>
 }

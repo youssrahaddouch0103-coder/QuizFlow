@@ -7,8 +7,9 @@ import type { PublicSessionInfo } from '../../api/types'
 import { ErrorAlert, Logo, Spinner } from '../../components/ui'
 import { playerStore } from '../../lib/playerStore'
 import { typeLabel } from '../../lib/format'
-import ThemeToggle from '../../components/ThemeToggle'
+import { CornerTools } from '../../components/LanguageMenu'
 import './JoinPage.css'
+import { t } from '../../lib/i18n'
 
 // Le lecteur de QR (jsQR) n'est chargé que si l'élève choisit de scanner.
 const QrScanner = lazy(() => import('./QrScanner'))
@@ -53,7 +54,7 @@ export default function JoinPage() {
         }
         setInfo(await api.sessionInfo(c))
       } catch (e) {
-        setError(e instanceof ApiError && e.status === 404 ? 'Aucune session en cours avec ce code.' : errorMessage(e))
+        setError(e instanceof ApiError && e.status === 404 ? t("Aucune session en cours avec ce code.") : errorMessage(e))
       } finally {
         setChecking(false)
       }
@@ -85,9 +86,9 @@ export default function JoinPage() {
 
   return (
     <div className="auth-page join-page">
-      <ThemeToggle className="theme-toggle--corner" />
+      <CornerTools />
       <Link to="/" className="join-page__back">
-        ← Accueil
+        {t("← Accueil")}
       </Link>
       <div className="card auth-card stack">
         <div className="brand">
@@ -102,7 +103,7 @@ export default function JoinPage() {
 
         {!checking && !info && scanning && (
           <div className="stack">
-            <h2 style={{ textAlign: 'center' }}>Scanner le QR code</h2>
+            <h2 style={{ textAlign: 'center' }}>{t("Scanner le QR code")}</h2>
             <Suspense fallback={<div className="player-center" style={{ padding: 20 }}><Spinner /></div>}>
               <QrScanner onCode={onScanned} onClose={closeScanner} />
             </Suspense>
@@ -111,28 +112,28 @@ export default function JoinPage() {
 
         {!checking && !info && !scanning && (
           <form className="stack" onSubmit={submitCode}>
-            <h2 style={{ textAlign: 'center' }}>Rejoindre une session</h2>
+            <h2 style={{ textAlign: 'center' }}>{t("Rejoindre une session")}</h2>
             <ErrorAlert message={error} />
             <button type="button" className="btn btn-accent btn-lg btn-block join-scan-btn" onClick={() => setScanning(true)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
                 <path d="M9 9h2v2H9zM13 13h2v2h-2zM13 9h2M9 15h2" />
               </svg>
-              Scanner le QR code
+              {t("Scanner le QR code")}
             </button>
-            <div className="join-or">ou saisissez le code</div>
+            <div className="join-or">{t("ou saisissez le code")}</div>
             <input
               className="input code-input"
               inputMode="text"
               autoComplete="off"
-              aria-label="Code de la session"
+              aria-label={t("Code de la session")}
               maxLength={6}
               placeholder="CODE"
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
             />
             <button className="btn btn-primary btn-lg btn-block" disabled={code.length !== 6}>
-              Continuer
+              {t("Continuer")}
             </button>
           </form>
         )}
@@ -147,11 +148,11 @@ export default function JoinPage() {
             </div>
             <ErrorAlert message={error} />
             <div className="field">
-              <label htmlFor="pseudo">Votre pseudo</label>
-              <input id="pseudo" className="input" autoFocus required maxLength={30} value={pseudo} onChange={(e) => setPseudo(e.target.value)} placeholder="Ex. Youssra" />
+              <label htmlFor="pseudo">{t("Votre pseudo")}</label>
+              <input id="pseudo" className="input" autoFocus required maxLength={30} value={pseudo} onChange={(e) => setPseudo(e.target.value)} placeholder={t("Ex. Youssra")} />
             </div>
             <button className="btn btn-primary btn-lg btn-block" disabled={busy || !pseudo.trim()}>
-              {busy ? 'Connexion…' : 'Rejoindre'}
+              {busy ? t("Connexion…") : t("Rejoindre")}
             </button>
           </form>
         )}

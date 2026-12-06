@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { ActivityStatus, SessionState } from '../api/types'
 import type { ConnectionStatus } from '../realtime/useSessionChannel'
 import { LETTERS, stateLabel, statusLabel } from '../lib/format'
+import { t } from '../lib/i18n'
 
 export function Logo({ size = 30 }: { size?: number }) {
   return (
@@ -14,7 +15,7 @@ export function Logo({ size = 30 }: { size?: number }) {
 }
 
 export function Spinner() {
-  return <div className="spinner" role="status" aria-label="Chargement" />
+  return <div className="spinner" role="status" aria-label={t("Chargement")} />
 }
 
 export function PageLoader() {
@@ -50,7 +51,7 @@ export function ChoiceLetter({ index }: { index: number }) {
 }
 
 export function ConnectionIndicator({ status }: { status: ConnectionStatus }) {
-  const label = status === 'connected' ? 'En direct' : status === 'connecting' ? 'Connexion…' : 'Reconnexion…'
+  const label = status === 'connected' ? t("En direct") : status === 'connecting' ? t("Connexion…") : t("Reconnexion…")
   return (
     <span className={`conn ${status}`}>
       <span className="dot" /> {label}
@@ -79,11 +80,11 @@ export function ResultBars({ items, total, revealCorrect }: { items: BarItem[]; 
               <div className="bar-fill" style={{ width: `${pct}%`, background: `var(--c${i % 6})` }} />
               <div className="bar-label">
                 {item.label}
-                {revealCorrect && item.correct && <span className="badge badge-success">Bonne réponse</span>}
+                {revealCorrect && item.correct && <span className="badge badge-success">{t("Bonne réponse")}</span>}
               </div>
             </div>
             <div className="bar-value">
-              {pct}%<small>{item.count} rép.</small>
+              {pct}%<small>{item.count} {t("rép.")}</small>
             </div>
           </div>
         )
