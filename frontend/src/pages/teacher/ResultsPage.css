@@ -1,0 +1,55 @@
+/* Page des résultats : boutons d'export et version imprimable (PDF) */
+.results-export {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.results-export__hint {
+  margin-top: -12px;
+}
+
+@media print {
+  /* Toujours en clair sur papier, même si l'écran est en mode sombre. */
+  :root,
+  :root[data-theme='dark'] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f4f5f2;
+    --border: #d9ddd3;
+    --text: #111827;
+    --muted: #4b5563;
+    color-scheme: light;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .app-header,
+  .no-print,
+  .corner-tools,
+  .page-head a {
+    display: none !important;
+  }
+  main.container {
+    max-width: none;
+    padding: 0;
+  }
+  .card,
+  .kpi {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .bar-fill,
+  .badge,
+  .q-image {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .q-image--question {
+    max-height: 220px;
+  }
+}
+
+.results-page .q-image--question {
+  max-height: 280px;
+}

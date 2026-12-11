@@ -32,14 +32,16 @@ public final class ActivityDtos {
             ChoiceMode choiceMode,
             @Size(max = ActivityValidator.MAX_CHOICES) List<@Valid ChoiceRequest> choices,
             @Size(max = 200) String expectedAnswer,
-            @Size(max = 1000) String explanation) {}
+            @Size(max = 1000) String explanation,
+            @Size(max = 40) String imageId) {}
 
-    public record ChoiceRequest(String id, @Size(max = 200) String label, boolean correct) {}
+    public record ChoiceRequest(String id, @Size(max = 200) String label, boolean correct,
+                                @Size(max = 40) String imageId) {}
 
-    public record ChoiceView(String id, int position, String label, boolean correct) {}
+    public record ChoiceView(String id, int position, String label, boolean correct, String imageId) {}
 
     public record QuestionView(String id, int position, String text, QuestionKind kind, ChoiceMode choiceMode,
-                               List<ChoiceView> choices, String expectedAnswer, String explanation) {}
+                               List<ChoiceView> choices, String expectedAnswer, String explanation, String imageId) {}
 
     public record ActivityView(
             String id,
@@ -58,9 +60,10 @@ public final class ActivityDtos {
         List<QuestionView> questions = a.getQuestions().stream()
                 .map(q -> new QuestionView(q.getId(), q.getPosition(), q.getText(), q.getKind(), q.getChoiceMode(),
                         q.getChoices().stream()
-                                .map(c -> new ChoiceView(c.getId(), c.getPosition(), c.getLabel(), c.isCorrect()))
+                                .map(c -> new ChoiceView(c.getId(), c.getPosition(), c.getLabel(), c.isCorrect(),
+                                        c.getImageId()))
                                 .toList(),
-                        q.getExpectedAnswer(), q.getExplanation()))
+                        q.getExpectedAnswer(), q.getExplanation(), q.getImageId()))
                 .toList();
         return new ActivityView(a.getId(), a.getType(), a.getTitle(), a.getDescription(), a.getStatus(), locked,
                 ActivityValidator.validate(a), questions, questions.size(), a.getCreatedAt(), a.getUpdatedAt());

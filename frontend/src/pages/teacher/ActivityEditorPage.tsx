@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ClipboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/api'
@@ -18,13 +18,15 @@ import QuestionNavigator from './QuestionNavigator'
 import ActivityInfoDialog from './ActivityInfoDialog'
 import { QuestionTypeDrawer, TypeIcon } from './QuestionTypes'
 import { QUIZ_TYPES, TYPE_OPTIONS, typeOption, typeValue, type TypeOption } from '../../lib/questionTypes'
+import { ImageField } from '../../components/QuestionImage'
+import { imageErrorText, pastedImage, uploadQuestionImage } from '../../lib/images'
 import './ActivityEditorStudio.css'
 
 const MAX_CHOICES = 6
 const MIN_CHOICES = 2
 
 /** Question en cours d'édition : "uid" sert seulement de clé React. */
-type DraftChoice = { uid: string; id?: string; label: string; correct: boolean }
+type DraftChoice = { uid: string; id?: string; label: string; correct: boolean; imageId?: string | null }
 type DraftQuestion = {
   uid: string
   id?: string
@@ -36,6 +38,8 @@ type DraftQuestion = {
   expectedAnswer: string
   /** Question notée : explication montrée dans la révision de fin de quiz. */
   explanation: string
+  /** Image facultative sous l'énoncé. */
+  imageId?: string | null
 }
 
 
@@ -64,9 +68,10 @@ const toDraft = (q: Question): DraftQuestion => ({
   text: q.text ?? '',
   kind: q.kind ?? 'CHOIX',
   choiceMode: q.choiceMode,
-  choices: q.choices.map((c) => ({ uid: uid(), id: c.id, label: c.label ?? '', correct: c.correct })),
+  choices: q.choices.map((c) => ({ uid: uid(), id: c.id, label: c.label ?? '', correct: c.correct, imageId: c.imageId ?? null })),
   expectedAnswer: q.expectedAnswer ?? '',
   explanation: q.explanation ?? '',
+  imageId: q.imageId ?? null,
 })
 
 export default function ActivityEditorPage({ inOffice = false, inPane = false, panePath }: { inOffice?: boolean; inPane?: boolean; panePath?: string }) {
@@ -132,8 +137,11 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
   const patchQuestion = (quid: string, patch: Partial<DraftQuestion>) =>
     update((qs) => qs.map((q) => (q.uid === quid ? { ...q, ...patch } : q)))
 
+  // Mise à jour fonctionnelle : une image envoyée en arrière-plan n'efface pas ce qui a été tapé entre-temps.
   const setChoice = (q: DraftQuestion, cuid: string, patch: Partial<DraftChoice>) =>
-    patchQuestion(q.uid, { choices: q.choices.map((c) => (c.uid === cuid ? { ...c, ...patch } : c)) })
+    update((qs) => qs.map((x) => (x.uid === q.uid
+      ? { ...x, choices: x.choices.map((c) => (c.uid === cuid ? { ...c, ...patch } : c)) }
+      : x)))
 
   const toggleCorrect = (q: DraftQuestion, cuid: string) => {
     const choices =
@@ -184,6 +192,20 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
   }
   const drawerQuestion = typeDrawer && typeDrawer !== 'add' ? questions.find((x) => x.uid === typeDrawer) : undefined
 
+  /** Capture d'écran collée (Ctrl+V) dans l'énoncé : elle devient l'image de la question. */
+  const pasteImage = async (q: DraftQuestion, e: ClipboardEvent) => {
+    const file = pastedImage(e.clipboardData)
+    if (!file) return
+    e.preventDefault()
+    setError(null)
+    try {
+      const imageId = await uploadQuestionImage(file)
+      patchQuestion(q.uid, { imageId })
+    } catch (err) {
+      setError(imageErrorText(err))
+    }
+  }
+
   const move = (index: number, delta: number) =>
     update((qs) => {
       const next = [...qs]
@@ -223,9 +245,12 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
         text: q.text,
         kind: q.kind,
         choiceMode: q.choiceMode,
-        choices: usesChoices(q.kind) ? q.choices.map((c) => ({ id: c.id, label: c.label, correct: quiz && q.kind === 'CHOIX' && c.correct })) : [],
+        choices: usesChoices(q.kind)
+          ? q.choices.map((c) => ({ id: c.id, label: c.label, correct: quiz && q.kind === 'CHOIX' && c.correct, imageId: q.kind === 'CHOIX' ? c.imageId ?? null : null }))
+          : [],
         expectedAnswer: q.kind === 'COURTE' ? q.expectedAnswer : undefined,
         explanation: quiz && (q.kind === 'CHOIX' || q.kind === 'COURTE') ? q.explanation : undefined,
+        imageId: q.imageId ?? null,
       })),
     }
     try {
@@ -395,6 +420,12 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
                   placeholder={t("Énoncé de la question")}
                   value={q.text}
                   onChange={(e) => patchQuestion(q.uid, { text: e.target.value })}
+                  onPaste={(e) => pasteImage(q, e)}
+                />
+                <ImageField
+                  imageId={q.imageId}
+                  label={t('Ajouter une image')}
+                  onChange={(imageId) => patchQuestion(q.uid, { imageId })}
                 />
                 {usesChoices(q.kind) && q.choices.map((c, ci) => (
                   <div key={c.uid} className={`choice-row ${quiz && q.kind === 'CHOIX' && c.correct ? 'editor-choice-correct' : ''}`}>
@@ -407,6 +438,14 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
                       value={c.label}
                       onChange={(e) => setChoice(q, c.uid, { label: e.target.value })}
                     />
+                    {q.kind === 'CHOIX' && (
+                      <ImageField
+                        compact
+                        imageId={c.imageId}
+                        label={t('Image de la réponse {n}', { n: ci + 1 })}
+                        onChange={(imageId) => setChoice(q, c.uid, { imageId })}
+                      />
+                    )}
                     {quiz && q.kind === 'CHOIX' && (
                       <label className={`correct-toggle ${c.correct ? 'on' : ''}`}>
                         <input type={q.choiceMode === 'UNIQUE' ? 'radio' : 'checkbox'} name={`correct-${q.uid}`} checked={c.correct} onChange={() => toggleCorrect(q, c.uid)} />

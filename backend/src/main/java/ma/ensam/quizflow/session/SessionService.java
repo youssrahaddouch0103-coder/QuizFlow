@@ -1,6 +1,8 @@
 package ma.ensam.quizflow.session;
 
+import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -19,6 +21,7 @@ import ma.ensam.quizflow.activity.ActivityEnums.QuestionKind;
 import ma.ensam.quizflow.activity.ActivityRepository;
 import ma.ensam.quizflow.activity.ActivityService;
 import ma.ensam.quizflow.common.ApiException;
+import ma.ensam.quizflow.common.XlsxWriter;
 import ma.ensam.quizflow.realtime.EventPublisher;
 import ma.ensam.quizflow.realtime.LiveEvent;
 import ma.ensam.quizflow.realtime.LiveEvent.EventType;
@@ -241,6 +244,58 @@ public class SessionService {
         return buildResults(session);
     }
 
+    /** Classeur Excel d'une session terminée. */
+    public record Export(String filename, byte[] content) {}
+
+    /**
+     * Export Excel des résultats (W6) : résumé, réponses de chaque participant (quiz) et statistiques
+     * par question. lang : fr, en ou ar (titres des colonnes) ; zone : fuseau horaire du navigateur.
+     */
+    @Transactional(readOnly = true)
+    public Export export(Long teacherId, UUID sessionId, String lang, String zone) {
+        Session session = findOwned(teacherId, sessionId);
+        if (session.getState() != SessionState.TERMINEE) {
+            throw ApiException.conflict("RESULTS_NOT_READY", "Les résultats sont disponibles une fois la session terminée");
+        }
+        ResultsView view = buildResults(session);
+        List<Participant> players = participants.findBySessionIdOrderByJoinedAtAsc(session.getId());
+        Map<UUID, ParticipantResult> scores = results.findByParticipantIdIn(
+                        players.stream().map(Participant::getId).collect(Collectors.toSet())).stream()
+                .collect(Collectors.toMap(ParticipantResult::getParticipantId, Function.identity(), (a, b) -> a));
+        List<ResultsWorkbook.Player> rows = players.stream().map(p -> {
+            ParticipantResult r = scores.get(p.getId());
+            return new ResultsWorkbook.Player(p.getId(), p.getPseudo(), r == null ? null : r.getScore(),
+                    r == null ? null : r.getRank());
+        }).toList();
+        List<Activity.Question> questions = activityRepository.findById(session.getActivityId())
+                .map(Activity::getQuestions).orElse(List.of());
+        byte[] content = XlsxWriter.write(ResultsWorkbook.build(new ResultsWorkbook.Input(
+                session.getActivityTitle(), session.getCode(), session.getActivityType(),
+                session.getEndedAt() != null ? session.getEndedAt() : session.getCreatedAt(), zoneOf(zone), lang,
+                questions, rows, answers.findBySessionId(session.getId()), view.questions())));
+        return new Export(exportName(session.getActivityTitle(), session.getCode()), content);
+    }
+
+    static ZoneId zoneOf(String zone) {
+        if (zone == null || zone.isBlank() || zone.length() > 64) {
+            return ZoneId.of("UTC");
+        }
+        try {
+            return ZoneId.of(zone.trim());
+        } catch (DateTimeException e) {
+            return ZoneId.of("UTC");
+        }
+    }
+
+    /** Nom du fichier : « QuizFlow - titre - code.xlsx », sans caractère interdit par Windows. */
+    static String exportName(String title, String code) {
+        String clean = title == null ? "" : title.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").replaceAll("\\s+", " ").strip();
+        if (clean.length() > 60) {
+            clean = clean.substring(0, 60).strip();
+        }
+        return "QuizFlow - " + (clean.isEmpty() ? "résultats" : clean) + " - " + code + ".xlsx";
+    }
+
     // ------------------------------------------------------------------ calculs partagés
 
     /** Répartition en direct des choix d'une question (tous les choix présents, même à 0). */
@@ -401,7 +456,7 @@ public class SessionService {
                 for (Activity.Choice c : q.getChoices()) {
                     long count = stat.count(c.getId());
                     choices.add(new ChoiceResult(c.getId(), c.getLabel(), c.isCorrect(), count,
-                            total == 0 ? 0.0 : 100.0 * count / total));
+                            total == 0 ? 0.0 : 100.0 * count / total, c.getImageId()));
                 }
             }
             QuestionDetails d = stat.getDetails() == null
@@ -412,7 +467,8 @@ public class SessionService {
                     q == null ? null : q.getChoiceMode(),
                     total, stat.getSuccessRate(), choices,
                     d.words(), d.texts(), d.rating(), d.ranking(), d.contributions(), d.graded(),
-                    q == null ? null : q.getExpectedAnswer()));
+                    q == null ? null : q.getExpectedAnswer(),
+                    q == null ? null : q.getImageId()));
         }
         return new ResultsView(summary(session), leaderboard, questionResults);
     }

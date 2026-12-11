@@ -27,6 +27,8 @@ export interface Choice {
   position?: number
   label: string
   correct: boolean
+  /** Image facultative de la réponse (questions à choix). */
+  imageId?: string | null
 }
 
 export interface Question {
@@ -40,6 +42,8 @@ export interface Question {
   expectedAnswer?: string | null
   /** Question notée : explication montrée aux étudiants dans la révision de fin de quiz. */
   explanation?: string | null
+  /** Image facultative affichée sous l'énoncé. */
+  imageId?: string | null
 }
 
 export interface Activity {
@@ -68,6 +72,7 @@ export interface ActivityRequest {
 export interface ChoiceLive {
   id: string
   label: string
+  imageId?: string | null
 }
 
 export interface QuestionLive {
@@ -82,6 +87,7 @@ export interface QuestionLive {
   durationSeconds?: number
   /** Temps restant au moment de l'envoi par le serveur */
   remainingMs?: number
+  imageId?: string | null
 }
 
 export interface ClosedInfo {
@@ -188,6 +194,7 @@ export interface ChoiceResult {
   correct: boolean
   count: number
   percent: number
+  imageId?: string | null
 }
 
 export interface QuestionResult {
@@ -206,6 +213,7 @@ export interface QuestionResult {
   contributions?: ContributionView[] | null
   graded?: GradedAnswer[] | null
   expectedAnswer?: string | null
+  imageId?: string | null
 }
 
 export interface ResultsView {
@@ -270,6 +278,7 @@ export interface ReviewItem {
   status: ReviewStatus
   feedback?: string | null
   explanation?: string | null
+  imageId?: string | null
 }
 
 export interface ReviewView {

@@ -1,0 +1,184 @@
+/* Images des questions et des réponses */
+.q-image {
+  display: block;
+  max-width: 100%;
+  border-radius: 12px;
+  object-fit: contain;
+  background: var(--surface-2, #f3f4f6);
+}
+.q-image--question {
+  max-height: min(42vh, 420px);
+  margin-inline: auto;
+}
+.q-image--choice {
+  width: 100%;
+  max-height: 140px;
+}
+.q-image--thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.q-image-zoom {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.q-image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.85);
+  cursor: zoom-out;
+}
+.q-image-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.q-image-lightbox__close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* Champ « image » de l'éditeur */
+.image-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.image-field__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.image-field__preview .q-image {
+  max-height: 220px;
+  margin-inline: 0;
+}
+.image-field__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.image-field__add-wide {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.image-field__error {
+  color: var(--danger, #b42318);
+  font-size: 0.85rem;
+  margin: 0;
+}
+.image-field--compact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.image-field--compact .image-field__error {
+  position: absolute;
+  top: 100%;
+  inset-inline-end: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: 240px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--surface, #fff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.image-field__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.image-field__thumb {
+  position: relative;
+  display: inline-flex;
+}
+.image-field__remove {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--danger, #b42318);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Réponse avec image (téléphone, écran projeté, résultats) */
+.choice-with-image {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.choice-with-image .q-image--thumb {
+  flex: none;
+}
+
+/* Téléphone : réponses illustrées en grille, l'image au-dessus du libellé */
+.stack.answers-with-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.answers-with-images .answer-btn {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+}
+.answer-btn .q-image--choice {
+  flex-basis: 100%;
+  max-height: 140px;
+}
+.answers-with-images .answer-btn .pct {
+  margin-inline-start: auto;
+}
+.player-body .q-image--question {
+  max-height: 36vh;
+}
+
+/* Écran projeté */
+.presenter-image .q-image--question {
+  max-height: min(38vh, 460px);
+}
+.bar-label .q-image--thumb {
+  width: 36px;
+  height: 36px;
+}
+.review-item .q-image-zoom {
+  margin: 6px 0;
+}
+.review-item .q-image--question {
+  max-height: 180px;
+}

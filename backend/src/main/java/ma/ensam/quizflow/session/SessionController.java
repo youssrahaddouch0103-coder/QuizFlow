@@ -3,10 +3,15 @@ package ma.ensam.quizflow.session;
 import jakarta.validation.Valid;
 import ma.ensam.quizflow.auth.TeacherPrincipal;
 import ma.ensam.quizflow.session.SessionDtos.*;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -77,5 +82,19 @@ public class SessionController {
     @GetMapping("/{id}/results")
     public ResultsView results(@AuthenticationPrincipal TeacherPrincipal teacher, @PathVariable UUID id) {
         return service.results(teacher.id(), id);
+    }
+
+    /** Résultats au format Excel. lang : fr, en ou ar ; tz : fuseau horaire pour la date (ex. Africa/Casablanca). */
+    @GetMapping("/{id}/export")
+    public ResponseEntity<byte[]> export(@AuthenticationPrincipal TeacherPrincipal teacher, @PathVariable UUID id,
+                                         @RequestParam(required = false) String lang,
+                                         @RequestParam(required = false) String tz) {
+        SessionService.Export export = service.export(teacher.id(), id, lang, tz);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(export.filename(), StandardCharsets.UTF_8).build().toString())
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(export.content());
     }
 }

@@ -119,6 +119,17 @@ La réponse ajoute `id`, `status`, `locked` (R1), `errors` (règles W2 non respe
 Champs facultatifs d'une question : `expectedAnswer` (réponse courte) et `explanation` (question notée d'un quiz :
 explication montrée dans la révision de fin de quiz ; sans elle, l'IA en écrit une).
 
+**Images** : `imageId` facultatif sur une question (tous les types) et sur un choix (questions `CHOIX`).
+Un identifiant qui n'est pas une image de l'enseignant est ignoré. Il est renvoyé partout où la question
+est affichée : `QuestionLive`, `ChoiceLive`, `QuestionResult`, `ChoiceResult`, `ReviewItem`.
+
+| Méthode | Route | Effet |
+|---|---|---|
+| POST | `/api/images` (multipart, champ `file`) | enregistre une image PNG, JPEG, GIF ou WebP (3 Mo maximum, format vérifié sur les octets, SVG refusé) → `201 { id }` |
+| GET | `/api/public/images/{id}` | l'image, sans compte (cache d'un an : une image ne change jamais) |
+
+Le navigateur réduit l'image (1600 px au plus) et la réencode avant l'envoi.
+
 ### IA
 
 | Méthode | Route | Corps | Réponse |
@@ -140,6 +151,7 @@ Les questions générées ne sont **pas** enregistrées : l'enseignant les relit
 | POST | `/api/sessions/{id}/end` | → `TERMINEE`, calcule scores et statistiques, renvoie les résultats |
 | POST | `/api/sessions/{id}/cancel` | `EN_ATTENTE` → `ANNULEE` |
 | GET | `/api/sessions/{id}/results` | résultats d'une session terminée |
+| GET | `/api/sessions/{id}/export?lang=fr&tz=Africa/Casablanca` | classeur Excel (.xlsx) : Résumé, Participants (quiz : rang, score et réponse de chacun, en vert / orange / rouge) et Questions (réussite, bonne réponse, répartition). Un sondage n'a pas de feuille Participants : ses réponses restent anonymes. `lang` : fr, en ou ar (feuilles de droite à gauche) |
 | POST | `/api/sessions/{id}/contributions/{contributionId}` `{ done?, hidden? }` | Q&A et idées : marquer comme traitée ou masquer ; renvoie les statistiques à jour |
 
 ### Étudiants (public, sans compte)

@@ -3,6 +3,7 @@ import type { ActivityStatus, SessionState } from '../api/types'
 import type { ConnectionStatus } from '../realtime/useSessionChannel'
 import { LETTERS, stateLabel, statusLabel } from '../lib/format'
 import { t } from '../lib/i18n'
+import { QuestionImage } from './QuestionImage'
 
 export function Logo({ size = 30 }: { size?: number }) {
   return (
@@ -64,6 +65,7 @@ export interface BarItem {
   label: string
   count: number
   correct?: boolean
+  imageId?: string | null
 }
 
 /** Barres de résultats (écran projeté, résultats, écran étudiant). */
@@ -79,6 +81,7 @@ export function ResultBars({ items, total, revealCorrect }: { items: BarItem[]; 
             <div className="bar-track">
               <div className="bar-fill" style={{ width: `${pct}%`, background: `var(--c${i % 6})` }} />
               <div className="bar-label">
+                {item.imageId && <QuestionImage id={item.imageId} variant="thumb" />}
                 {item.label}
                 {revealCorrect && item.correct && <span className="badge badge-success">{t("Bonne réponse")}</span>}
               </div>

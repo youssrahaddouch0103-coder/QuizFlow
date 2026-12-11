@@ -43,7 +43,7 @@ public final class SessionDtos {
 
     // ---------- Question en direct (jamais de bonne réponse tant qu'elle est ouverte) ----------
 
-    public record ChoiceLive(String id, String label) {}
+    public record ChoiceLive(String id, String label, String imageId) {}
 
     /**
      * Question en cours. durationSeconds : minuteur choisi (null = sans minuteur) ;
@@ -55,7 +55,7 @@ public final class SessionDtos {
                                @Max(value = 600, message = "10 minutes maximum") Integer durationSeconds) {}
 
     public record QuestionLive(String id, int index, int total, String text, QuestionKind kind, ChoiceMode choiceMode,
-                               List<ChoiceLive> choices, Integer durationSeconds, Long remainingMs) {
+                               List<ChoiceLive> choices, Integer durationSeconds, Long remainingMs, String imageId) {
 
         public static QuestionLive of(Activity.Question q, int index, int total) {
             return of(q, index, total, null);
@@ -69,8 +69,8 @@ public final class SessionDtos {
                 remaining = Math.max(0L, Duration.between(Instant.now(), session.getQuestionDeadline()).toMillis());
             }
             return new QuestionLive(q.getId(), index, total, q.getText(), q.getKind(), q.getChoiceMode(),
-                    q.getChoices().stream().map(c -> new ChoiceLive(c.getId(), c.getLabel())).toList(),
-                    duration, remaining);
+                    q.getChoices().stream().map(c -> new ChoiceLive(c.getId(), c.getLabel(), c.getImageId())).toList(),
+                    duration, remaining, q.getImageId());
         }
     }
 
@@ -130,13 +130,13 @@ public final class SessionDtos {
 
     public record LeaderboardEntry(String pseudo, int score, int rank) {}
 
-    public record ChoiceResult(String id, String label, boolean correct, long count, double percent) {}
+    public record ChoiceResult(String id, String label, boolean correct, long count, double percent, String imageId) {}
 
     public record QuestionResult(String id, int position, String text, QuestionKind kind, ChoiceMode choiceMode,
                                  int answerCount, Double successRate, List<ChoiceResult> choices,
                                  List<WordCount> words, List<String> texts, RatingStats rating,
                                  List<RankItem> ranking, List<ContributionView> contributions,
-                                 List<GradedAnswer> graded, String expectedAnswer) {}
+                                 List<GradedAnswer> graded, String expectedAnswer, String imageId) {}
 
     public record ResultsView(SessionSummary session, List<LeaderboardEntry> leaderboard,
                               List<QuestionResult> questions) {}
@@ -162,7 +162,8 @@ public final class SessionDtos {
      * feedback : commentaire de la correction (réponse courte) ; explanation : explication de l'enseignant ou de l'IA.
      */
     public record ReviewItem(String questionId, int position, String text, QuestionKind kind, String myAnswer,
-                             String correctAnswer, String status, String feedback, String explanation) {}
+                             String correctAnswer, String status, String feedback, String explanation,
+                             String imageId) {}
 
     /** Révision complète : les questions ratées d'abord. */
     public record ReviewView(String title, List<ReviewItem> items) {}

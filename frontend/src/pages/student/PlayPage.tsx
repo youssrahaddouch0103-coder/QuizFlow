@@ -14,6 +14,7 @@ import { useCountdown } from '../../components/useCountdown'
 import { ContributionBoard, RankingAnswer, RatingAnswer, TextAnswer } from './PlayInputs'
 import Review, { ShortAnswerResult } from './Review'
 import { t } from '../../lib/i18n'
+import { QuestionImage } from '../../components/QuestionImage'
 
 /** Écran de l'étudiant pendant la session (mobile d'abord). */
 export default function PlayPage() {
@@ -202,6 +203,8 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
   }
 
   const kind = q?.kind ?? 'CHOIX'
+  // Réponses illustrées : affichées en grille de cartes, l'image au-dessus du libellé.
+  const withImages = !!q?.choices.some((c) => c.imageId)
   const head = q && (
     <>
       <div className="player-question-head">
@@ -212,6 +215,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
         {ring}
       </div>
       <div className="player-question">{q.text}</div>
+      {q.imageId && <QuestionImage id={q.imageId} zoomable />}
     </>
   )
 
@@ -250,9 +254,10 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     return (
       <>
         {head}
-        <div className="stack" style={{ gap: 10 }}>
+        <div className={`stack ${withImages ? 'answers-with-images' : ''}`} style={{ gap: 10 }}>
           {q.choices.map((c, i) => (
             <button key={c.id} className={`answer-btn ${selected.includes(c.id) ? 'selected' : ''}`} disabled={timeUp} onClick={() => onToggle(c.id)}>
+              {c.imageId && <QuestionImage id={c.imageId} variant="choice" />}
               <ChoiceLetter index={i} />
               {c.label}
             </button>
@@ -318,13 +323,15 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
         <div className="player-question" style={{ fontSize: '1.1rem' }}>
           {q.text}
         </div>
-        <div className="stack" style={{ gap: 10 }}>
+        {q.imageId && <QuestionImage id={q.imageId} zoomable />}
+        <div className={`stack ${withImages ? 'answers-with-images' : ''}`} style={{ gap: 10 }}>
           {q.choices.map((c, i) => {
             const isCorrect = closed?.correctChoiceIds.includes(c.id)
             const mine = state.myChoiceIds.includes(c.id)
             const cls = quiz ? (isCorrect ? 'correct' : mine ? 'wrong' : '') : mine ? 'selected' : ''
             return (
               <button key={c.id} className={`answer-btn ${cls}`} disabled>
+                {c.imageId && <QuestionImage id={c.imageId} variant="choice" />}
                 <ChoiceLetter index={i} />
                 {c.label}
                 <span className="pct">{percent(closed?.distribution[c.id] ?? 0, total)}%</span>
