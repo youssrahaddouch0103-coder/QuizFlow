@@ -6,6 +6,7 @@ import { getLang, t, translated } from '../../lib/i18n'
 import { playerStore } from '../../lib/playerStore'
 import { uiText } from '../../lib/uiText'
 import { errorMessage } from '../../lib/uiErrors'
+import { QuestionImage } from '../../components/QuestionImage'
 import './Review.css'
 
 const VERDICT: Record<ReviewStatus, { emoji: string; label: string; cls: string }> = translated({
@@ -99,6 +100,7 @@ export default function Review({ code }: { code: string }) {
                 <span aria-hidden="true">{v.emoji}</span>
                 <strong>{item.text}</strong>
               </div>
+              {item.imageId && item.status !== 'JUSTE' && <QuestionImage id={item.imageId} zoomable />}
               {item.status !== 'JUSTE' && (
                 <>
                   <p>

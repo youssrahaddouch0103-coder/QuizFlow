@@ -13,6 +13,7 @@ import { CountdownRing, SessionClock } from '../../components/Timers'
 import { useCountdown } from '../../components/useCountdown'
 import { useSessionChannel } from '../../realtime/useSessionChannel'
 import { t } from '../../lib/i18n'
+import { QuestionImage } from '../../components/QuestionImage'
 
 // Fond 3D de l'écran projeté, chargé à part.
 
@@ -337,18 +338,19 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
               )}
             </div>
             <div className="question-title">{q.text}</div>
+            {q.imageId && <div className="presenter-image"><QuestionImage id={q.imageId} zoomable /></div>}
             {kind !== 'CHOIX' ? (
               showLive || closed || contribution ? (
                 <KindResults kind={kind} data={{ ...(view.stats ?? {}), expectedAnswer: view.closed?.expectedAnswer }} onModerate={contribution ? moderate : undefined} />
               ) : null
             ) : showLive || closed ? (
               <ResultBars
-                items={q.choices.map((c) => ({ id: c.id, label: c.label, count: distribution[c.id] ?? 0, correct: correctIds.includes(c.id) }))}
+                items={q.choices.map((c) => ({ id: c.id, label: c.label, count: distribution[c.id] ?? 0, correct: correctIds.includes(c.id), imageId: c.imageId }))}
                 total={answerCount}
                 revealCorrect={closed && correctIds.length > 0}
               />
             ) : (
-              <ResultBars items={q.choices.map((c) => ({ id: c.id, label: c.label, count: 0 }))} total={0} />
+              <ResultBars items={q.choices.map((c) => ({ id: c.id, label: c.label, count: 0, imageId: c.imageId }))} total={0} />
             )}
           </>
         )}

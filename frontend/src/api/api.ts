@@ -1,4 +1,4 @@
-import { request } from './client'
+import { download, request } from './client'
 import type { PendingRegistration } from '../auth/pendingRegistration'
 import type {
   Activity,
@@ -60,6 +60,13 @@ export const api = {
     return request<CourseDocument>('/api/documents', { method: 'POST', body: form })
   },
   deleteDocument: (id: string) => request<void>(`/api/documents/${id}`, { method: 'DELETE' }),
+
+  // Images des questions et des réponses
+  uploadImage: (image: Blob, name: string) => {
+    const form = new FormData()
+    form.append('file', image, name)
+    return request<{ id: string }>('/api/images', { method: 'POST', body: form })
+  },
   generateFromDocument: (id: string, body: DocumentGenerateRequest) =>
     request<AiGenerateResponse>(`/api/documents/${id}/questions`, { method: 'POST', body }),
 
@@ -76,6 +83,9 @@ export const api = {
   endSession: (id: string) => request<ResultsView>(`/api/sessions/${id}/end`, { method: 'POST' }),
   cancelSession: (id: string) => request<TeacherSessionView>(`/api/sessions/${id}/cancel`, { method: 'POST' }),
   sessionResults: (id: string) => request<ResultsView>(`/api/sessions/${id}/results`),
+  /** Résultats au format Excel ; lang : langue des titres de colonnes ; tz : fuseau horaire du navigateur. */
+  exportResults: (id: string, lang: string, tz: string) =>
+    download(`/api/sessions/${id}/export?lang=${encodeURIComponent(lang)}&tz=${encodeURIComponent(tz)}`),
   moderate: (id: string, contributionId: string, change: { done?: boolean; hidden?: boolean }) =>
     request<LiveStats>(`/api/sessions/${id}/contributions/${contributionId}`, { method: 'POST', body: change }),
 

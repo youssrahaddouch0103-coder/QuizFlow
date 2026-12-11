@@ -9,13 +9,16 @@ import ma.ensam.quizflow.activity.ActivityEnums.ActivityType;
 import ma.ensam.quizflow.activity.ActivityEnums.ChoiceMode;
 import ma.ensam.quizflow.activity.ActivityEnums.QuestionKind;
 import ma.ensam.quizflow.common.ApiException;
+import ma.ensam.quizflow.image.ImageService;
 import ma.ensam.quizflow.session.SessionRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.UUID;
 
 /**
@@ -28,10 +31,12 @@ public class ActivityService {
 
     private final ActivityRepository activities;
     private final SessionRepository sessions;
+    private final ImageService images;
 
-    public ActivityService(ActivityRepository activities, SessionRepository sessions) {
+    public ActivityService(ActivityRepository activities, SessionRepository sessions, ImageService images) {
         this.activities = activities;
         this.sessions = sessions;
+        this.images = images;
     }
 
     public List<ActivityView> list(Long teacherId, ActivityStatus status) {
@@ -81,12 +86,17 @@ public class ActivityService {
         List<Activity.Question> questions = new ArrayList<>();
         for (Activity.Question q : source.getQuestions()) {
             List<Activity.Choice> choices = q.getChoices().stream()
-                    .map(c -> new Activity.Choice(newId(), c.getPosition(), c.getLabel(), c.isCorrect()))
+                    .map(c -> {
+                        Activity.Choice copyC = new Activity.Choice(newId(), c.getPosition(), c.getLabel(), c.isCorrect());
+                        copyC.setImageId(c.getImageId());
+                        return copyC;
+                    })
                     .toList();
             Activity.Question copyQ = new Activity.Question(newId(), q.getPosition(), q.getText(), q.getKind(),
                     q.getChoiceMode(), new ArrayList<>(choices));
             copyQ.setExpectedAnswer(q.getExpectedAnswer());
             copyQ.setExplanation(q.getExplanation());
+            copyQ.setImageId(q.getImageId());
             questions.add(copyQ);
         }
         copy.setQuestions(questions);
@@ -150,6 +160,12 @@ public class ActivityService {
         a.setDescription(trim(req.description()));
         List<Activity.Question> questions = new ArrayList<>();
         List<QuestionRequest> qReqs = req.questions() == null ? List.of() : req.questions();
+        // Une image n'est gardée que si elle appartient à cet enseignant.
+        Set<String> ownImages = images.ownedIds(a.getTeacherId(), qReqs.stream()
+                .flatMap(q -> Stream.concat(Stream.of(q.imageId()),
+                        q.choices() == null ? Stream.<String>empty() : q.choices().stream().map(ChoiceRequest::imageId)))
+                .filter(Objects::nonNull)
+                .toList());
         for (int i = 0; i < qReqs.size(); i++) {
             QuestionRequest qr = qReqs.get(i);
             QuestionKind kind = qr.kind() == null ? QuestionKind.CHOIX : qr.kind();
@@ -159,7 +175,12 @@ public class ActivityService {
             boolean graded = !poll && kind == QuestionKind.CHOIX;
             for (int j = 0; j < cReqs.size(); j++) {
                 ChoiceRequest cr = cReqs.get(j);
-                choices.add(new Activity.Choice(idOrNew(cr.id()), j + 1, trim(cr.label()), graded && cr.correct()));
+                Activity.Choice choice = new Activity.Choice(idOrNew(cr.id()), j + 1, trim(cr.label()), graded && cr.correct());
+                // Images de réponses : seulement pour les questions à choix.
+                if (kind == QuestionKind.CHOIX) {
+                    choice.setImageId(owned(ownImages, cr.imageId()));
+                }
+                choices.add(choice);
             }
             ChoiceMode mode = qr.choiceMode() == null || kind != QuestionKind.CHOIX ? ChoiceMode.UNIQUE : qr.choiceMode();
             Activity.Question question = new Activity.Question(idOrNew(qr.id()), i + 1, trim(qr.text()), kind, mode, choices);
@@ -170,6 +191,7 @@ public class ActivityService {
             if (!poll && (kind == QuestionKind.CHOIX || kind == QuestionKind.COURTE)) {
                 question.setExplanation(trim(qr.explanation()));
             }
+            question.setImageId(owned(ownImages, qr.imageId()));
             questions.add(question);
         }
         a.setQuestions(questions);
@@ -179,6 +201,10 @@ public class ActivityService {
 
     private static ActivityStatus computeStatus(Activity a) {
         return ActivityValidator.validate(a).isEmpty() ? ActivityStatus.PRETE : ActivityStatus.BROUILLON;
+    }
+
+    private static String owned(Set<String> ownImages, String imageId) {
+        return imageId != null && ownImages.contains(imageId.trim()) ? imageId.trim() : null;
     }
 
     private static String idOrNew(String id) {

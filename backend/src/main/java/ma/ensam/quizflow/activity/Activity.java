@@ -42,6 +42,8 @@ public class Activity {
         private String expectedAnswer;
         /** Question notée : explication montrée aux étudiants dans la révision de fin de quiz (facultative). */
         private String explanation;
+        /** Image facultative affichée sous l'énoncé (identifiant dans la table images). */
+        private String imageId;
 
         public Question() {
         }
@@ -76,6 +78,8 @@ public class Activity {
         public void setExpectedAnswer(String expectedAnswer) { this.expectedAnswer = expectedAnswer; }
         public String getExplanation() { return explanation; }
         public void setExplanation(String explanation) { this.explanation = explanation; }
+        public String getImageId() { return imageId; }
+        public void setImageId(String imageId) { this.imageId = imageId; }
     }
 
     public static class Choice {
@@ -83,6 +87,8 @@ public class Activity {
         private int position;
         private String label;
         private boolean correct;
+        /** Image facultative de la réponse (questions à choix). */
+        private String imageId;
 
         public Choice() {
         }
@@ -102,6 +108,8 @@ public class Activity {
         public void setLabel(String label) { this.label = label; }
         public boolean isCorrect() { return correct; }
         public void setCorrect(boolean correct) { this.correct = correct; }
+        public String getImageId() { return imageId; }
+        public void setImageId(String imageId) { this.imageId = imageId; }
     }
 
     public String getId() { return id; }

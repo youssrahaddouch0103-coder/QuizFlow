@@ -56,3 +56,6 @@
 }
 /* L'éditeur a trois colonnes : il prend plus de largeur que les autres pages. */
 .container:has(> .activity-editor) { max-width: 1400px; }
+/* Images : l'image de la question occupe toute la largeur ; celle d'une réponse se place sous le bouton ✕. */
+.activity-editor .question-card > .stack > .image-field { grid-column: 1 / -1; }
+.activity-editor .choice-row .image-field--compact { grid-column: 3; grid-row: 2; justify-self: end; }

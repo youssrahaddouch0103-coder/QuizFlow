@@ -6,13 +6,18 @@ import type { ResultsView } from '../../api/types'
 import { ErrorAlert, PageLoader, ResultBars } from '../../components/ui'
 import { KindResults } from '../../components/KindResults'
 import { formatDate, typeLabel } from '../../lib/format'
-import { t } from '../../lib/i18n'
+import { getLang, t } from '../../lib/i18n'
+import { saveBlob } from '../../api/client'
+import './ResultsPage.css'
+import { QuestionImage } from '../../components/QuestionImage'
 
 /** Détail d'une session terminée : statistiques par question et classement (W6). */
 export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }) {
   const { id } = useParams()
   const [results, setResults] = useState<ResultsView | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!id) return
@@ -28,19 +33,23 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
   // Seules les questions avec une bonne réponse sont notées (elles ont un taux de réussite).
   const graded = questions.filter((q) => q.successRate !== undefined && q.successRate !== null)
 
-  const exportCsv = () => {
-    const lines = [[t("Rang"), t("Pseudo"), t("Score")], ...leaderboard.map((e) => [e.rank, e.pseudo, e.score])]
-    const csv = lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n')
-    const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `resultats-${session.code}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
+  /** Classeur Excel préparé par le serveur : résumé, réponses de chaque participant, statistiques par question. */
+  const exportExcel = async () => {
+    setExporting(true)
+    setExportError(null)
+    try {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+      const { blob, filename } = await api.exportResults(session.id, getLang(), zone)
+      saveBlob(blob, filename ?? `QuizFlow - ${session.code}.xlsx`)
+    } catch (e) {
+      setExportError(errorMessage(e))
+    } finally {
+      setExporting(false)
+    }
   }
 
   return (
-    <div className={inOffice ? "stack office-results" : "stack"} style={{ gap: 22 }}>
+    <div className={inOffice ? "stack results-page office-results" : "stack results-page"} style={{ gap: 22 }}>
       <div className="page-head">
         <div className="stack" style={{ gap: 6 }}>
           <Link to={inOffice ? '/office' : '/history'} className="small">
@@ -51,12 +60,21 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
             {typeLabel[session.activityType]} {t("· code")}{' '}{session.code} · {formatDate(session.endedAt ?? session.createdAt)}
           </p>
         </div>
-        {quiz && leaderboard.length > 0 && (
-          <button className="btn btn-outline" onClick={exportCsv}>
-            {t("Exporter le classement (CSV)")}
+        <div className="results-export no-print">
+          <button className="btn btn-primary" onClick={exportExcel} disabled={exporting}>
+            {exporting ? t('Préparation…') : t('Télécharger (Excel)')}
           </button>
-        )}
+          <button className="btn btn-outline" onClick={() => window.print()}>
+            {t('Imprimer / PDF')}
+          </button>
+        </div>
       </div>
+      <ErrorAlert message={exportError} />
+      <p className="results-export__hint muted small no-print">
+        {quiz
+          ? t('Le fichier Excel contient le classement, la réponse de chaque participant à chaque question et les statistiques.')
+          : t('Sondage : le fichier Excel contient les statistiques par question ; les réponses restent anonymes.')}
+      </p>
 
       <div className="kpis">
         <div className="kpi">
@@ -89,8 +107,9 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
             )}
           </div>
           <h2>{q.text}</h2>
+          {q.imageId && <QuestionImage id={q.imageId} alt="" />}
           {(q.kind ?? 'CHOIX') === 'CHOIX' ? (
-            <ResultBars items={q.choices.map((c) => ({ id: c.id, label: c.label, count: c.count, correct: c.correct }))} total={q.answerCount} revealCorrect={q.choices.some((c) => c.correct)} />
+            <ResultBars items={q.choices.map((c) => ({ id: c.id, label: c.label, count: c.count, correct: c.correct, imageId: c.imageId }))} total={q.answerCount} revealCorrect={q.choices.some((c) => c.correct)} />
           ) : (
             <KindResults kind={q.kind!} data={q} />
           )}

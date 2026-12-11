@@ -69,7 +69,7 @@ public final class ReviewBuilder {
             String explanation = q.getExplanation() != null && !q.getExplanation().isBlank()
                     ? q.getExplanation() : explanations.get(q.getId());
             ReviewItem item = new ReviewItem(q.getId(), q.getPosition(), q.getText(), q.getKind(), myAnswer(q, a),
-                    correctAnswer(q), status, a == null ? null : a.getFeedback(), explanation);
+                    correctAnswer(q), status, a == null ? null : a.getFeedback(), explanation, q.getImageId());
             (JUSTE.equals(status) ? right : missed).add(item);
         }
         missed.addAll(right);
