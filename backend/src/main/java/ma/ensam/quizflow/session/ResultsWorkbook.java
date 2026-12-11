@@ -199,9 +199,16 @@ public final class ResultsWorkbook {
                 }
                 yield String.join("\n", parts);
             }
-            case QR, IDEES -> list(r.contributions() == null ? null
-                            : r.contributions().stream().filter(c -> !c.hidden()).toList(),
-                    (ContributionView c) -> "• " + c.text() + " (" + c.votes() + " " + l.get("votes") + ")", "\n", 100);
+            case QR, IDEES -> {
+                String items = list(r.contributions() == null ? null
+                                : r.contributions().stream().filter(c -> !c.hidden() && c.mergedInto() == null).toList(),
+                        (ContributionView c) -> "• " + c.text() + " (" + c.votes() + " " + l.get("votes") + ")"
+                                + (c.sourceCount() == null ? "" : " — " + l.get("synthesisOf") + " " + c.sourceCount()),
+                        "\n", 100);
+                // Intelligence collective : le résumé de l'IA vient en premier.
+                yield r.synthesis() == null || r.synthesis().isBlank() ? items
+                        : l.get("synthesis") + " : " + r.synthesis() + (items.isEmpty() ? "" : "\n\n" + items);
+            }
             case COURTE -> list(r.graded(), (GradedAnswer g) -> g.text() + " ×" + g.count()
                     + (g.verdict() == null ? "" : " → " + l.verdict(g.verdict())), "\n", 100);
         };
@@ -279,6 +286,7 @@ public final class ResultsWorkbook {
             Map.entry("answers", "Réponses"), Map.entry("success", "Réussite"), Map.entry("correct", "Bonne réponse"),
             Map.entry("detail", "Détail"), Map.entry("averageRating", "Moyenne"),
             Map.entry("avgPosition", "position moyenne"), Map.entry("votes", "votes"),
+            Map.entry("synthesis", "Synthèse de l'IA"), Map.entry("synthesisOf", "idées regroupées :"),
             Map.entry("kind.UNIQUE", "Choix unique"), Map.entry("kind.MULTIPLE", "Choix multiple"),
             Map.entry("kind.NUAGE", "Nuage de mots"), Map.entry("kind.TEXTE", "Texte libre"),
             Map.entry("kind.NOTE", "Note"), Map.entry("kind.CLASSEMENT", "Classement"),
@@ -298,6 +306,7 @@ public final class ResultsWorkbook {
             Map.entry("answers", "Answers"), Map.entry("success", "Success"), Map.entry("correct", "Correct answer"),
             Map.entry("detail", "Details"), Map.entry("averageRating", "Average"),
             Map.entry("avgPosition", "average position"), Map.entry("votes", "votes"),
+            Map.entry("synthesis", "AI summary"), Map.entry("synthesisOf", "ideas merged:"),
             Map.entry("kind.UNIQUE", "Single choice"), Map.entry("kind.MULTIPLE", "Multiple choice"),
             Map.entry("kind.NUAGE", "Word cloud"), Map.entry("kind.TEXTE", "Open text"),
             Map.entry("kind.NOTE", "Rating"), Map.entry("kind.CLASSEMENT", "Ranking"),
@@ -317,6 +326,7 @@ public final class ResultsWorkbook {
             Map.entry("answers", "الإجابات"), Map.entry("success", "النجاح"), Map.entry("correct", "الإجابة الصحيحة"),
             Map.entry("detail", "التفاصيل"), Map.entry("averageRating", "المتوسط"),
             Map.entry("avgPosition", "متوسط الترتيب"), Map.entry("votes", "أصوات"),
+            Map.entry("synthesis", "خلاصة الذكاء الاصطناعي"), Map.entry("synthesisOf", "أفكار مدمجة:"),
             Map.entry("kind.UNIQUE", "اختيار واحد"), Map.entry("kind.MULTIPLE", "اختيار متعدد"),
             Map.entry("kind.NUAGE", "سحابة كلمات"), Map.entry("kind.TEXTE", "نص حر"),
             Map.entry("kind.NOTE", "تقييم"), Map.entry("kind.CLASSEMENT", "ترتيب"),

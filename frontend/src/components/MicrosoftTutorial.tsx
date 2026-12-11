@@ -3,22 +3,31 @@ import { Logo } from './ui'
 import './MicrosoftTutorial.css'
 import { t, translated } from '../lib/i18n'
 
-type App = 'ppt' | 'teams'
+export type App = 'ppt' | 'teams' | 'meet'
 
 const STEPS: Record<App, string[]> = translated({
   ppt: ['Insérez QuizFlow dans une diapositive', 'Choisissez l’activité', 'Lancez-la pendant le diaporama'],
   teams: ['Ajoutez QuizFlow à la réunion', 'Lancez l’activité', 'Affichez-la pour tous'],
+  meet: ['Ouvrez Activités puis QuizFlow', 'Lancez l’activité', 'Partagez-la sur la scène'],
 })
 const DURATION = 4800
 
-/** Fenêtre « tutoriel » animée : relier QuizFlow à PowerPoint ou à Teams, en 3 étapes. */
-export default function MicrosoftTutorial({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [app, setApp] = useState<App>('ppt')
+/** Fenêtre « tutoriel » animée : relier QuizFlow à PowerPoint, Teams ou Google Meet, en 3 étapes. */
+export default function MicrosoftTutorial({ open, onClose, initialApp = 'ppt' }: { open: boolean; onClose: () => void; initialApp?: App }) {
+  const [app, setApp] = useState<App>(initialApp)
   const [step, setStep] = useState(0)
   const [paused, setPaused] = useState(false)
   const dialog = useRef<HTMLDivElement>(null)
 
   // Fermer avec Échap, et placer le focus dans la fenêtre.
+  // À chaque ouverture, on montre l'application demandée (menu PowerPoint ou Teams), depuis la 1re étape.
+  useEffect(() => {
+    if (!open) return
+    setApp(initialApp)
+    setStep(0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
   useEffect(() => {
     if (!open) return
     dialog.current?.focus()
@@ -46,7 +55,7 @@ export default function MicrosoftTutorial({ open, onClose }: { open: boolean; on
     <div className="mt-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={dialog} className="mt-dialog" role="dialog" aria-modal="true" aria-labelledby="mt-title" tabIndex={-1}>
         <div className="mt-head">
-          <h2 id="mt-title">{t("QuizFlow avec Microsoft")}</h2>
+          <h2 id="mt-title">{t("QuizFlow dans PowerPoint, Teams et Meet")}</h2>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t("Fermer")}>
             ✕
           </button>
@@ -59,12 +68,16 @@ export default function MicrosoftTutorial({ open, onClose }: { open: boolean; on
           <button type="button" role="tab" aria-selected={app === 'teams'} className={app === 'teams' ? 'is-on' : ''} onClick={() => pick('teams')}>
             <span className="mt-app mt-app--teams" aria-hidden="true">T</span> Teams
           </button>
+          <button type="button" role="tab" aria-selected={app === 'meet'} className={app === 'meet' ? 'is-on' : ''} onClick={() => pick('meet')}>
+            <span className="mt-app mt-app--meet" aria-hidden="true">M</span> Google Meet
+          </button>
         </div>
 
         <div className="mt-stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
           {/* key : la scène est recréée à chaque étape, ce qui relance ses animations */}
-          <div key={`${app}-${step}`} className={`mt-scene mt-scene--${app} mt-s${step + 1}`} aria-hidden="true">
-            {app === 'ppt' ? <PptScene step={step} /> : <TeamsScene step={step} />}
+          {/* Meet suit le même parcours que Teams (bouton Activités, panneau, partage sur la scène). */}
+          <div key={`${app}-${step}`} className={`mt-scene mt-scene--${app} ${app === 'meet' ? 'mt-scene--teams' : ''} mt-s${step + 1}`} aria-hidden="true">
+            {app === 'ppt' ? <PptScene step={step} /> : <TeamsScene step={step} meet={app === 'meet'} />}
           </div>
           {!paused && <div key={`bar-${app}-${step}`} className="mt-progress" style={{ animationDuration: `${DURATION}ms` }} />}
         </div>
@@ -197,13 +210,13 @@ function PptScene({ step }: { step: number }) {
   )
 }
 
-function TeamsScene({ step }: { step: number }) {
+function TeamsScene({ step, meet = false }: { step: number; meet?: boolean }) {
   return (
-    <div className="mt-win mt-win--teams">
+    <div className={`mt-win mt-win--teams ${meet ? 'mt-win--meet' : ''}`}>
       <div className="mt-win__bar">
-        <span className="mt-app mt-app--teams">T</span>
+        {meet ? <span className="mt-app mt-app--meet">M</span> : <span className="mt-app mt-app--teams">T</span>}
         <i>{t("Réunion d’équipe")}</i>
-        <b className="mt-apps-btn">{t("+ Applications")}</b>
+        <b className="mt-apps-btn">{meet ? t("Activités") : t("+ Applications")}</b>
       </div>
       <div className="mt-meet">
         <div className="mt-meet__stage">
@@ -238,7 +251,7 @@ function TeamsScene({ step }: { step: number }) {
             <span className="mt-menu__qf">
               <Logo size={12} /> QuizFlow
             </span>
-            <span>{t("Autres applications")}</span>
+            <span>{meet ? t("Tableau blanc") : t("Autres applications")}</span>
           </div>
         )}
         <div className="mt-panel">
@@ -253,13 +266,13 @@ function TeamsScene({ step }: { step: number }) {
               <>
                 <span className="mt-row mt-row--pick">{t("Quiz d’équipe")}{' '}<b>{t("Lancer")}</b></span>
                 <strong className="mt-code mt-code--panel">K7P2QX</strong>
-                <span className="mt-launch mt-launch--late">{t("Afficher pour tous")}</span>
+                <span className="mt-launch mt-launch--late">{meet ? t("Partager sur la scène") : t("Afficher pour tous")}</span>
               </>
             )}
             {step === 2 && (
               <>
                 <strong className="mt-code mt-code--small">K7P2QX</strong>
-                <span className="mt-launch mt-launch--done">{t("Affiché pour tous ✓")}</span>
+                <span className="mt-launch mt-launch--done">{meet ? t("Partagé sur la scène ✓") : t("Affiché pour tous ✓")}</span>
               </>
             )}
           </QfCard>

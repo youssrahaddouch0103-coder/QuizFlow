@@ -10,7 +10,7 @@ import re
 from typing import Callable
 
 from .llm import LlmClient, LlmError
-from .prompts import SYSTEM_PROMPT, build_user_prompt
+from .prompts import SYSTEM_PROMPT, TOPIC_SYSTEM_PROMPT, build_user_prompt, is_topic
 from .schemas import (
     ActivityType,
     ChoiceMode,
@@ -31,13 +31,17 @@ class GenerationError(Exception):
     """Aucune question exploitable n'a pu être produite."""
 
 
-def clean_question(raw: object, activity_type: ActivityType) -> GeneratedQuestion | None:
+def clean_question(raw: object, activity_type: ActivityType, open_question: bool = False) -> GeneratedQuestion | None:
     """Transforme un élément brut renvoyé par le LLM en question valide, ou None s'il est inutilisable."""
     if not isinstance(raw, dict):
         return None
     text = _strip_page_reference(str(raw.get("text") or raw.get("question") or "").strip())
     if not text or len(text) > MAX_TEXT:
         return None
+    if open_question:
+        # Brainstorming : une question ouverte, sans choix ni bonne réponse.
+        return GeneratedQuestion(text=text, choiceMode=ChoiceMode.UNIQUE, choices=[], explanation=None,
+                                 source=_clean_pages(raw.get("pages")))
 
     choices: list[GeneratedChoice] = []
     seen: set[str] = set()
@@ -112,6 +116,8 @@ def generate_questions(
 ) -> GenerateResponse:
     questions: list[GeneratedQuestion] = []
     seen_texts: set[str] = set()
+    # Un simple sujet (sans texte de cours) : l'IA s'appuie sur des connaissances générales.
+    system = TOPIC_SYSTEM_PROMPT if build_prompt is build_user_prompt and is_topic(req.text) else SYSTEM_PROMPT
     last_error: Exception | None = None
 
     for attempt in range(1, max_attempts + 1):
@@ -120,14 +126,14 @@ def generate_questions(
             break
         sub_req = req.model_copy(update={"count": missing})
         try:
-            data = llm.complete_json(SYSTEM_PROMPT, build_prompt(sub_req))
+            data = llm.complete_json(system, build_prompt(sub_req))
         except LlmError as e:
             log.warning("Tentative %s : %s", attempt, e)
             last_error = e
             continue
         raw_questions = data.get("questions") if isinstance(data, dict) else None
         for raw in raw_questions or []:
-            q = clean_question(raw, req.type)
+            q = clean_question(raw, req.type, req.open)
             if q and q.text.lower() not in seen_texts:
                 seen_texts.add(q.text.lower())
                 questions.append(q)
@@ -148,17 +154,20 @@ class MockLlm:
     model = "mock"
 
     def complete_json(self, system: str, user: str) -> dict:
-        match = re.search(r"<cours>\n(.*)\n</cours>", user, re.S)
+        match = re.search(r"<cours>\n(.*)\n</cours>", user, re.S) or re.search(r"<sujet>(.*)</sujet>", user, re.S)
         text = match.group(1) if match else user
         text = re.sub(r"</?extrait[^>]*>", " ", text)  # mode document : on retire les balises de pages
         count_match = re.search(r"exactement (\d+)", user)
         count = int(count_match.group(1)) if count_match else 3
         is_poll = "sondage" in user.split("\n", 1)[0]
+        is_open = "brainstorming" in user.split("\n", 1)[0]
         sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if len(s.strip()) > 20]
         questions = []
         for i in range(count):
             sentence = sentences[i % len(sentences)] if sentences else text[:120]
-            if is_poll:
+            if is_open:
+                questions.append({"text": f"(Démo) Quelle idée proposeriez-vous sur : « {sentence[:120]} » ?"})
+            elif is_poll:
                 questions.append({
                     "text": f"Avez-vous compris ce point : « {sentence[:120]} » ?",
                     "choices": [{"label": "Oui, clairement"}, {"label": "En partie"}, {"label": "Non, à réexpliquer"}],

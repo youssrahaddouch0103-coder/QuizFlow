@@ -58,3 +58,46 @@
 .is-partiel .kind-graded__verdict { background: var(--warning-soft); color: var(--warning); }
 .is-faux .kind-graded__verdict { background: var(--danger-soft); color: var(--danger); }
 .card .kind-graded__list li { background: var(--surface-2); }
+
+/* Intelligence collective (question « Idées ») */
+.kind-ideas { display: grid; gap: 12px; }
+.kind-synthesis {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.kind-synthesis__head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.kind-synthesis__head > div { display: grid; gap: 2px; flex: 1; min-width: 180px; }
+.kind-synthesis__head small { color: var(--muted); }
+.kind-synthesis__icon { font-size: 1.4rem; }
+.kind-synthesis__summary { margin: 0; line-height: 1.5; white-space: pre-line; }
+.kind-contributions li.is-synthesis { border: 1.5px solid var(--accent-strong); }
+.kind-contributions__text { display: grid; gap: 4px; min-width: 0; }
+.kind-synthesis-badge {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.kind-merged { display: grid; gap: 4px; }
+.kind-merged__toggle {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.kind-merged ul { margin: 0; padding-inline-start: 18px; color: var(--muted); font-size: 0.88rem; }
+
+.kind-contributions .kind-merged li { display: list-item; padding: 2px 0; border: 0; border-radius: 0; background: none; }

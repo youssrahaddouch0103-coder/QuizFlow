@@ -68,6 +68,7 @@ public class AiClient {
         body.put("count", req.count());
         body.put("language", req.language() == null ? "fr" : req.language());
         body.put("difficulty", req.difficulty() == null ? "moyen" : req.difficulty());
+        body.put("open", Boolean.TRUE.equals(req.open()));
         GenerateResponse response = call(() -> client.post()
                 .uri("/v1/questions/generate")
                 .header(TOKEN_HEADER, internalToken)
@@ -126,6 +127,7 @@ public class AiClient {
         body.put("count", req.count());
         body.put("language", req.language() == null ? "fr" : req.language());
         body.put("difficulty", req.difficulty() == null ? "moyen" : req.difficulty());
+        body.put("open", Boolean.TRUE.equals(req.open()));
         GenerateResponse response = call(() -> client.post()
                 .uri("/v1/documents/{id}/questions", documentId)
                 .header(TOKEN_HEADER, internalToken)
@@ -159,6 +161,32 @@ public class AiClient {
                 .body(req)
                 .retrieve()
                 .body(AiDtos.ExplainResponse.class));
+    }
+
+    /** Intelligence collective : regroupe les idées proches et résume l'ensemble. */
+    public AiDtos.SynthesisResponse synthesizeIdeas(AiDtos.SynthesisRequest req) {
+        AiDtos.SynthesisResponse response = call(() -> client.post()
+                .uri("/v1/ideas/synthesis")
+                .header(TOKEN_HEADER, internalToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(req)
+                .retrieve()
+                .body(AiDtos.SynthesisResponse.class));
+        if (response == null || response.summary() == null) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "AI_BAD_RESPONSE", "Réponse vide du service IA");
+        }
+        return response;
+    }
+
+    /** Public multilingue : traduit un lot de textes dans une langue. */
+    public AiDtos.TranslateResponse translate(AiDtos.TranslateRequest req) {
+        return call(() -> client.post()
+                .uri("/v1/translate")
+                .header(TOKEN_HEADER, internalToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(req)
+                .retrieve()
+                .body(AiDtos.TranslateResponse.class));
     }
 
     // ---------- Gestion des erreurs ----------

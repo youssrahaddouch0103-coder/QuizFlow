@@ -87,8 +87,13 @@ public final class SessionDtos {
     /** Classement : position moyenne d'un élément (1 = premier ; null s'il n'a pas encore été classé). */
     public record RankItem(String choiceId, String label, Double averagePosition) {}
 
-    /** Question du public ou idée, avec son nombre de votes. Jamais le pseudo de l'auteur : c'est anonyme. */
-    public record ContributionView(String id, String text, int votes, boolean done, boolean hidden) {}
+    /**
+     * Question du public ou idée, avec son nombre de votes. Jamais le pseudo de l'auteur : c'est anonyme.
+     * sourceCount : proposition de synthèse de l'IA, nombre d'idées regroupées (null sinon) ;
+     * mergedInto : idée regroupée dans cette proposition (envoyé à l'enseignant seulement).
+     */
+    public record ContributionView(String id, String text, int votes, boolean done, boolean hidden,
+                                   Integer sourceCount, String mergedInto) {}
 
     /**
      * Réponse courte : une réponse (les réponses identiques sont regroupées), combien d'étudiants l'ont donnée
@@ -99,10 +104,16 @@ public final class SessionDtos {
     /** Résultats figés propres au type de la question (enregistrés en JSON à la fin de la séance). */
     public record QuestionDetails(List<WordCount> words, List<String> texts, RatingStats rating,
                                   List<RankItem> ranking, List<ContributionView> contributions,
-                                  List<GradedAnswer> graded) {}
+                                  List<GradedAnswer> graded, String synthesis) {
+
+        /** Résumé de la synthèse des idées ajouté aux résultats figés. */
+        public QuestionDetails withSynthesis(String summary) {
+            return new QuestionDetails(words, texts, rating, ranking, contributions, graded, summary);
+        }
+    }
 
     /** Contributions visibles par tous (envoyées aux téléphones pour qu'ils puissent voter). */
-    public record ContributionsUpdate(String questionId, List<ContributionView> contributions) {}
+    public record ContributionsUpdate(String questionId, List<ContributionView> contributions, String synthesis) {}
 
     /**
      * Statistiques en direct pour l'enseignant. Selon le type de la question, seuls certains champs sont remplis :
@@ -112,7 +123,7 @@ public final class SessionDtos {
     public record LiveStats(String questionId, QuestionKind kind, long answerCount, long participantCount,
                             Map<String, Long> distribution, List<WordCount> words, List<String> texts,
                             RatingStats rating, List<RankItem> ranking, List<ContributionView> contributions,
-                            List<GradedAnswer> graded) {}
+                            List<GradedAnswer> graded, String synthesis) {}
 
     public record ParticipantJoined(String pseudo, long participantCount) {}
 
@@ -136,7 +147,8 @@ public final class SessionDtos {
                                  int answerCount, Double successRate, List<ChoiceResult> choices,
                                  List<WordCount> words, List<String> texts, RatingStats rating,
                                  List<RankItem> ranking, List<ContributionView> contributions,
-                                 List<GradedAnswer> graded, String expectedAnswer, String imageId) {}
+                                 List<GradedAnswer> graded, String expectedAnswer, String imageId,
+                                 String synthesis) {}
 
     public record ResultsView(SessionSummary session, List<LeaderboardEntry> leaderboard,
                               List<QuestionResult> questions) {}
@@ -155,7 +167,7 @@ public final class SessionDtos {
                               ClosedInfo closed, Boolean myAnswerCorrect, MyResult result,
                               String myText, Integer myValue, List<ContributionView> contributions,
                               List<String> myVotes, List<String> myContributions,
-                              String myVerdict, String myFeedback) {}
+                              String myVerdict, String myFeedback, String synthesis) {}
 
     /**
      * Révision de fin de quiz, pour une question notée. status : JUSTE, PARTIEL, FAUX ou SANS_REPONSE ;
@@ -164,6 +176,19 @@ public final class SessionDtos {
     public record ReviewItem(String questionId, int position, String text, QuestionKind kind, String myAnswer,
                              String correctAnswer, String status, String feedback, String explanation,
                              String imageId) {}
+
+    /**
+     * Public multilingue : la question en cours traduite dans une langue. Chaque table associe un identifiant
+     * (choix, contribution) au texte traduit ; texts associe un texte libre d'origine à sa traduction.
+     * questionId est null quand aucune question n'est en cours.
+     */
+    public record TranslationView(String questionId, String lang, String text, Map<String, String> choices,
+                                  Map<String, String> contributions, Map<String, String> texts, String synthesis) {
+
+        public static TranslationView none(String lang) {
+            return new TranslationView(null, lang, null, Map.of(), Map.of(), Map.of(), null);
+        }
+    }
 
     /** Révision complète : les questions ratées d'abord. */
     public record ReviewView(String title, List<ReviewItem> items) {}

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type ClipboardEvent } from 'react'
-import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/api'
 import { errorMessage, serverText } from '../../lib/uiErrors'
@@ -84,20 +83,19 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
   const isNew = !id
   const [params] = useSearchParams()
   // Quiz : questions à choix avec bonnes réponses. Sondage : tous les types de questions.
-  const [type, setType] = useState<ActivityType>(params.get('type') === 'SONDAGE' ? 'SONDAGE' : 'QUIZ')
+  // Brainstorming : un sondage qui commence par une question « Idées » (intelligence collective).
+  const brainstorm = isNew && params.get('preset') === 'brainstorming'
+  const [type, setType] = useState<ActivityType>(brainstorm || params.get('type') === 'SONDAGE' ? 'SONDAGE' : 'QUIZ')
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [questions, setQuestions] = useState<DraftQuestion[]>(() => (isNew ? [emptyQuestion()] : []))
+  const [questions, setQuestions] = useState<DraftQuestion[]>(() => (isNew ? [emptyQuestion(brainstorm ? 'IDEES' : 'CHOIX')] : []))
   const [saved, setSaved] = useState<Activity | null>(null)
   const [loading, setLoading] = useState(!isNew)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [dirty, setDirty] = useState(false)
   const [selectedQuestion, setSelectedQuestion] = useState<string | null>(null)
-  // Les boutons Retour, Enregistrer et Lancer sont affichés dans la barre du haut (voir TeacherLayout).
-  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null)
-  useEffect(() => setHeaderSlot(document.getElementById('header-actions')), [])
   const activeQuestion = questions.find(q => q.uid === selectedQuestion)?.uid ?? questions[0]?.uid
   // Barre des types : null = fermée ; 'add' = nouvelle question ; sinon uid de la question dont on change le type.
   const [typeDrawer, setTypeDrawer] = useState<'add' | string | null>(null)
@@ -219,7 +217,8 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
     const drafts: DraftQuestion[] = generated.map((g) => ({
       uid: uid(),
       text: g.text,
-      kind: 'CHOIX' as QuestionKind,
+      // Question ouverte (brainstorming) : pas de choix, c'est une question « Idées ».
+      kind: (g.choices.length === 0 ? 'IDEES' : 'CHOIX') as QuestionKind,
       choiceMode: g.choiceMode,
       choices: g.choices.map((c) => ({ uid: uid(), label: c.label, correct: quiz && c.correct })),
       expectedAnswer: '',
@@ -293,6 +292,9 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
     }
   }
 
+  // Brainstorming (sondage fait de questions « Idées ») : l'IA propose des questions ouvertes.
+  const ideasMode = type === 'SONDAGE' && (brainstorm || (questions.length > 0 && questions.every((q) => q.kind === 'IDEES')))
+
   const canLaunch = saved?.status === 'PRETE' && !dirty
   const launchHint = !saved
     ? null
@@ -346,7 +348,8 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
             )}
           </div>
         )
-        return officeLayout ? actions : headerSlot ? createPortal(actions, headerSlot) : null
+        // Barre d'outils de la page : retour, état, Enregistrer et Lancer (en haut de l'éditeur).
+        return actions
       })()}
       {saved && saved.status !== 'ARCHIVEE' && launchHint && <p className="editor-launch-hint">{launchHint}</p>}
 
@@ -477,19 +480,6 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
                     <span className="hint">{t('L’IA accepte les synonymes et les petites fautes, et donne un commentaire à chaque étudiant.')}</span>
                   </div>
                 )}
-                {quiz && (q.kind === 'CHOIX' || q.kind === 'COURTE') && (
-                  <details className="editor-explanation" open={!!q.explanation}>
-                    <summary>{t('Explication pour la révision (facultative)')}</summary>
-                    <textarea
-                      className="textarea"
-                      style={{ minHeight: 60 }}
-                      maxLength={1000}
-                      placeholder={t('Montrée aux étudiants qui se sont trompés, à la fin du quiz. Sinon, l’IA en écrit une.')}
-                      value={q.explanation}
-                      onChange={(e) => patchQuestion(q.uid, { explanation: e.target.value })}
-                    />
-                  </details>
-                )}
                 {usesChoices(q.kind) && (
                   <div>
                     <button
@@ -518,7 +508,7 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
 
         {!readOnly && (
           <aside className="editor-side" aria-label={t("Assistant IA")}>
-            <AiPanel type={type} onAdd={addGenerated} />
+            <AiPanel type={type} ideas={ideasMode} onAdd={addGenerated} />
           </aside>
         )}
       </div>
@@ -526,6 +516,7 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
       <ActivityInfoDialog
         open={infoOpen}
         isNew={isNew && !saved}
+        templates={!brainstorm}
         type={type}
         onTemplate={(tpl) => {
           setTitle(tpl.title)
@@ -535,8 +526,8 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
           setDirty(true)
           setInfoOpen(false)
         }}
-        heading={quiz ? uiText.actions.createQuiz : uiText.actions.createPoll}
-        hint={quiz ? uiText.activity.quizHint : uiText.activity.pollHint}
+        heading={brainstorm ? uiText.actions.createBrainstorm : quiz ? uiText.actions.createQuiz : uiText.actions.createPoll}
+        hint={brainstorm ? uiText.activity.brainstormHint : quiz ? uiText.activity.quizHint : uiText.activity.pollHint}
         title={title}
         description={description}
         onSave={(name, desc) => {

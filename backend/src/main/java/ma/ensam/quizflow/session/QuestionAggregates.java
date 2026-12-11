@@ -135,14 +135,21 @@ public final class QuestionAggregates {
 
     /**
      * Questions du public et idées : les plus votées d'abord, puis les plus anciennes.
-     * includeHidden = false pour ce qui est envoyé aux étudiants.
+     * includeHidden = false pour ce qui est envoyé aux étudiants : ni les contributions masquées, ni les
+     * idées déjà regroupées dans une synthèse (on vote pour la proposition qui les remplace).
+     * includeHidden = true pour l'enseignant, qui voit tout.
      */
     public static List<ContributionView> contributions(Collection<Contribution> list, boolean includeHidden) {
         return list.stream()
-                .filter(c -> includeHidden || !c.isHidden())
+                .filter(c -> includeHidden || c.isActive())
                 .sorted(Comparator.comparingInt(Contribution::getVotes).reversed()
                         .thenComparing(Contribution::getCreatedAt))
-                .map(c -> new ContributionView(c.getId().toString(), c.getText(), c.getVotes(), c.isDone(), c.isHidden()))
+                .map(QuestionAggregates::view)
                 .toList();
+    }
+
+    public static ContributionView view(Contribution c) {
+        return new ContributionView(c.getId().toString(), c.getText(), c.getVotes(), c.isDone(), c.isHidden(),
+                c.getSourceCount(), c.getMergedInto() == null ? null : c.getMergedInto().toString());
     }
 }

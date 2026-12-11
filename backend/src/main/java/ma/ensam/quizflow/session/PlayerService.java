@@ -130,6 +130,7 @@ public class PlayerService {
         List<String> myContributions = List.of();
         String myVerdict = null;
         String myFeedback = null;
+        String synthesis = null;
 
         SessionState state = session.getState();
         if (state == SessionState.QUESTION_OUVERTE || state == SessionState.QUESTION_FERMEE) {
@@ -145,8 +146,9 @@ public class PlayerService {
                 List<Contribution> all = contributions.findBySessionIdAndQuestionId(session.getId(), q.getId());
                 publicList = QuestionAggregates.contributions(all, false);
                 myVotes = all.stream().filter(c -> c.getVoters().contains(me.getId())).map(c -> c.getId().toString()).toList();
-                myContributions = all.stream().filter(c -> c.getParticipantId().equals(me.getId()))
+                myContributions = all.stream().filter(c -> me.getId().equals(c.getParticipantId()))
                         .map(c -> c.getId().toString()).toList();
+                synthesis = sessionService.synthesisOf(session.getId(), q);
             }
             if (state == SessionState.QUESTION_FERMEE) {
                 closed = sessionService.closedInfo(session, q);
@@ -164,7 +166,7 @@ public class PlayerService {
         }
         return new PlayerState(session.getCode(), session.getActivityTitle(), session.getActivityType(), state,
                 me.getPseudo(), question, answered, myChoices, closed, myCorrect, result,
-                myText, myValue, publicList, myVotes, myContributions, myVerdict, myFeedback);
+                myText, myValue, publicList, myVotes, myContributions, myVerdict, myFeedback, synthesis);
     }
 
     /**
@@ -286,18 +288,19 @@ public class PlayerService {
         }
         Contribution c = contributions.saveAndFlush(new Contribution(session.getId(), question.getId(), me.getId(), text));
         statsBroadcaster.requestAfterCommit(session.getId());
-        return new ContributionView(c.getId().toString(), c.getText(), 0, false, false);
+        return QuestionAggregates.view(c);
     }
 
     /** Vote (ou retrait du vote) pour la contribution d'un autre étudiant. */
     @Transactional
     public boolean vote(String code, String token, UUID contributionId) {
         Participant me = authenticate(token);
+        // On ne vote ni pour une contribution masquée, ni pour une idée déjà regroupée dans une synthèse.
         Contribution c = contributions.findById(contributionId)
-                .filter(x -> x.getSessionId().equals(me.getSessionId()) && !x.isHidden())
+                .filter(x -> x.getSessionId().equals(me.getSessionId()) && x.isActive())
                 .orElseThrow(() -> ApiException.notFound("CONTRIBUTION_NOT_FOUND", "Contribution introuvable"));
         lockOpenSession(me, code, c.getQuestionId());
-        if (c.getParticipantId().equals(me.getId())) {
+        if (me.getId().equals(c.getParticipantId())) {
             throw ApiException.badRequest("OWN_CONTRIBUTION", "Vous ne pouvez pas voter pour votre propre contribution");
         }
         boolean voted = c.toggleVote(me.getId());

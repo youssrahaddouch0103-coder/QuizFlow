@@ -31,7 +31,7 @@ export default function HistoryPage() {
           <p>{t("Aucune session pour le moment.")}</p>
         </Empty>
       ) : (
-        <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+        <div className="card history-list" style={{ padding: 0, overflowX: 'auto' }}>
           <table className="table">
             <thead>
               <tr>

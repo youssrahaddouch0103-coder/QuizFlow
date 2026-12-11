@@ -33,7 +33,7 @@ class ResultsWorkbookTest {
     private final QuestionResult capitalResult = new QuestionResult("q1", 1, "Capitale du Maroc ?", QuestionKind.CHOIX,
             ChoiceMode.UNIQUE, 1, 1.0, List.of(new ChoiceResult("c1", "Rabat", true, 1, 100, null),
             new ChoiceResult("c2", "Fès", false, 0, 0, null)),
-            null, null, null, null, null, null, null, null);
+            null, null, null, null, null, null, null, null, null);
 
     private ResultsWorkbook.Input input(ActivityType type, String lang) {
         List<ResultsWorkbook.Player> players = List.of(new ResultsWorkbook.Player(sara, "Sara", 0, 2),

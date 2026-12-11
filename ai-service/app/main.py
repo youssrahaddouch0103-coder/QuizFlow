@@ -26,7 +26,9 @@ from .documents import DocumentError, DocumentRow, DocumentStore
 from .embeddings import load_embedder
 from .generator import GenerationError, MockLlm, generate_questions
 from .grading import explain, grade_answers, mock_explain, mock_grade
-from .llm import OpenAICompatibleClient
+from .ideas import mock_synthesize, synthesize
+from .translate import mock_translate, translate
+from .llm import LlmError, OpenAICompatibleClient
 from .rag import RagError, generate_from_document
 from .schemas import (
     DocumentGenerateRequest,
@@ -37,6 +39,10 @@ from .schemas import (
     GenerateResponse,
     GradeRequest,
     GradeResponse,
+    SynthesisRequest,
+    SynthesisResponse,
+    TranslateRequest,
+    TranslateResponse,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s - %(message)s")
@@ -132,6 +138,28 @@ def generate(req: GenerateRequest) -> GenerateResponse:
 def grade(req: GradeRequest) -> GradeResponse:
     """Corrige les réponses courtes d'une question en un seul appel au LLM."""
     return mock_grade(req, llm.model) if settings.is_mock else grade_answers(req, llm)
+
+
+@app.post("/v1/ideas/synthesis", response_model=SynthesisResponse, dependencies=[Depends(check_internal)])
+def ideas_synthesis(req: SynthesisRequest) -> SynthesisResponse:
+    """Intelligence collective : regroupe les idées proches et résume l'ensemble."""
+    if settings.is_mock:
+        return mock_synthesize(req, llm.model)
+    try:
+        return synthesize(req, llm)
+    except LlmError as e:
+        raise HTTPException(status_code=502, detail="Le LLM n'a pas pu faire la synthèse") from e
+
+
+@app.post("/v1/translate", response_model=TranslateResponse, dependencies=[Depends(check_internal)])
+def translate_texts(req: TranslateRequest) -> TranslateResponse:
+    """Public multilingue : traduit un lot de textes de la session dans une langue."""
+    if settings.is_mock:
+        return mock_translate(req, llm.model)
+    try:
+        return translate(req, llm)
+    except LlmError as e:
+        raise HTTPException(status_code=502, detail="Le LLM n'a pas pu traduire") from e
 
 
 @app.post("/v1/explanations", response_model=ExplainResponse, dependencies=[Depends(check_internal)])

@@ -15,13 +15,17 @@ public final class AiDtos {
     private AiDtos() {
     }
 
-    /** Demande de génération de questions à partir d'un extrait de cours (W7). */
+    /**
+     * Demande de génération de questions à partir d'un extrait de cours ou d'un simple sujet (W7).
+     * open : questions ouvertes pour recueillir des idées (brainstorming), sans choix.
+     */
     public record GenerateRequest(
-            @NotBlank @Size(min = 50, max = 20000, message = "Entre 50 et 20 000 caractères") String text,
+            @NotBlank @Size(min = 3, max = 20000, message = "Entre 3 et 20 000 caractères") String text,
             @NotNull ActivityType type,
             @Min(1) @Max(10) int count,
             String language,
-            String difficulty) {}
+            String difficulty,
+            Boolean open) {}
 
     public record GeneratedChoice(String label, boolean correct) {}
 
@@ -67,5 +71,27 @@ public final class AiDtos {
             @NotNull ActivityType type,
             @Min(1) @Max(10) int count,
             String language,
-            String difficulty) {}
+            String difficulty,
+            Boolean open) {}
+
+    // ---------- Intelligence collective : synthèse des idées ----------
+
+    public record IdeaToSynthesize(String id, String text, int votes) {}
+
+    public record SynthesisRequest(String question, String language, List<IdeaToSynthesize> ideas) {}
+
+    /** Groupe d'idées proches : proposition fusionnée (text) et identifiants des idées regroupées. */
+    public record IdeaGroup(String text, List<String> ideaIds) {}
+
+    public record SynthesisResponse(String summary, List<IdeaGroup> groups, String model) {}
+
+    // ---------- Public multilingue : traduction des échanges ----------
+
+    public record TextToTranslate(String id, String text) {}
+
+    public record TranslateRequest(String language, List<TextToTranslate> texts) {}
+
+    public record Translation(String id, String text) {}
+
+    public record TranslateResponse(List<Translation> translations, String model) {}
 }

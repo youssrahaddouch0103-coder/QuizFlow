@@ -13,7 +13,12 @@ type Source = 'text' | 'pdf'
  * W7 — l'IA propose, l'enseignant décide : les questions générées s'affichent ici,
  * et ne rejoignent l'activité que si l'enseignant clique sur "Ajouter".
  */
-export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q: AiGeneratedQuestion[]) => void }) {
+export default function AiPanel({ type, ideas = false, onAdd }: {
+  type: ActivityType
+  /** Brainstorming : l'IA propose des questions ouvertes pour recueillir des idées. */
+  ideas?: boolean
+  onAdd: (q: AiGeneratedQuestion[]) => void
+}) {
   const [source, setSource] = useState<Source>('text')
   const [text, setText] = useState('')
   const [count, setCount] = useState(3)
@@ -34,8 +39,8 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
     try {
       const res =
         source === 'pdf' && doc
-          ? await api.generateFromDocument(doc.id, { topic: topic.trim() || undefined, type, count, difficulty, language: getLang() })
-          : await api.generateQuestions({ text, type, count, difficulty, language: getLang() })
+          ? await api.generateFromDocument(doc.id, { topic: topic.trim() || undefined, type, count, difficulty, language: getLang(), open: ideas })
+          : await api.generateQuestions({ text, type, count, difficulty, language: getLang(), open: ideas })
       setSuggestions(res.questions)
       setModel(res.model)
     } catch (e) {
@@ -51,7 +56,9 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
   }
 
   const length = text.trim().length
-  const tooShort = length < 50
+  // Un sujet de quelques mots suffit ; un texte de cours donne des questions plus précises.
+  const tooShort = length < 3
+  const isTopic = length < 200 && !text.trim().includes('\n')
   const docReady = doc?.status === 'READY'
   const canGenerate = source === 'text' ? !tooShort : docReady
 
@@ -69,7 +76,7 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
         <div className="ai-hero__panel">
           <div className="ai-hero__tabs" role="tablist" aria-label={t("Source du contenu")}>
             <button type="button" role="tab" aria-selected={source === 'text'} className={source === 'text' ? 'is-selected' : ''} onClick={() => setSource('text')}>
-              {t("Coller un texte")}
+              {t("Sujet ou texte")}
             </button>
             <button type="button" role="tab" aria-selected={source === 'pdf'} className={source === 'pdf' ? 'is-selected' : ''} onClick={() => setSource('pdf')}>
               {t("Importer un PDF")}
@@ -83,13 +90,17 @@ export default function AiPanel({ type, onAdd }: { type: ActivityType; onAdd: (q
                 <textarea
                   className="textarea ai-hero__textarea"
                   maxLength={20000}
-                  placeholder={t("Collez le texte à utiliser pour créer vos questions")}
+                  placeholder={t("Écrivez un sujet (ex. l’utilité de l’intelligence artificielle) ou collez un texte de cours")}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                 />
               </label>
               <p className={`ai-hero__count ${tooShort ? '' : 'is-ready'}`}>
-                {tooShort ? t('{n} / 50 caractères minimum', { n: length }) : t('{n} caractères', { n: length })}
+                {tooShort
+                  ? t('Un sujet de quelques mots suffit.')
+                  : isTopic
+                    ? t('Sujet : l’IA s’appuie sur des connaissances générales.')
+                    : t('Texte de cours : {n} caractères', { n: length })}
               </p>
             </>
           ) : (

@@ -17,9 +17,11 @@ public class PublicController {
     public static final String TOKEN_HEADER = "X-Participant-Token";
 
     private final PlayerService players;
+    private final LiveTranslationService translations;
     private final AppProperties props;
 
-    public PublicController(PlayerService players, AppProperties props) {
+    public PublicController(PlayerService players, AppProperties props, LiveTranslationService translations) {
+        this.translations = translations;
         this.players = players;
         this.props = props;
     }
@@ -61,6 +63,14 @@ public class PublicController {
                              @RequestHeader(value = TOKEN_HEADER, required = false) String token,
                              @RequestParam(value = "lang", required = false) String lang) {
         return players.review(code.toUpperCase(), token, lang);
+    }
+
+    /** Public multilingue : la question en cours et les échanges, traduits dans la langue du participant. */
+    @GetMapping("/sessions/{code}/translation")
+    public TranslationView translation(@PathVariable String code,
+                                       @RequestHeader(value = TOKEN_HEADER, required = false) String token,
+                                       @RequestParam(value = "lang", required = false) String lang) {
+        return translations.forParticipant(code.toUpperCase(), token, lang);
     }
 
     /** Questions du public et idées : publier une contribution. */

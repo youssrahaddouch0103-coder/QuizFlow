@@ -13,7 +13,9 @@ import { CountdownRing } from '../../components/Timers'
 import { useCountdown } from '../../components/useCountdown'
 import { ContributionBoard, RankingAnswer, RatingAnswer, TextAnswer } from './PlayInputs'
 import Review, { ShortAnswerResult } from './Review'
-import { t } from '../../lib/i18n'
+import { t, useLang } from '../../lib/i18n'
+import LanguageMenu from '../../components/LanguageMenu'
+import { changesSomething, translatePlayerState, useLiveTranslation } from '../../lib/liveTranslation'
 import { QuestionImage } from '../../components/QuestionImage'
 
 /** Écran de l'étudiant pendant la session (mobile d'abord). */
@@ -57,12 +59,12 @@ export default function PlayPage() {
         setError(null)
         setState((s) =>
           s
-            ? { ...s, state: 'QUESTION_OUVERTE', question, answered: false, myChoiceIds: [], closed: undefined, myAnswerCorrect: undefined, contributions: [], myVotes: [], myContributions: [] }
+            ? { ...s, state: 'QUESTION_OUVERTE', question, answered: false, myChoiceIds: [], closed: undefined, myAnswerCorrect: undefined, contributions: [], myVotes: [], myContributions: [], synthesis: null }
             : s,
         )
       } else if (event.type === 'CONTRIBUTIONS') {
         const update = event.payload as ContributionsUpdate
-        setState((s) => (s && s.question?.id === update.questionId ? { ...s, contributions: update.contributions } : s))
+        setState((s) => (s && s.question?.id === update.questionId ? { ...s, contributions: update.contributions, synthesis: update.synthesis } : s))
       } else if (event.type === 'QUESTION_CLOSED' || event.type === 'SESSION_ENDED' || event.type === 'ANSWERS_GRADED') {
         void reload()
       } else if (event.type === 'SESSION_CANCELLED') {
@@ -75,6 +77,17 @@ export default function PlayPage() {
   const finished = state?.state === 'TERMINEE' || state?.state === 'ANNULEE'
   const status = useSessionChannel({ code: finished ? undefined : code, onEvent, onConnected: reload })
   const secondsLeft = useCountdown(state?.question, state?.state === 'QUESTION_OUVERTE')
+
+  // Public multilingue : la question et les échanges s'affichent dans la langue choisie sur le téléphone.
+  const lang = useLang()
+  const [showOriginal, setShowOriginal] = useState(false)
+  const liveQuestion = state && (state.state === 'QUESTION_OUVERTE' || state.state === 'QUESTION_FERMEE') ? state.question : null
+  const translationKey = identity && liveQuestion
+    ? [liveQuestion.id, lang, (state?.contributions ?? []).map((c) => c.id).join(','), state?.synthesis ?? ''].join('|')
+    : null
+  const translation = useLiveTranslation(translationKey, () => api.playerTranslation(code, identity!.token, lang))
+  const translated = changesSomething(translation, state)
+  const shown = state && translated && !showOriginal ? translatePlayerState(state, translation) : state
 
   if (!identity) return <Navigate to={`/join/${code}`} replace />
 
@@ -148,6 +161,7 @@ export default function PlayPage() {
         <span>👤 {identity.pseudo}</span>
         <span className="muted small">{state?.title}</span>
         {!finished && <ConnectionIndicator status={status} />}
+        <LanguageMenu />
       </div>
       <div className="player-body">
         <ErrorAlert message={error} />
@@ -156,9 +170,17 @@ export default function PlayPage() {
             <Spinner />
           </div>
         )}
-        {state && (
+        {state && translated && (
+          <div className="player-translation" role="status">
+            <span>🌐 {showOriginal ? t('Texte d’origine') : t('Traduit automatiquement')}</span>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowOriginal((o) => !o)}>
+              {showOriginal ? t('Voir la traduction') : t('Voir l’original')}
+            </button>
+          </div>
+        )}
+        {shown && (
           <PlayerContent
-            state={state}
+            state={shown}
             selected={selected}
             sending={sending}
             secondsLeft={secondsLeft}
@@ -228,6 +250,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
           key={q.id}
           kind={kind}
           contributions={state.contributions ?? []}
+          synthesis={state.synthesis}
           myVotes={state.myVotes ?? []}
           mine={state.myContributions ?? []}
           open={state.state === 'QUESTION_OUVERTE' && !timeUp}

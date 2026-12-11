@@ -5,12 +5,14 @@
 .mt-head { display: flex; align-items: center; justify-content: space-between; }
 .mt-head h2 { font-size: 1.2rem; }
 
-.mt-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
+.mt-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
 .mt-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
 .mt-tabs button.is-on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px #0002; }
 .mt-app { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; font-size: 0.8rem; font-weight: 800; font-style: normal; }
 .mt-app--ppt { background: #c43e1c; }
 .mt-app--teams { background: #5b5fc7; }
+.mt-app--meet { background: #00832d; }
+.mt-win--meet .mt-apps-btn { background: #e6f4ea; color: #137333; }
 
 .mt-stage { position: relative; container-type: inline-size; overflow: hidden; border-radius: 14px; background: #e9ecf2; }
 :root[data-theme='dark'] .mt-stage { background: #0a101c; }
@@ -174,4 +176,7 @@
 @media (max-width: 600px) {
   .mt-dialog { padding: 14px; }
   .mt-caption { font-size: 0.95rem; }
+}
+@media (max-width: 480px) {
+  .mt-tabs button { gap: 6px; padding: 8px 4px; font-size: 0.82rem; }
 }

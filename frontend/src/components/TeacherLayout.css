@@ -1,42 +1,338 @@
+/*
+ * Espace enseignant : barre du haut sur toute la largeur, menu à gauche, et contenu sur un panneau
+ * aux coins arrondis (mise en page inspirée des tableaux de bord type Slido, couleurs QuizFlow).
+ */
+.teacher-shell {
+  --sidebar-width: 248px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+/* ---------- Barre du haut ---------- */
+.teacher-header {
+  background: var(--surface);
+  backdrop-filter: none;
+  border-bottom: 0;
+}
+.teacher-header .app-header-inner {
+  max-width: none;
+  padding: 12px 24px;
+}
+.teacher-header .brand {
+  font-size: 1.3rem;
+}
 .teacher-header .user-menu {
   min-width: 0;
+  flex: none;
+  margin-inline-start: auto;
 }
-
-.teacher-header .user-menu span {
+.teacher-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.teacher-avatar {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--accent-strong);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.teacher-name {
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
-
 .teacher-header :is(a, button):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
 
-@media (max-width: 860px) {
+/* Bouton « menu » : seulement sur petit écran. */
+.teacher-menu-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  place-items: center;
+  cursor: pointer;
+}
+
+
+/* ---------- Corps : menu + panneau de contenu ---------- */
+.teacher-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.teacher-sidebar {
+  flex: none;
+  width: var(--sidebar-width);
+  padding: 18px 14px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  background: var(--surface);
+  position: sticky;
+  top: 66px;
+  align-self: flex-start;
+  max-height: calc(100vh - 66px);
+  overflow-y: auto;
+}
+
+.teacher-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.teacher-nav a,
+.teacher-nav__app {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  width: 100%;
+}
+.teacher-nav__icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.teacher-nav a:hover,
+.teacher-nav__app:hover {
+  background: var(--surface-2);
+}
+.teacher-nav a.active {
+  color: var(--primary);
+}
+.teacher-nav a.active .teacher-nav__icon {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.teacher-nav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.teacher-nav__title {
+  margin: 0 0 4px;
+  padding-inline: 12px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.teacher-nav__app {
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding-block: 8px;
+}
+.teacher-nav__app .mt-app {
+  margin-inline: 6px 4px;
+}
+
+.teacher-main.container {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 32px clamp(18px, 3.2vw, 48px) 60px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-start-start-radius: 22px;
+}
+.teacher-main > * {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.teacher-sidebar-backdrop {
+  display: none;
+}
+
+/* Éditeur : barre d'outils de la page collée en haut (retour, état, Enregistrer, Lancer). */
+/* (la règle de largeur ci-dessous laisse tout l'écran aux colonnes) */
+.teacher-shell.is-editor .teacher-main > * {
+  max-width: 1400px;
+}
+.teacher-main .activity-editor > .editor-topbar {
+  position: sticky;
+  /* Un peu sous la barre du haut (qui passe devant) : aucun contenu ne dépasse entre les deux. */
+  top: 56px;
+  z-index: 8;
+  margin-top: -16px;
+  padding: 12px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.teacher-main .activity-editor > .editor-topbar .editor-topbar__back {
+  font-size: 0.95rem;
+}
+.teacher-main .question-navigator,
+.teacher-main .editor-side {
+  top: 140px;
+  max-height: calc(100vh - 160px);
+}
+
+/*
+ * Éditeur : le menu de gauche est caché pour laisser la place aux trois colonnes
+ * (questions, édition, assistant IA). Le bouton ☰ l'ouvre par-dessus la page.
+ */
+.teacher-shell.is-editor .teacher-menu-toggle {
+  display: inline-grid;
+}
+.teacher-shell.is-editor .teacher-sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  z-index: 40;
+  align-self: stretch;
+  max-height: none;
+  padding-top: 24px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  transform: translateX(-105%);
+  transition: transform 0.2s ease;
+}
+[dir='rtl'] .teacher-shell.is-editor .teacher-sidebar {
+  transform: translateX(105%);
+}
+.teacher-shell.is-editor.menu-open .teacher-sidebar {
+  transform: none;
+}
+.teacher-shell.is-editor.menu-open .teacher-sidebar-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  border: 0;
+  background: rgba(0, 0, 0, 0.35);
+}
+.teacher-shell.is-editor .teacher-main.container {
+  max-width: none;
+  border-inline: 0;
+  border-start-start-radius: 0;
+}
+.teacher-shell.is-editor:not(.menu-open) .teacher-sidebar {
+  box-shadow: none;
+}
+
+/* ---------- Tablette et téléphone : le menu devient un tiroir ---------- */
+@media (max-width: 900px) {
+  .teacher-menu-toggle {
+    display: inline-grid;
+  }
   .teacher-header .app-header-inner {
     flex-wrap: wrap;
-    gap: 8px 16px;
+    gap: 8px 12px;
     padding-inline: 14px;
   }
-
-  .teacher-header .nav {
-    display: flex;
-    flex: 1 0 auto;
-    flex-wrap: wrap;
+  .teacher-name {
+    display: none;
   }
-
-  .teacher-header :is(.nav a, .user-menu button) {
+  .teacher-header .user-menu button {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
   }
+
+  .teacher-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    z-index: 40;
+    /* Un élément positionné suit align-self : on l'étire sur toute la hauteur. */
+    align-self: stretch;
+    max-height: none;
+    padding-top: 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+  }
+  [dir='rtl'] .teacher-sidebar {
+    transform: translateX(105%);
+  }
+  .teacher-shell.menu-open .teacher-sidebar {
+    transform: none;
+  }
+  .teacher-shell.menu-open .teacher-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    border: 0;
+    background: rgba(0, 0, 0, 0.35);
+  }
+  .teacher-main.container {
+    border-inline: 0;
+    border-start-start-radius: 0;
+    padding-inline: 14px;
+  }
 }
 
-/* Actions propres à la page en cours, affichées dans la barre du haut. */
-.teacher-header .header-actions { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; justify-content: flex-end; }
-.teacher-header .header-actions:empty { display: none; }
-.teacher-header .user-menu { flex: none; }
-body:has(.activity-editor) .teacher-header .app-header-inner { max-width: 1400px; }
-.teacher-header .nav:has(~ .header-actions:not(:empty)) { flex: none; }
-@media (max-width: 860px) {
-  .teacher-header .header-actions { order: 10; flex-basis: 100%; }
+@media (max-width: 560px) {
+  .teacher-header .user-menu {
+    gap: 8px;
+  }
+  .teacher-avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teacher-sidebar {
+    transition: none;
+  }
+}
+
+/* Historique : même tableau que « Mes activités » */
+.history-list {
+  border-radius: 16px;
+  box-shadow: none;
+}
+.history-list .table th {
+  padding: 20px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+}
+.history-list .table td {
+  padding: 16px 24px;
+}
+.history-list .table tbody tr:hover {
+  background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
 }
