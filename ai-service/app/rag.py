@@ -64,6 +64,7 @@ def generate_from_document(
         count=req.count,
         language=req.language,
         difficulty=req.difficulty,
+        open=req.open,
     )
     resp = generate_questions(
         gen_req, llm, max_attempts, build_prompt=lambda r: build_document_prompt(r, passages, req.topic)

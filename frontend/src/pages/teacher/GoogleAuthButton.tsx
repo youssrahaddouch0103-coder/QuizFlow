@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { request } from '../../api/client'
+import { ApiError, request } from '../../api/client'
 import { errorMessage } from '../../lib/uiErrors'
 import type { AuthResponse } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
@@ -27,6 +27,24 @@ const identity = () =>
   (window as Window & { google?: { accounts: { id: GoogleIdentity } } }).google?.accounts.id
 
 let scriptLoad: Promise<GoogleIdentity> | undefined
+
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
+
+/**
+ * Le serveur peut être en train de redémarrer (après un « docker compose up ») : on réessaie quelques fois
+ * avant d'afficher une erreur. Seules les erreurs passagères (réseau, 502, 503…) sont réessayées.
+ */
+async function withRetry<T>(call: () => Promise<T>, isActive: () => boolean, tries = 5): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await call()
+    } catch (e) {
+      const transient = !(e instanceof ApiError) || e.status === 0 || e.status >= 500
+      if (!transient || i >= tries || !isActive()) throw e
+      await wait(1500 * i)
+    }
+  }
+}
 
 function loadIdentity(): Promise<GoogleIdentity> {
   const loaded = identity()
@@ -107,9 +125,9 @@ export default function GoogleAuthButton({ disabled, onPowerPointCode }: {
 
     async function prepare() {
       try {
-        const challenge = await request<GoogleChallenge | undefined>('/api/auth/google/challenge', {
+        const challenge = await withRetry(() => request<GoogleChallenge | undefined>('/api/auth/google/challenge', {
           method: 'POST', body: {}, auth: false,
-        })
+        }), () => active)
         if (!active) return
         if (!challenge) {
           setEnabled(false)
@@ -117,7 +135,7 @@ export default function GoogleAuthButton({ disabled, onPowerPointCode }: {
           return
         }
         setEnabled(true)
-        const api = await loadIdentity()
+        const api = await withRetry(loadIdentity, () => active, 3)
         if (!active || !element) return
         api.initialize({
           client_id: challenge.clientId,

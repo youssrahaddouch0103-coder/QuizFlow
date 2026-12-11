@@ -1,0 +1,333 @@
+/* « Mes activités » en liste (mise en page type Slido, couleurs QuizFlow). */
+
+.dashboard-page {
+  gap: 18px;
+}
+
+/* Session en cours : bandeau discret au-dessus des onglets */
+.dashboard-page .dashboard-sessions {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--primary-soft);
+}
+.dashboard-page .dashboard-sessions h2 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dashboard-session {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Onglets + bouton Créer */
+.dashboard-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dashboard-page .dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  align-self: auto;
+}
+.dashboard-page .dashboard-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.02rem;
+  cursor: pointer;
+}
+.dashboard-page .dashboard-filters button:hover {
+  background: var(--surface);
+}
+.dashboard-page .dashboard-filters button.active {
+  border-color: var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: none;
+}
+.dashboard-page .dashboard-filter-count {
+  min-width: 26px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+}
+.dashboard-page .dashboard-filters button.active .dashboard-filter-count {
+  background: var(--primary);
+  color: var(--surface);
+}
+
+/* Bouton « + Créer » et son menu */
+.dashboard-create-menu {
+  position: relative;
+}
+.dashboard-create-btn {
+  min-height: 46px;
+  padding-inline: 22px;
+  font-size: 1.02rem;
+  gap: 10px;
+}
+.dashboard-create-btn span {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.dashboard-page .dashboard-create {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  width: min(360px, 90vw);
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px rgba(27, 42, 74, 0.16);
+}
+.dashboard-page .dashboard-create-link {
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+/* Recherche + tri */
+.dashboard-page .dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.dashboard-search {
+  position: relative;
+  flex: 0 1 460px;
+  min-width: 0;
+}
+.dashboard-search .input {
+  width: 100%;
+  height: 50px;
+  padding-inline: 16px 46px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.dashboard-search__icon {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 16px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.dashboard-sort .select {
+  height: 50px;
+  min-width: 240px;
+  border-radius: 12px;
+  background-color: var(--surface);
+}
+
+/* Liste */
+.dashboard-list {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: visible;
+}
+.dashboard-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dashboard-list__head,
+.dashboard-page .dashboard-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(130px, 180px) minmax(200px, auto);
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+}
+.dashboard-list__head {
+  padding-block: 20px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  color: var(--text);
+}
+.dashboard-list__actions-title {
+  text-align: end;
+}
+.dashboard-page .dashboard-card {
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.dashboard-page .dashboard-card:last-child {
+  border-bottom: 0;
+}
+.dashboard-page .dashboard-card:hover {
+  background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+}
+.dashboard-card__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--primary);
+  background: var(--accent-soft);
+}
+.dashboard-card__icon.is-poll {
+  --symbol-accent: #b5dfd0;
+  color: var(--teal);
+  background: var(--teal-soft);
+}
+.dashboard-card__icon svg {
+  width: 34px;
+  height: 34px;
+}
+.dashboard-card__details {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.dashboard-page .dashboard-card h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+.dashboard-card__details p {
+  margin: 0;
+}
+.dashboard-card__type {
+  font-weight: 600;
+  color: var(--text);
+}
+.dashboard-card__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dashboard-page .dashboard-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+/* Menu « ⋯ » */
+.dashboard-page .dashboard-card-more {
+  position: relative;
+}
+.dashboard-page .dashboard-card-more[open] {
+  flex-basis: auto;
+}
+.dashboard-page .dashboard-card-more summary::after,
+.dashboard-page .dashboard-card-more[open] summary::after {
+  content: none;
+}
+.dashboard-more-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+.dashboard-more-btn::-webkit-details-marker {
+  display: none;
+}
+.dashboard-more-btn:hover,
+.dashboard-card-more[open] .dashboard-more-btn {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.dashboard-page .dashboard-card-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 15;
+  display: grid;
+  gap: 2px;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgba(27, 42, 74, 0.14);
+}
+.dashboard-page .dashboard-card-options .btn {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.dashboard-page .dashboard-result-count {
+  margin: 0;
+}
+
+/* Petit écran : chaque activité devient une carte empilée */
+@media (max-width: 760px) {
+  .dashboard-list__head {
+    display: none;
+  }
+  .dashboard-page .dashboard-card {
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding: 14px 16px;
+    gap: 10px 12px;
+  }
+  .dashboard-card__status {
+    grid-column: 2;
+  }
+  .dashboard-page .dashboard-card__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .dashboard-search,
+  .dashboard-sort,
+  .dashboard-sort .select {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+  }
+  .dashboard-top .spacer {
+    display: none;
+  }
+}
+
+.dashboard-page .dashboard-create-icon--brainstorm {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+.dashboard-page .dashboard-create-icon--brainstorm svg {
+  width: 28px;
+  height: 28px;
+}

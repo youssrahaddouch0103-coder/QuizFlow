@@ -106,9 +106,11 @@ export function RankingAnswer({ choices, disabled, sending, onSubmit }: {
 }
 
 /** Questions du public et idées : publier, puis voter pour les contributions des autres. */
-export function ContributionBoard({ kind, contributions, myVotes, mine, open, sending, onPost, onVote }: {
+export function ContributionBoard({ kind, contributions, synthesis, myVotes, mine, open, sending, onPost, onVote }: {
   kind: QuestionKind
   contributions: ContributionView[]
+  /** Question « Idées » : résumé de la synthèse de l'IA. */
+  synthesis?: string | null
   myVotes: string[]
   mine: string[]
   open: boolean
@@ -120,6 +122,13 @@ export function ContributionBoard({ kind, contributions, myVotes, mine, open, se
   const qa = kind === 'QR'
   return (
     <div className="stack" style={{ gap: 12 }}>
+      {synthesis && (
+        <section className="player-synthesis" aria-label={t('Synthèse collective')}>
+          <strong>✨ {t('Synthèse collective')}</strong>
+          <p>{synthesis}</p>
+          <small>{t('Votez pour les propositions, ou ajoutez vos idées pour l’enrichir.')}</small>
+        </section>
+      )}
       {open && (
         <form
           className="player-post"
@@ -148,7 +157,10 @@ export function ContributionBoard({ kind, contributions, myVotes, mine, open, se
           const voted = myVotes.includes(c.id)
           return (
             <li key={c.id} className={c.done ? 'is-done' : ''}>
-              <span className="player-contributions__text">{c.text}</span>
+              <span className="player-contributions__text">
+                {c.sourceCount ? <span className="player-synthesis-badge">✨ {t('Synthèse de {n} idées', { n: c.sourceCount })}</span> : null}
+                {c.text}
+              </span>
               <button
                 type="button"
                 className={`player-vote ${voted ? 'on' : ''}`}

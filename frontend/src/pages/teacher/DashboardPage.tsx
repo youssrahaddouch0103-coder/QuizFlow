@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api/api'
 import { errorMessage } from '../../lib/uiErrors'
@@ -6,10 +6,10 @@ import type { Activity, ActivityStatus, SessionSummary } from '../../api/types'
 import { ErrorAlert, PageLoader, StateBadge } from '../../components/ui'
 import ActivityCard from './ActivityCard'
 import ActivitySymbol from '../../components/ActivitySymbol'
-import MicrosoftTutorial from '../../components/MicrosoftTutorial'
 import DashboardEmptyState from './DashboardEmptyState'
 import { uiText } from '../../lib/uiText'
 import './DashboardPage.css'
+import './DashboardList.css'
 import { t, translated } from '../../lib/i18n'
 
 type Filter = 'ALL' | ActivityStatus
@@ -36,7 +36,6 @@ export default function DashboardPage() {
   const [loadError, setLoadError] = useState(false)
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState('')
-  const [tutorial, setTutorial] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -116,47 +115,13 @@ export default function DashboardPage() {
 
   return (
     <div className="stack dashboard-page">
-      <header className="card dashboard-heading">
-        <h1 className="dashboard-title">{t("Mes activités")}</h1>
-        <div className="dashboard-create">
-          <Link to="/activities/new?type=QUIZ" className="dashboard-create-link">
-            <span className="dashboard-create-icon" aria-hidden="true">
-              <ActivitySymbol kind="quiz" />
-            </span>
-            <span className="dashboard-create-copy"><strong>{t("Nouveau quiz")}</strong><small>{uiText.activity.quizHint}</small></span>
-            <span className="dashboard-create-arrow" aria-hidden="true">→</span>
-          </Link>
-          <Link to="/activities/new?type=SONDAGE" className="dashboard-create-link">
-            <span className="dashboard-create-icon dashboard-create-icon--poll" aria-hidden="true">
-              <ActivitySymbol kind="poll" />
-            </span>
-            <span className="dashboard-create-copy"><strong>{t("Nouveau sondage")}</strong><small>{uiText.activity.pollHint}</small></span>
-            <span className="dashboard-create-arrow" aria-hidden="true">→</span>
-          </Link>
-          <button type="button" className="dashboard-ms-btn" onClick={() => setTutorial(true)}>
-            <span className="mt-app mt-app--ppt" aria-hidden="true">P</span>
-            <span className="mt-app mt-app--teams" aria-hidden="true">T</span>
-            {t("PowerPoint et Teams")}
-          </button>
-        </div>
-      </header>
-
-      <div aria-live="assertive"><ErrorAlert message={error} /></div>
-      <div role="status">{notice && <p className="dashboard-notice">{notice}</p>}</div>
-      {loadError && (
-        <div className="card stack dashboard-load-error">
-          <p role="alert">{t("Impossible de charger vos activités. Vérifiez votre connexion, puis réessayez.")}</p>
-          <button type="button" className="btn btn-outline" onClick={() => void load()} disabled={loading || busyId !== null}>
-            {t("Réessayer")}
-          </button>
-        </div>
-      )}
+      <h1 className="sr-only">{t("Mes activités")}</h1>
 
       {activeSessions.length > 0 && (
-        <div className="card stack dashboard-sessions">
+        <section className="dashboard-sessions" aria-label={activeSessions.length === 1 ? t("Session en cours") : t("Sessions en cours")}>
           <h2>{activeSessions.length === 1 ? t("Session en cours") : t("Sessions en cours")}</h2>
           {activeSessions.map((s) => (
-            <div key={s.id} className="row">
+            <div key={s.id} className="dashboard-session">
               <StateBadge state={s.state} />
               <strong>{s.activityTitle}</strong>
               <span className="muted">
@@ -168,43 +133,52 @@ export default function DashboardPage() {
               </Link>
             </div>
           ))}
-        </div>
+        </section>
       )}
 
-      {activities && activities.length > 0 && (
-        <section className="card dashboard-toolbar" aria-label={t("Rechercher et filtrer les activités")}>
-          <div className="dashboard-toolbar-fields">
-            <label className="dashboard-search">
-              {t("Rechercher par titre")}
-              <input className="input" type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("Ex. Réunion d’équipe")} />
-            </label>
-            <label>
-              {t("Trier par")}
-              <select className="select" value={sort} onChange={(event) => setSort(event.currentTarget.value === 'title' ? 'title' : 'recent')}>
-                <option value="recent">{t("Dernière modification")}</option>
-                <option value="title">{t("Titre (A à Z)")}</option>
-              </select>
-            </label>
-          </div>
-          <div className="dashboard-toolbar-bottom">
-            <div className="tabs dashboard-filters" role="group" aria-label={t("Filtrer les activités")}>
-              {FILTERS.map((f) => (
-                <button
-                  key={f.key}
-                  type="button"
-                  aria-pressed={filter === f.key}
-                  className={filter === f.key ? 'active' : ''}
-                  onClick={() => setFilter(f.key)}
-                >
-                  {f.label} <span className="dashboard-filter-count">{counts[f.key]}</span>
-                </button>
-              ))}
-            </div>
-            <p className="muted small dashboard-result-count" role="status">
-              {visible.length} {visible.length === 1 ? t("activité affichée") : t("activités affichées")}
-            </p>
-          </div>
-        </section>
+      <div className="dashboard-top">
+        <div className="dashboard-filters" role="group" aria-label={t("Filtrer les activités")}>
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              aria-pressed={filter === f.key}
+              className={filter === f.key ? 'active' : ''}
+              onClick={() => setFilter(f.key)}
+            >
+              {f.label} <span className="dashboard-filter-count">{counts[f.key]}</span>
+            </button>
+          ))}
+        </div>
+        <span className="spacer" />
+        <CreateMenu />
+      </div>
+
+      <section className="dashboard-toolbar" aria-label={t("Rechercher et filtrer les activités")}>
+        <label className="dashboard-search">
+          <span className="sr-only">{t("Rechercher par titre")}</span>
+          <input className="input" type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("Rechercher par titre")} title={t("Ex. Réunion d’équipe")} />
+          <svg className="dashboard-search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        </label>
+        <span className="spacer" />
+        <label className="dashboard-sort">
+          <span className="sr-only">{t("Trier par")}</span>
+          <select className="select" value={sort} onChange={(event) => setSort(event.currentTarget.value === 'title' ? 'title' : 'recent')} aria-label={t("Trier par")}>
+            <option value="recent">{t("Dernière modification")}</option>
+            <option value="title">{t("Titre (A à Z)")}</option>
+          </select>
+        </label>
+      </section>
+
+      <div aria-live="assertive"><ErrorAlert message={error} /></div>
+      <div role="status">{notice && <p className="dashboard-notice">{notice}</p>}</div>
+      {loadError && (
+        <div className="card stack dashboard-load-error">
+          <p role="alert">{t("Impossible de charger vos activités. Vérifiez votre connexion, puis réessayez.")}</p>
+          <button type="button" className="btn btn-outline" onClick={() => void load()} disabled={loading || busyId !== null}>
+            {t("Réessayer")}
+          </button>
+        </div>
       )}
 
       {!activities && loading && <PageLoader />}
@@ -218,50 +192,116 @@ export default function DashboardPage() {
         />
       )}
       {visible.length > 0 && (
-        <div className="grid dashboard-grid">
-          {visible.map((a) => {
-            const busy = busyId !== null || loading
-            return (
-              <ActivityCard key={a.id} activity={a}>
-                {a.status === 'PRETE' && (
-                  <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => launch(a)}>
-                    {t("Lancer")}
-                  </button>
-                )}
-                {!a.locked && a.status !== 'ARCHIVEE' && (
-                  <Link className="btn btn-outline btn-sm" to={`/activities/${a.id}/edit`}>
-                    {t("Modifier")}
-                  </Link>
-                )}
-                {a.status === 'ARCHIVEE' && (
-                  <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.restoreActivity(a.id), t("Activité restaurée."))}>
-                    {t("Restaurer")}
-                  </button>
-                )}
-                <details className="dashboard-card-more">
-                  <summary className="btn btn-ghost btn-sm" aria-label={`Autres actions pour ${a.title || t("Sans titre")}`}>{t("Autres actions")}</summary>
-                  <div className="dashboard-card-options">
-                    <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.duplicateActivity(a.id), t("Activité dupliquée."))}>
-                      {t("Dupliquer")}
+        <div className="dashboard-list">
+          <div className="dashboard-list__head" aria-hidden="true">
+            <span />
+            <span>{t("Activité")}</span>
+            <span>{t("État")}</span>
+            <span className="dashboard-list__actions-title">{t("Actions")}</span>
+          </div>
+          <ul>
+            {visible.map((a) => {
+              const busy = busyId !== null || loading
+              return (
+                <ActivityCard key={a.id} activity={a}>
+                  {a.status === 'PRETE' && (
+                    <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => launch(a)}>
+                      {t("Lancer")}
                     </button>
-                    {a.status === 'PRETE' && (
-                      <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.archiveActivity(a.id), t("Activité archivée."))}>
-                        {t("Archiver")}
+                  )}
+                  {!a.locked && a.status !== 'ARCHIVEE' && (
+                    <Link className="btn btn-outline btn-sm" to={`/activities/${a.id}/edit`}>
+                      {t("Modifier")}
+                    </Link>
+                  )}
+                  {a.status === 'ARCHIVEE' && (
+                    <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.restoreActivity(a.id), t("Activité restaurée."))}>
+                      {t("Restaurer")}
+                    </button>
+                  )}
+                  <details className="dashboard-card-more">
+                    <summary className="dashboard-more-btn" aria-label={`${t("Autres actions")} : ${a.title || t("Sans titre")}`} title={t("Autres actions")}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+                    </summary>
+                    <div className="dashboard-card-options">
+                      <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.duplicateActivity(a.id), t("Activité dupliquée."))}>
+                        {t("Dupliquer")}
                       </button>
-                    )}
-                    {!a.locked && (
-                      <button className="btn btn-danger btn-sm" disabled={busy} onClick={() => remove(a)}>
-                        {t("Supprimer")}
-                      </button>
-                    )}
-                  </div>
-                </details>
-              </ActivityCard>
-            )
-          })}
+                      {a.status === 'PRETE' && (
+                        <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.archiveActivity(a.id), t("Activité archivée."))}>
+                          {t("Archiver")}
+                        </button>
+                      )}
+                      {!a.locked && (
+                        <button className="btn btn-danger btn-sm" disabled={busy} onClick={() => remove(a)}>
+                          {t("Supprimer")}
+                        </button>
+                      )}
+                    </div>
+                  </details>
+                </ActivityCard>
+              )
+            })}
+          </ul>
         </div>
       )}
-      <MicrosoftTutorial open={tutorial} onClose={() => setTutorial(false)} />
+      {activities && activities.length > 0 && (
+        <p className="muted small dashboard-result-count" role="status">
+          {visible.length} {visible.length === 1 ? t("activité affichée") : t("activités affichées")}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Bouton « + Créer » : nouveau quiz, sondage ou brainstorming (le tutoriel PowerPoint et Teams est dans le menu de gauche). */
+function CreateMenu() {
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className="dashboard-create-menu" ref={root}>
+      <button type="button" className="btn btn-primary dashboard-create-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
+        <span aria-hidden="true">+</span> {t("Créer")}
+      </button>
+      {open && (
+        <div className="dashboard-create">
+          <Link to="/activities/new?type=QUIZ" className="dashboard-create-link">
+            <span className="dashboard-create-icon" aria-hidden="true">
+              <ActivitySymbol kind="quiz" />
+            </span>
+            <span className="dashboard-create-copy"><strong>{t("Nouveau quiz")}</strong><small>{uiText.activity.quizHint}</small></span>
+          </Link>
+          <Link to="/activities/new?type=SONDAGE" className="dashboard-create-link">
+            <span className="dashboard-create-icon dashboard-create-icon--poll" aria-hidden="true">
+              <ActivitySymbol kind="poll" />
+            </span>
+            <span className="dashboard-create-copy"><strong>{t("Nouveau sondage")}</strong><small>{uiText.activity.pollHint}</small></span>
+          </Link>
+          <Link to="/activities/new?type=SONDAGE&preset=brainstorming" className="dashboard-create-link">
+            <span className="dashboard-create-icon dashboard-create-icon--brainstorm" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" />
+              </svg>
+            </span>
+            <span className="dashboard-create-copy"><strong>{t("Nouveau brainstorming")}</strong><small>{uiText.activity.brainstormHint}</small></span>
+          </Link>
+        </div>
+      )}
     </div>
   )
 }

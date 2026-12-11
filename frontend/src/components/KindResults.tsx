@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ContributionView, GradedAnswer, QuestionKind, RankItem, RatingStats, WordCount } from '../api/types'
 import { t, translated } from '../lib/i18n'
 import './KindResults.css'
@@ -12,13 +13,18 @@ export interface KindData {
   graded?: GradedAnswer[] | null
   /** Réponse courte : réponse attendue (affichée à l'enseignant). */
   expectedAnswer?: string | null
+  /** Question « Idées » : résumé de la dernière synthèse de l'IA. */
+  synthesis?: string | null
 }
 
-export function KindResults({ kind, data, onModerate }: {
+export function KindResults({ kind, data, onModerate, onSynthesize, synthesizing = false }: {
   kind: QuestionKind
   data: KindData
   /** Écran de l'enseignant : marquer une contribution comme traitée, ou la masquer. */
   onModerate?: (id: string, change: { done?: boolean; hidden?: boolean }) => void
+  /** Écran de l'enseignant, question « Idées » : demander une synthèse à l'IA. */
+  onSynthesize?: () => void
+  synthesizing?: boolean
 }) {
   switch (kind) {
     case 'NUAGE':
@@ -32,8 +38,21 @@ export function KindResults({ kind, data, onModerate }: {
     case 'COURTE':
       return <GradedList items={data.graded ?? []} expected={data.expectedAnswer} />
     case 'QR':
-    case 'IDEES':
       return <ContributionList items={data.contributions ?? []} onModerate={onModerate} />
+    case 'IDEES':
+      return (
+        <div className="kind-ideas">
+          {(onSynthesize || data.synthesis) && (
+            <SynthesisPanel
+              summary={data.synthesis}
+              ideaCount={(data.contributions ?? []).filter((c) => !c.hidden && !c.mergedInto).length}
+              onSynthesize={onSynthesize}
+              busy={synthesizing}
+            />
+          )}
+          <ContributionList items={data.contributions ?? []} onModerate={onModerate} />
+        </div>
+      )
     default:
       return null
   }
@@ -113,14 +132,47 @@ function RankingView({ ranking }: { ranking: RankItem[] }) {
   )
 }
 
+/** Intelligence collective : bouton de synthèse (enseignant) et résumé de l'IA. */
+function SynthesisPanel({ summary, ideaCount, onSynthesize, busy }: {
+  summary?: string | null
+  ideaCount: number
+  onSynthesize?: () => void
+  busy: boolean
+}) {
+  return (
+    <section className="kind-synthesis" aria-label={t('Intelligence collective')}>
+      <div className="kind-synthesis__head">
+        <span className="kind-synthesis__icon" aria-hidden="true">✨</span>
+        <div>
+          <strong>{t('Intelligence collective')}</strong>
+          {onSynthesize && <small>{t('L’IA regroupe les idées proches en propositions que le public peut voter.')}</small>}
+        </div>
+        {onSynthesize && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={onSynthesize} disabled={busy || ideaCount < 2}
+            title={ideaCount < 2 ? t('Il faut au moins deux idées pour faire une synthèse') : undefined}>
+            {busy ? t('Synthèse en cours…') : summary ? t('Nouvelle synthèse') : t('Synthèse IA')}
+          </button>
+        )}
+      </div>
+      {summary && <p className="kind-synthesis__summary">{summary}</p>}
+    </section>
+  )
+}
+
 function ContributionList({ items, onModerate }: { items: ContributionView[]; onModerate?: KindResultsModerate }) {
-  if (items.length === 0) return <div className="kind-card"><Empty /></div>
+  // Les idées regroupées par une synthèse sont rangées sous la proposition qui les remplace.
+  const top = items.filter((c) => !c.mergedInto)
+  if (top.length === 0) return <div className="kind-card"><Empty /></div>
   return (
     <ul className="kind-contributions">
-      {items.map((c) => (
-        <li key={c.id} className={`${c.done ? 'is-done' : ''} ${c.hidden ? 'is-hidden' : ''}`}>
+      {top.map((c) => (
+        <li key={c.id} className={`${c.done ? 'is-done' : ''} ${c.hidden ? 'is-hidden' : ''} ${c.sourceCount ? 'is-synthesis' : ''}`}>
           <span className="kind-contributions__votes">▲ {c.votes}</span>
-          <span className="kind-contributions__text">{c.text}</span>
+          <span className="kind-contributions__text">
+            {c.sourceCount ? <span className="kind-synthesis-badge">✨ {t('Synthèse de {n} idées', { n: c.sourceCount })}</span> : null}
+            {c.text}
+            <MergedSources items={items} parentId={c.id} />
+          </span>
           {onModerate && (
             <span className="kind-contributions__actions">
               <button type="button" className="btn btn-sm btn-outline" onClick={() => onModerate(c.id, { done: !c.done })}>
@@ -134,6 +186,27 @@ function ContributionList({ items, onModerate }: { items: ContributionView[]; on
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Vue enseignant : les idées d'origine d'une proposition de synthèse, repliées. */
+function MergedSources({ items, parentId }: { items: ContributionView[]; parentId: string }) {
+  const [open, setOpen] = useState(false)
+  const sources = items.filter((x) => x.mergedInto === parentId)
+  if (sources.length === 0) return null
+  return (
+    <span className="kind-merged">
+      <button type="button" className="kind-merged__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {open ? t('Masquer les idées regroupées') : t('Voir les idées regroupées ({n})', { n: sources.length })}
+      </button>
+      {open && (
+        <ul>
+          {sources.map((x) => (
+            <li key={x.id}>{x.text}</li>
+          ))}
+        </ul>
+      )}
+    </span>
   )
 }
 

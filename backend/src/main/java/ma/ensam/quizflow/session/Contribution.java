@@ -10,6 +10,8 @@ import java.util.UUID;
 /**
  * Questions du public et idées : texte publié par un étudiant pendant qu'une question est ouverte.
  * Les autres étudiants votent pour les contributions qui les intéressent (un vote chacun).
+ * Une idée peut aussi venir d'une synthèse de l'IA : elle regroupe plusieurs idées proches
+ * (sourceCount), n'a pas d'auteur, et les idées regroupées pointent vers elle (mergedInto).
  */
 @Entity
 @Table(name = "contributions")
@@ -24,7 +26,8 @@ public class Contribution {
     @Column(name = "question_id", nullable = false)
     private String questionId;
 
-    @Column(name = "participant_id", nullable = false)
+    /** Auteur ; null pour une proposition issue d'une synthèse. */
+    @Column(name = "participant_id")
     private UUID participantId;
 
     @Column(nullable = false, length = 300)
@@ -38,6 +41,14 @@ public class Contribution {
 
     @Column(nullable = false)
     private boolean hidden;
+
+    /** Proposition de synthèse qui a regroupé cette idée (null sinon). */
+    @Column(name = "merged_into")
+    private UUID mergedInto;
+
+    /** Proposition de synthèse : nombre d'idées d'origine regroupées (null pour une idée d'étudiant). */
+    @Column(name = "source_count")
+    private Integer sourceCount;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "contribution_votes", joinColumns = @JoinColumn(name = "contribution_id"))
@@ -54,6 +65,15 @@ public class Contribution {
         this.participantId = participantId;
         this.text = text;
         this.createdAt = Instant.now();
+    }
+
+    /** Proposition de synthèse : soutenue d'office par ceux qui avaient voté pour l'une des idées regroupées. */
+    public static Contribution synthesized(UUID sessionId, String questionId, String text, int sourceCount,
+                                           Set<UUID> supporters) {
+        Contribution c = new Contribution(sessionId, questionId, null, text);
+        c.sourceCount = sourceCount;
+        c.voters = new HashSet<>(supporters);
+        return c;
     }
 
     /** Ajoute ou retire le vote d'un étudiant ; renvoie true si l'étudiant vote désormais pour cette contribution. */
@@ -76,5 +96,12 @@ public class Contribution {
     public boolean isHidden() { return hidden; }
     public void setHidden(boolean hidden) { this.hidden = hidden; }
     public Set<UUID> getVoters() { return voters; }
+    public UUID getMergedInto() { return mergedInto; }
+    public void setMergedInto(UUID mergedInto) { this.mergedInto = mergedInto; }
+    public Integer getSourceCount() { return sourceCount; }
+    /** Nombre d'idées d'étudiants représentées (1 pour une idée simple). */
+    public int weight() { return sourceCount == null ? 1 : sourceCount; }
+    /** Encore proposée au vote : ni masquée, ni regroupée dans une synthèse. */
+    public boolean isActive() { return !hidden && mergedInto == null; }
     public int getVotes() { return voters.size(); }
 }

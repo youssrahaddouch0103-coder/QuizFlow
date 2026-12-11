@@ -59,14 +59,16 @@ public class SessionService {
     private final EventPublisher events;
     private final ContributionRepository contributions;
     private final AnswerGrader grader;
+    private final IdeaSynthesisStore syntheses;
 
     public SessionService(SessionRepository sessions, ParticipantRepository participants, AnswerRepository answers,
                           ParticipantResultRepository results, QuestionStatRepository questionStats,
                           ActivityService activityService, ActivityRepository activityRepository,
                           LiveSessionRegistry registry, ScoringService scoring, EventPublisher events,
-                          ContributionRepository contributions, AnswerGrader grader) {
+                          ContributionRepository contributions, AnswerGrader grader, IdeaSynthesisStore syntheses) {
         this.contributions = contributions;
         this.grader = grader;
+        this.syntheses = syntheses;
         this.sessions = sessions;
         this.participants = participants;
         this.answers = answers;
@@ -202,10 +204,12 @@ public class SessionService {
                     .toList();
             results.saveAll(rows);
         }
+        Map<String, String> summaries = syntheses.summaries(sessionId);
         List<QuestionStat> stats = scoring.computeStats(snapshot.questions(), all,
                         contributions.findBySessionId(sessionId), quiz).stream()
                 .map(s -> new QuestionStat(sessionId, s.questionId(), s.position(), s.answerCount(), s.successRate(),
-                        s.distribution(), s.details()))
+                        s.distribution(), s.details() != null && summaries.containsKey(s.questionId())
+                                ? s.details().withSynthesis(summaries.get(s.questionId())) : s.details()))
                 .toList();
         questionStats.saveAll(stats);
         registry.release(sessionId);
@@ -319,7 +323,7 @@ public class SessionService {
                     if (question.getKind().isContribution()) {
                         // Les téléphones reçoivent la liste (sans les contributions masquées) pour pouvoir voter.
                         events.publish(session.getCode(), LiveEvent.of(EventType.CONTRIBUTIONS,
-                                new ContributionsUpdate(question.getId(), publicContributions(session.getId(), question))));
+                                contributionsUpdate(session.getId(), question)));
                     }
                 });
     }
@@ -332,14 +336,15 @@ public class SessionService {
         if (kind == QuestionKind.CHOIX) {
             return new LiveStats(question.getId(), kind,
                     answers.countBySessionIdAndQuestionId(sessionId, question.getId()), participantCount,
-                    liveDistribution(sessionId, question), null, null, null, null, null, null);
+                    liveDistribution(sessionId, question), null, null, null, null, null, null, null);
         }
         if (kind.isContribution()) {
-            List<ContributionView> list = QuestionAggregates.contributions(
-                    contributions.findBySessionIdAndQuestionId(sessionId, question.getId()), true);
-            long visible = list.stream().filter(c -> !c.hidden()).count();
+            List<Contribution> all = contributions.findBySessionIdAndQuestionId(sessionId, question.getId());
+            List<ContributionView> list = QuestionAggregates.contributions(all, true);
+            // Une proposition de synthèse compte pour les idées qu'elle regroupe.
+            long visible = all.stream().filter(Contribution::isActive).mapToInt(Contribution::weight).sum();
             return new LiveStats(question.getId(), kind, visible, participantCount, Map.of(),
-                    null, null, null, null, list, null);
+                    null, null, null, null, list, null, synthesisOf(sessionId, question));
         }
         List<Answer> list = answers.findBySessionIdAndQuestionId(sessionId, question.getId());
         return new LiveStats(question.getId(), kind, list.size(), participantCount, Map.of(),
@@ -348,7 +353,18 @@ public class SessionService {
                 kind == QuestionKind.NOTE ? QuestionAggregates.rating(list) : null,
                 kind == QuestionKind.CLASSEMENT ? QuestionAggregates.ranking(question, list) : null,
                 null,
-                kind == QuestionKind.COURTE ? QuestionAggregates.graded(list) : null);
+                kind == QuestionKind.COURTE ? QuestionAggregates.graded(list) : null, null);
+    }
+
+    /** Liste envoyée aux téléphones (sans contributions masquées ni idées regroupées) et résumé de synthèse. */
+    public ContributionsUpdate contributionsUpdate(UUID sessionId, Activity.Question question) {
+        return new ContributionsUpdate(question.getId(), publicContributions(sessionId, question),
+                synthesisOf(sessionId, question));
+    }
+
+    /** Résumé de la dernière synthèse des idées (questions « Idées » seulement). */
+    public String synthesisOf(UUID sessionId, Activity.Question question) {
+        return question.getKind() == QuestionKind.IDEES ? syntheses.summary(sessionId, question.getId()) : null;
     }
 
     /** Contributions visibles par les étudiants (sans celles masquées par l'enseignant). */
@@ -378,7 +394,7 @@ public class SessionService {
         contributions.saveAndFlush(c);
         Activity.Question question = registry.get(session).questionAt(session.getCurrentQuestionIndex());
         events.publish(session.getCode(), LiveEvent.of(EventType.CONTRIBUTIONS,
-                new ContributionsUpdate(question.getId(), publicContributions(sessionId, question))));
+                contributionsUpdate(sessionId, question)));
         return liveStats(session, question);
     }
 
@@ -460,7 +476,7 @@ public class SessionService {
                 }
             }
             QuestionDetails d = stat.getDetails() == null
-                    ? new QuestionDetails(null, null, null, null, null, null) : stat.getDetails();
+                    ? new QuestionDetails(null, null, null, null, null, null, null) : stat.getDetails();
             questionResults.add(new QuestionResult(stat.getQuestionId(), stat.getPosition(),
                     q == null ? "(question supprimée)" : q.getText(),
                     q == null ? QuestionKind.CHOIX : q.getKind(),
@@ -468,7 +484,7 @@ public class SessionService {
                     total, stat.getSuccessRate(), choices,
                     d.words(), d.texts(), d.rating(), d.ranking(), d.contributions(), d.graded(),
                     q == null ? null : q.getExpectedAnswer(),
-                    q == null ? null : q.getImageId()));
+                    q == null ? null : q.getImageId(), d.synthesis()));
         }
         return new ResultsView(summary(session), leaderboard, questionResults);
     }

@@ -129,11 +129,17 @@ export interface ContributionView {
   votes: number
   done: boolean
   hidden: boolean
+  /** Proposition de synthèse de l'IA : nombre d'idées regroupées. */
+  sourceCount?: number | null
+  /** Idée regroupée dans cette proposition (vue enseignant). */
+  mergedInto?: string | null
 }
 
 export interface ContributionsUpdate {
   questionId: string
   contributions: ContributionView[]
+  /** Résumé de la dernière synthèse des idées. */
+  synthesis?: string | null
 }
 
 export interface LiveStats {
@@ -148,6 +154,7 @@ export interface LiveStats {
   ranking?: RankItem[] | null
   contributions?: ContributionView[] | null
   graded?: GradedAnswer[] | null
+  synthesis?: string | null
 }
 
 export interface SessionSummary {
@@ -214,6 +221,7 @@ export interface QuestionResult {
   graded?: GradedAnswer[] | null
   expectedAnswer?: string | null
   imageId?: string | null
+  synthesis?: string | null
 }
 
 export interface ResultsView {
@@ -264,6 +272,8 @@ export interface PlayerState {
   /** Réponse courte : verdict et commentaire de la correction (après la fermeture). */
   myVerdict?: Verdict | null
   myFeedback?: string | null
+  /** Question « Idées » : résumé de la dernière synthèse de l'IA. */
+  synthesis?: string | null
 }
 
 /** Révision de fin de quiz : une question notée. */
@@ -289,11 +299,14 @@ export interface ReviewView {
 // ---------- IA ----------
 
 export interface AiGenerateRequest {
+  /** Extrait de cours, ou simple sujet (moins de 200 caractères). */
   text: string
   type: ActivityType
   count: number
   language?: string
   difficulty?: string
+  /** Brainstorming : questions ouvertes, sans choix. */
+  open?: boolean
 }
 
 /** Origine d'une question générée depuis un PDF : pages et extrait du cours. */
@@ -342,6 +355,7 @@ export interface DocumentGenerateRequest {
   count: number
   language?: string
   difficulty?: string
+  open?: boolean
 }
 
 // ---------- Temps réel ----------
@@ -366,4 +380,19 @@ export interface LiveEvent<T = unknown> {
 export interface ParticipantJoinedPayload {
   pseudo: string
   participantCount: number
+}
+
+/** Public multilingue : la question en cours et les échanges traduits dans une langue. */
+export interface TranslationView {
+  /** null quand aucune question n'est en cours */
+  questionId?: string | null
+  lang: string
+  text?: string | null
+  /** id du choix → libellé traduit */
+  choices: Record<string, string>
+  /** id de la contribution → texte traduit */
+  contributions: Record<string, string>
+  /** texte libre d'origine → traduction (animateur) */
+  texts: Record<string, string>
+  synthesis?: string | null
 }

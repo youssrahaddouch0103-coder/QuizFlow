@@ -151,8 +151,10 @@ Les questions générées ne sont **pas** enregistrées : l'enseignant les relit
 | POST | `/api/sessions/{id}/end` | → `TERMINEE`, calcule scores et statistiques, renvoie les résultats |
 | POST | `/api/sessions/{id}/cancel` | `EN_ATTENTE` → `ANNULEE` |
 | GET | `/api/sessions/{id}/results` | résultats d'une session terminée |
+| GET | `/api/sessions/{id}/translation?lang=fr` | **Public multilingue** : question en cours, idées / questions du public (toutes) et textes libres traduits pour l'animateur → `TranslationView` |
 | GET | `/api/sessions/{id}/export?lang=fr&tz=Africa/Casablanca` | classeur Excel (.xlsx) : Résumé, Participants (quiz : rang, score et réponse de chacun, en vert / orange / rouge) et Questions (réussite, bonne réponse, répartition). Un sondage n'a pas de feuille Participants : ses réponses restent anonymes. `lang` : fr, en ou ar (feuilles de droite à gauche) |
 | POST | `/api/sessions/{id}/contributions/{contributionId}` `{ done?, hidden? }` | Q&A et idées : marquer comme traitée ou masquer ; renvoie les statistiques à jour |
+| POST | `/api/sessions/{id}/ideas/synthesis?lang=fr` | **Intelligence collective** (question `IDEES` en cours) : l'IA regroupe les idées proches en nouvelles propositions votables (`sourceCount` = nombre d'idées regroupées ; les idées d'origine ont `mergedInto` et ne sont plus proposées au vote) et écrit un résumé (`synthesis`, aussi envoyé aux téléphones). Renvoie les statistiques à jour ; 409 `NOT_ENOUGH_IDEAS` s'il y a moins de 2 idées |
 
 ### Étudiants (public, sans compte)
 
@@ -165,6 +167,7 @@ Le jeton reçu au `join` est envoyé dans l'en-tête `X-Participant-Token`.
 | POST | `/api/public/sessions/{code}/join` `{ pseudo }` | 201 `{ participantId, pseudo, token }` |
 | GET | `/api/public/sessions/{code}/state` | état complet de l'écran étudiant (question, déjà répondu, correction, résultat final) |
 | POST | `/api/public/sessions/{code}/answers` `{ questionId, choiceIds?, text?, value? }` | 201 `{ accepted: true }` (champ selon le type de question) |
+| GET | `/api/public/sessions/{code}/translation?lang=en` | **Public multilingue** (en-tête `X-Participant-Token`) : la question en cours, ses réponses proposées, les idées / questions du public visibles et la synthèse, traduites → `{ questionId, lang, text, choices: {id: texte}, contributions: {id: texte}, texts: {}, synthesis }`. Un même texte n'est traduit qu'une fois par langue (cache `text_translations`) ; si l'IA est indisponible, le texte d'origine est renvoyé |
 | GET | `/api/public/sessions/{code}/review?lang=fr` | révision de fin de quiz : `{ title, items: [{ questionId, position, text, kind, myAnswer, correctAnswer, status, feedback, explanation }] }` ; `status` : `JUSTE`, `PARTIEL`, `FAUX` ou `SANS_REPONSE` ; questions ratées d'abord (409 avant la fin du quiz) |
 | POST | `/api/public/sessions/{code}/contributions` `{ questionId, text }` | 201 `{ id, text, votes, done, hidden }` (Q&A et idées, 10 par étudiant et par question) |
 | POST | `/api/public/sessions/{code}/contributions/{id}/vote` | `{ voted }` : un second appel retire le vote ; pas de vote pour sa propre contribution |

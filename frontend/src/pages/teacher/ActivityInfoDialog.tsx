@@ -7,9 +7,11 @@ import { templates, type Template } from '../../lib/templates'
  * Petite fenêtre : titre et description de l'activité (à la création, puis via « Modifier »).
  * À la création, on peut aussi partir d'un modèle prêt à l'emploi.
  */
-export default function ActivityInfoDialog({ open, isNew, type, heading, hint, title, description, onSave, onTemplate, onCancel }: {
+export default function ActivityInfoDialog({ open, isNew, type, heading, hint, title, description, onSave, onTemplate, onCancel, templates: withTemplates = true }: {
   open: boolean
   isNew: boolean
+  /** Proposer des modèles à la création (pas pour un brainstorming, qui part d'une question « Idées »). */
+  templates?: boolean
   type: ActivityType
   heading: string
   hint?: string
@@ -64,7 +66,7 @@ export default function ActivityInfoDialog({ open, isNew, type, heading, hint, t
           </button>
         </div>
 
-        {isNew && (
+        {isNew && withTemplates && (
           <section className="info-dialog__templates" aria-labelledby="info-templates-title">
             <h3 id="info-templates-title">{t('Ou partez d’un modèle')}</h3>
             <div className="template-list">

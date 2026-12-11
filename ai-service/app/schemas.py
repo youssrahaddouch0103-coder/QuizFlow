@@ -16,11 +16,12 @@ class ChoiceMode(str, Enum):
 
 
 class GenerateRequest(BaseModel):
-    text: str = Field(min_length=50, max_length=20000, description="Extrait de cours")
+    text: str = Field(min_length=3, max_length=20000, description="Extrait de cours, ou simple sujet")
     type: ActivityType = ActivityType.QUIZ
     count: int = Field(default=3, ge=1, le=10)
     language: str = "fr"
     difficulty: str = "moyen"
+    open: bool = Field(default=False, description="Questions ouvertes pour recueillir des idées (brainstorming)")
 
 
 class GeneratedChoice(BaseModel):
@@ -106,6 +107,57 @@ class ExplainResponse(BaseModel):
     model: str
 
 
+# ---------- Intelligence collective (synthèse des idées) ----------
+
+
+class IdeaToSynthesize(BaseModel):
+    id: str = Field(max_length=64)
+    text: str = Field(max_length=300)
+    votes: int = Field(default=0, ge=0)
+
+
+class SynthesisRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    language: str = "fr"
+    ideas: list[IdeaToSynthesize] = Field(min_length=1, max_length=150)
+
+
+class IdeaGroup(BaseModel):
+    """Idées proches fusionnées en une seule proposition."""
+
+    text: str
+    ideaIds: list[str]
+
+
+class SynthesisResponse(BaseModel):
+    summary: str
+    groups: list[IdeaGroup]
+    model: str
+
+
+# ---------- Public multilingue (traduction des échanges) ----------
+
+
+class TextToTranslate(BaseModel):
+    id: str = Field(max_length=20)
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class TranslateRequest(BaseModel):
+    language: str = "fr"
+    texts: list[TextToTranslate] = Field(min_length=1, max_length=120)
+
+
+class Translation(BaseModel):
+    id: str
+    text: str
+
+
+class TranslateResponse(BaseModel):
+    translations: list[Translation]
+    model: str
+
+
 # ---------- Documents (RAG) ----------
 
 
@@ -136,3 +188,4 @@ class DocumentGenerateRequest(BaseModel):
     count: int = Field(default=3, ge=1, le=10)
     language: str = "fr"
     difficulty: str = "moyen"
+    open: bool = False

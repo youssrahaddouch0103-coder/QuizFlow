@@ -1326,3 +1326,52 @@ p {
 .office-editor { padding: 12px; min-width: 0; }
 .office-editor .editor-topbar { width: 100%; flex-wrap: wrap; align-items: center; }
 .embed-subtitle { font-size: 1rem; }
+
+/* Téléphone : synthèse collective au-dessus des idées */
+.player-synthesis {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.player-synthesis p { margin: 0; line-height: 1.45; white-space: pre-line; }
+.player-synthesis small { color: var(--muted); }
+.player-contributions__text { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.player-synthesis-badge {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Public multilingue */
+.player-top { gap: 10px; }
+.player-translation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.live-translate-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.player-top > span:first-child { white-space: nowrap; }
+.player-top > span.muted { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

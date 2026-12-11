@@ -177,6 +177,31 @@ function PollArt() {
   )
 }
 
+function BrainstormArt() {
+  return (
+    <svg viewBox="0 0 220 150" className="landing-art" aria-hidden="true">
+      <ellipse cx="110" cy="80" rx="100" ry="64" fill="#e7f0db" />
+      {/* idées du public */}
+      <rect x="18" y="26" width="58" height="22" rx="11" fill="#fff" stroke="#1b2a4a" strokeWidth="2.5" />
+      <rect x="28" y="34" width="38" height="6" rx="3" fill="#c9d6e8" />
+      <rect x="22" y="62" width="50" height="22" rx="11" fill="#fff" stroke="#1b2a4a" strokeWidth="2.5" />
+      <rect x="32" y="70" width="30" height="6" rx="3" fill="#c9d6e8" />
+      <rect x="18" y="98" width="58" height="22" rx="11" fill="#fff" stroke="#1b2a4a" strokeWidth="2.5" />
+      <rect x="28" y="106" width="38" height="6" rx="3" fill="#c9d6e8" />
+      <path d="M78 37q22 0 30 30M74 73h30M78 109q22 0 30-30" fill="none" stroke="#5e7f2e" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="4 5" />
+      {/* ampoule : la synthèse */}
+      <path d="M140 30a26 26 0 0 0-15 47c3 2 4 6 4 9v4h22v-4c0-3 1-7 4-9a26 26 0 0 0-15-47z" fill="#b5d38a" stroke="#1b2a4a" strokeWidth="3" strokeLinejoin="round" />
+      <rect x="129" y="94" width="22" height="8" rx="3" fill="#fff" stroke="#1b2a4a" strokeWidth="2.5" />
+      <rect x="132" y="104" width="16" height="7" rx="3" fill="#1b2a4a" />
+      <path d="M132 60l6 6 10-12" fill="none" stroke="#1b2a4a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      {/* vote */}
+      <rect x="166" y="88" width="40" height="40" rx="9" fill="#1b2a4a" />
+      <path d="M186 98l9 12h-18z" fill="#b5d38a" />
+      <rect x="179" y="114" width="14" height="6" rx="3" fill="#c9d6e8" />
+    </svg>
+  )
+}
+
 /* ---------- Maquettes des trois étapes ---------- */
 
 function MockEditor() {
@@ -245,19 +270,19 @@ function MockResults() {
 const STEPS: { title: string; text: string; icon: ReactNode; mock: ReactNode }[] = [
   {
     title: 'Préparer',
-    text: 'Écrivez vos questions ou générez-les à partir d’un texte ou d’un PDF.',
+    text: 'Écrivez vos questions, ajoutez des images, ou laissez l’IA les proposer à partir d’un sujet, d’un texte ou d’un PDF.',
     icon: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />,
     mock: <MockEditor />,
   },
   {
     title: 'Inviter les participants',
-    text: 'Partagez le QR code : les participants rejoignent la session sans compte.',
+    text: 'Un QR code, sans compte. Chacun participe dans sa langue : français, anglais ou arabe.',
     icon: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2" />,
     mock: <MockLobby />,
   },
   {
     title: 'Voir les résultats',
-    text: 'Résultats en direct et historique. Pour les quiz : scores, classement et export.',
+    text: 'En direct, puis classement, révision des erreurs et export Excel ou PDF.',
     icon: <path d="M4 18l5-6 4 3 7-9M15 6h5v5" />,
     mock: <MockResults />,
   },
@@ -293,7 +318,7 @@ export default function LandingPage() {
             <Logo size={32} /> QuizFlow
           </Link>
           <nav className="landing-nav__links" aria-label={t("Sections")}>
-            <a href="#facons">{t("Quiz et sondages")}</a>
+            <a href="#facons">{t("Activités")}</a>
             <a href="#etapes">{t("Comment ça marche")}</a>
             <a href="#ia">{t("Assistant IA")}</a>
           </nav>
@@ -343,7 +368,7 @@ export default function LandingPage() {
             <h1>
               {t('Faites participer')} <span>{t('votre public.')}</span>
             </h1>
-            <p className="landing-lead">{t("Quiz et sondages en direct : votre public répond sur téléphone, les résultats s’affichent aussitôt.")}</p>
+            <p className="landing-lead">{t("Quiz, sondages et brainstorming en direct. Votre public répond sur téléphone, dans sa langue ; l’IA vous aide à préparer et à analyser.")}</p>
             <Link to={startLink} className="btn btn-primary btn-lg">
               {teacher ? t("Mon espace") : t("Créer un compte")}
             </Link>
@@ -364,21 +389,28 @@ export default function LandingPage() {
 
         <section id="facons" className="landing-section landing-section--tint">
           <div className="landing-wrap">
-            <h2>{t("Deux façons de faire participer")}</h2>
-            <div className="landing-ways">
+            <h2>{t("Trois façons de faire participer")}</h2>
+            <div className="landing-ways landing-ways--three">
               <Link to={teacher ? '/activities/new?type=QUIZ' : '/register'} className="landing-way">
                 <div>
                   <h3>{t("Quiz")}</h3>
-                  <p>{t("Animez un quiz compétitif avec bonnes réponses, scores et classement.")}</p>
+                  <p>{t("Scores et classement, réponses courtes corrigées par l’IA, révision des erreurs.")}</p>
                 </div>
                 <QuizArt />
               </Link>
               <Link to={teacher ? '/activities/new?type=SONDAGE' : '/register'} className="landing-way landing-way--poll">
                 <div>
                   <h3>{t("Sondages")}</h3>
-                  <p>{t("Recueillez les avis et les idées de votre public, sans notation.")}</p>
+                  <p>{t("Choix, nuage de mots, note, classement et questions du public, sans notation.")}</p>
                 </div>
                 <PollArt />
+              </Link>
+              <Link to={teacher ? '/activities/new?type=SONDAGE&preset=brainstorming' : '/register'} className="landing-way">
+                <div>
+                  <h3>{t("Brainstorming")}</h3>
+                  <p>{t("Le public propose des idées ; l’IA les regroupe, les résume et les soumet au vote.")}</p>
+                </div>
+                <BrainstormArt />
               </Link>
             </div>
           </div>
@@ -423,8 +455,8 @@ export default function LandingPage() {
         <section id="ia" className="landing-section landing-ai">
           <div className="landing-wrap landing-ai__inner">
             <div>
-              <h2>{t("Générez des questions avec l’IA")}</h2>
-              <p>{t("Collez un texte ou importez un PDF. Relisez les questions proposées avant de les ajouter.")}</p>
+              <h2>{t("L’IA à vos côtés")}</h2>
+              <p>{t("Elle propose les questions, corrige les réponses courtes, explique les erreurs, synthétise les idées et traduit les échanges. Vous gardez toujours la main.")}</p>
             </div>
             <Link to={startLink} className="btn btn-accent btn-lg">
               {t("Essayer l’assistant →")}
@@ -434,7 +466,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="landing-footer">
-        <Link className="small" to="/integrations/powerpoint">{t("QuizFlow pour PowerPoint")}</Link>
+        <Link className="small" to="/integrations/powerpoint">{t("QuizFlow dans PowerPoint, Teams et Google Meet")}</Link>
         <div className="landing-wrap landing-footer__inner">
           <span className="brand landing-brand">
             <Logo size={26} /> QuizFlow

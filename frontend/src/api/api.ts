@@ -19,6 +19,7 @@ import type {
   Teacher,
   ReviewView,
   TeacherSessionView,
+  TranslationView,
 } from './types'
 
 const PLAYER_HEADER = 'X-Participant-Token'
@@ -86,6 +87,12 @@ export const api = {
   /** Résultats au format Excel ; lang : langue des titres de colonnes ; tz : fuseau horaire du navigateur. */
   exportResults: (id: string, lang: string, tz: string) =>
     download(`/api/sessions/${id}/export?lang=${encodeURIComponent(lang)}&tz=${encodeURIComponent(tz)}`),
+  /** Public multilingue : la question en cours et ce que le public écrit, traduits pour l'animateur. */
+  sessionTranslation: (id: string, lang: string) =>
+    request<TranslationView>(`/api/sessions/${id}/translation?lang=${encodeURIComponent(lang)}`),
+  /** Question « Idées » en cours : l'IA regroupe les idées proches et résume l'ensemble. */
+  synthesizeIdeas: (id: string, lang: string) =>
+    request<LiveStats>(`/api/sessions/${id}/ideas/synthesis?lang=${encodeURIComponent(lang)}`, { method: 'POST' }),
   moderate: (id: string, contributionId: string, change: { done?: boolean; hidden?: boolean }) =>
     request<LiveStats>(`/api/sessions/${id}/contributions/${contributionId}`, { method: 'POST', body: change }),
 
@@ -94,6 +101,12 @@ export const api = {
   sessionInfo: (code: string) => request<PublicSessionInfo>(`/api/public/sessions/${code}`, { auth: false }),
   join: (code: string, pseudo: string) =>
     request<JoinResponse>(`/api/public/sessions/${code}/join`, { method: 'POST', body: { pseudo }, auth: false }),
+  /** Public multilingue : la question en cours traduite dans la langue du participant. */
+  playerTranslation: (code: string, token: string, lang: string) =>
+    request<TranslationView>(`/api/public/sessions/${code}/translation?lang=${encodeURIComponent(lang)}`, {
+      headers: { [PLAYER_HEADER]: token },
+      auth: false,
+    }),
   playerState: (code: string, token: string) =>
     request<PlayerState>(`/api/public/sessions/${code}/state`, { headers: { [PLAYER_HEADER]: token }, auth: false }),
   answer: (code: string, token: string, questionId: string, answer: AnswerPayload) =>

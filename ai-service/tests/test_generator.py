@@ -98,3 +98,36 @@ def test_page_references_are_removed_from_choices():
         ActivityType.QUIZ,
     )
     assert [c.label for c in q.choices] == ["L'ordre des segments", "La vitesse"]
+
+
+def test_short_text_is_a_topic_with_its_own_rules():
+    from app.generator import generate_questions
+    from app.prompts import TOPIC_SYSTEM_PROMPT
+    from app.schemas import GenerateRequest
+
+    class Capture:
+        model = "fake"
+
+        def complete_json(self, system, user):
+            self.system, self.user = system, user
+            return {"questions": [{"text": "Q ?", "choices": [{"label": "A", "correct": True}, {"label": "B"}]}]}
+
+    llm = Capture()
+    generate_questions(GenerateRequest(text="utilité de l'intelligence artificielle", count=1), llm)
+    assert llm.system == TOPIC_SYSTEM_PROMPT
+    assert "<sujet>utilité de l'intelligence artificielle</sujet>" in llm.user
+
+
+def test_open_questions_for_brainstorming_have_no_choices():
+    from app.generator import generate_questions
+    from app.schemas import ActivityType, GenerateRequest
+
+    class Fake:
+        model = "fake"
+
+        def complete_json(self, system, user):
+            assert "brainstorming" in user
+            return {"questions": [{"text": "Quelle idée pour réduire le gaspillage ?"}, {"text": ""}]}
+
+    resp = generate_questions(GenerateRequest(text="le gaspillage", type=ActivityType.SONDAGE, count=1, open=True), Fake())
+    assert [(q.text, q.choices) for q in resp.questions] == [("Quelle idée pour réduire le gaspillage ?", [])]

@@ -200,3 +200,11 @@
   .landing-demo__frame { padding-bottom: 18px; }
   .landing-demo__frame .scene { padding-bottom: 0; }
 }
+
+/* Trois façons de participer : trois cartes côte à côte (une colonne sur petit écran). */
+.landing-ways--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.landing-ways--three .landing-way { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.landing-ways--three .landing-art { max-width: 240px; justify-self: center; }
+@media (max-width: 960px) {
+  .landing-ways--three { grid-template-columns: minmax(0, 1fr); }
+}

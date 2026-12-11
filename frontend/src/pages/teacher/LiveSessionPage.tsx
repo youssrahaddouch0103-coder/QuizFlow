@@ -12,7 +12,8 @@ import { ConnectionIndicator, ErrorAlert, Logo, PageLoader, ResultBars, StateBad
 import { CountdownRing, SessionClock } from '../../components/Timers'
 import { useCountdown } from '../../components/useCountdown'
 import { useSessionChannel } from '../../realtime/useSessionChannel'
-import { t } from '../../lib/i18n'
+import { getLang, t } from '../../lib/i18n'
+import { translateStats, useLiveTranslation } from '../../lib/liveTranslation'
 import { QuestionImage } from '../../components/QuestionImage'
 
 // Fond 3D de l'écran projeté, chargé à part.
@@ -49,6 +50,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
   const [results, setResults] = useState<ResultsView | null>(null)
   const [publicUrl, setPublicUrl] = useState<string>(window.location.origin)
   const [error, setError] = useState<string | null>(null)
+  const [synthesizing, setSynthesizing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [confirmation, setConfirmation] = useState<'end' | 'cancel' | null>(null)
   const [showLive, setShowLive] = useState(true)
@@ -153,6 +155,16 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
   // Compte à rebours de la question ouverte (null = pas de minuteur).
   const secondsLeft = useCountdown(view?.currentQuestion, view?.state === 'QUESTION_OUVERTE')
 
+  // Public multilingue : ce que le public écrit (idées, questions, textes libres) traduit pour l'animateur.
+  const lang = getLang()
+  const [translateLive, setTranslateLive] = useState(true)
+  const liveKind = view?.currentQuestion?.kind
+  const writtenByPublic = liveKind === 'QR' || liveKind === 'IDEES' || liveKind === 'TEXTE'
+  const translationKey = view && writtenByPublic && translateLive && (view.state === 'QUESTION_OUVERTE' || view.state === 'QUESTION_FERMEE')
+    ? [view.currentQuestion?.id, lang, (view.stats?.contributions ?? []).map((c) => c.id).join(','), (view.stats?.texts ?? []).join('\u0001'), view.stats?.synthesis ?? ''].join('|')
+    : null
+  const translation = useLiveTranslation(translationKey, () => api.sessionTranslation(view!.id, lang))
+
   // Filet de sécurité : si l'événement de fermeture n'arrive pas, on recharge 2 s après la fin du minuteur.
   useEffect(() => {
     if (secondsLeft !== 0 || view?.state !== 'QUESTION_OUVERTE') return
@@ -197,6 +209,19 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
   const kind = q?.kind ?? 'CHOIX'
   const contribution = isContribution(kind)
   const countLabel = kind === 'QR' ? 'questions' : kind === 'IDEES' ? t("idées") : t("réponses")
+  /** Intelligence collective : l'IA regroupe les idées proches (un appel peut prendre quelques secondes). */
+  const synthesize = async () => {
+    setSynthesizing(true)
+    setError(null)
+    try {
+      const stats = await api.synthesizeIdeas(view.id, getLang())
+      setView((v) => (v ? { ...v, stats } : v))
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setSynthesizing(false)
+    }
+  }
   const moderate = async (contributionId: string, change: { done?: boolean; hidden?: boolean }) => {
     try {
       const stats = await api.moderate(view.id, contributionId, change)
@@ -339,9 +364,21 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
             </div>
             <div className="question-title">{q.text}</div>
             {q.imageId && <div className="presenter-image"><QuestionImage id={q.imageId} zoomable /></div>}
+            {writtenByPublic && (
+              <label className="live-translate-toggle">
+                <input type="checkbox" checked={translateLive} onChange={(e) => setTranslateLive(e.target.checked)} />
+                🌐 {t('Traduire les échanges du public en français')}
+              </label>
+            )}
             {kind !== 'CHOIX' ? (
               showLive || closed || contribution ? (
-                <KindResults kind={kind} data={{ ...(view.stats ?? {}), expectedAnswer: view.closed?.expectedAnswer }} onModerate={contribution ? moderate : undefined} />
+                <KindResults
+                  kind={kind}
+                  data={{ ...(translateLive ? translateStats(view.stats, translation) : view.stats) ?? {}, expectedAnswer: view.closed?.expectedAnswer }}
+                  onModerate={contribution ? moderate : undefined}
+                  onSynthesize={kind === 'IDEES' ? synthesize : undefined}
+                  synthesizing={synthesizing}
+                />
               ) : null
             ) : showLive || closed ? (
               <ResultBars

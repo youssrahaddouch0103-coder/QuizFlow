@@ -21,9 +21,13 @@ import java.util.UUID;
 public class SessionController {
 
     private final SessionService service;
+    private final IdeaSynthesisService ideas;
+    private final LiveTranslationService translations;
 
-    public SessionController(SessionService service) {
+    public SessionController(SessionService service, IdeaSynthesisService ideas, LiveTranslationService translations) {
         this.service = service;
+        this.ideas = ideas;
+        this.translations = translations;
     }
 
     /** scope = active | finished (facultatif). */
@@ -77,6 +81,20 @@ public class SessionController {
     public LiveStats moderate(@AuthenticationPrincipal TeacherPrincipal teacher, @PathVariable UUID id,
                               @PathVariable UUID contributionId, @RequestBody ModerationRequest req) {
         return service.moderate(teacher.id(), id, contributionId, req.done(), req.hidden());
+    }
+
+    /** Question « Idées » en cours : l'IA regroupe les idées proches et résume l'ensemble (lang : fr, en ou ar). */
+    @PostMapping("/{id}/ideas/synthesis")
+    public LiveStats synthesize(@AuthenticationPrincipal TeacherPrincipal teacher, @PathVariable UUID id,
+                                @RequestParam(required = false) String lang) {
+        return ideas.synthesize(teacher.id(), id, lang);
+    }
+
+    /** Public multilingue : la question en cours et ce que le public a écrit, traduits pour l'animateur. */
+    @GetMapping("/{id}/translation")
+    public TranslationView translation(@AuthenticationPrincipal TeacherPrincipal teacher, @PathVariable UUID id,
+                                       @RequestParam(required = false) String lang) {
+        return translations.forTeacher(teacher.id(), id, lang);
     }
 
     @GetMapping("/{id}/results")
