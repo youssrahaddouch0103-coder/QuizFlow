@@ -10,4 +10,6 @@ public interface ActivityRepository extends MongoRepository<Activity, String> {
     List<Activity> findByTeacherIdOrderByUpdatedAtDesc(Long teacherId);
 
     List<Activity> findByTeacherIdAndStatusOrderByUpdatedAtDesc(Long teacherId, ActivityStatus status);
+
+    long countByTeacherId(Long teacherId);
 }

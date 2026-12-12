@@ -1,0 +1,536 @@
+/* ===== Panneau « Présenter dans PowerPoint / Teams / Meet » ===== */
+
+.present-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+
+.present-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(15, 24, 48, 0.42);
+  animation: present-fade 0.2s ease;
+}
+
+.present-sheet {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  inset-inline-end: 12px;
+  width: min(480px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.55);
+  outline: none;
+  overflow: hidden;
+  animation: present-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+[dir='rtl'] .present-sheet {
+  animation-name: present-in-rtl;
+}
+
+@keyframes present-fade {
+  from { opacity: 0; }
+}
+
+@keyframes present-in {
+  from { opacity: 0; transform: translateX(40px); }
+}
+
+@keyframes present-in-rtl {
+  from { opacity: 0; transform: translateX(-40px); }
+}
+
+.present-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px 12px;
+}
+
+.present-head__logo {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  flex: none;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+}
+
+.present-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.present-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.present-close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.present-apps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 0 20px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.present-apps button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.present-apps button.is-on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.present-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: 18px 20px;
+}
+
+.present-step {
+  display: grid;
+  gap: 10px;
+}
+
+.present-step h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.present-step h3 b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--surface);
+  font-size: 0.75rem;
+}
+
+.present-muted {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.present-list {
+  display: grid;
+  gap: 6px;
+  max-height: 238px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.present-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.present-item:hover {
+  background: var(--surface-2);
+}
+
+.present-item.is-on {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.present-item input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.present-item:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.present-item__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 1.1rem;
+}
+
+.present-item__text {
+  display: grid;
+  min-width: 0;
+}
+
+.present-item__text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.present-item__text small {
+  color: var(--muted);
+}
+
+.present-options {
+  display: grid;
+  gap: 8px;
+}
+
+.present-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.present-check input {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: var(--accent-strong);
+}
+
+.present-check--accent {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.present-check--accent span {
+  display: grid;
+  gap: 2px;
+  font-weight: 600;
+}
+
+.present-check small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.present-check--live {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.present-check--live span {
+  display: grid;
+  gap: 3px;
+  font-weight: 700;
+}
+
+.present-sub {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Aperçu : une vignette par diapositive */
+.present-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.present-preview i {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: #fff;
+  animation: present-pop 0.3s ease both;
+}
+
+.present-preview i.is-navy {
+  background: #1b2a4a;
+  border-color: #1b2a4a;
+}
+
+.present-preview i.is-navy::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 12px;
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: #b5d38a;
+}
+
+.present-preview i.is-live {
+  background: #1b2a4a;
+  border-color: #b5d38a;
+  box-shadow: 0 0 0 2px rgba(181, 211, 138, 0.5);
+}
+
+.present-preview i.is-live::after {
+  content: 'Q';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #b5d38a;
+  font: 800 13px/1 system-ui, sans-serif;
+  font-style: normal;
+}
+
+.present-preview i.is-qr::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  width: 18px;
+  height: 18px;
+  background: repeating-linear-gradient(45deg, #1b2a4a 0 2px, transparent 2px 4px);
+}
+
+.present-preview i.is-question::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 14px;
+  top: 6px;
+  height: 4px;
+  border-radius: 2px;
+  background: #1b2a4a;
+}
+
+.present-preview i.is-question::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 5px;
+  height: 10px;
+  background: linear-gradient(90deg, #2f5d9e 0 23%, transparent 23% 26%, #5e7f2e 26% 49%, transparent 49% 52%, #8c3b4f 52% 75%, transparent 75% 78%, #7a5a10 78%);
+  border-radius: 2px;
+}
+
+.present-preview i.is-podium::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 16px;
+  background: linear-gradient(90deg, #2a3d66 0 33%, #b5d38a 33% 66%, #5b6478 66%);
+  clip-path: polygon(0 40%, 33% 40%, 33% 0, 66% 0, 66% 60%, 100% 60%, 100% 100%, 0 100%);
+}
+
+@keyframes present-pop {
+  from { opacity: 0; transform: scale(0.8); }
+}
+
+.present-flow {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: flow;
+}
+
+.present-flow li {
+  position: relative;
+  padding: 10px 12px 10px 40px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  counter-increment: flow;
+}
+
+[dir='rtl'] .present-flow li {
+  padding: 10px 40px 10px 12px;
+}
+
+.present-flow li::before {
+  content: counter(flow);
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #1b2a4a;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.present-alert {
+  margin: 0;
+}
+
+.present-done {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-strong);
+  animation: present-pop 0.3s ease;
+}
+
+.present-done__check {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: #fff;
+  font-weight: 800;
+}
+
+.present-done p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.present-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.present-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.present-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.88rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.present-link:hover {
+  color: var(--primary);
+}
+
+.present-go {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 0;
+  background: var(--accent);
+  color: #1b2a4a;
+  font-weight: 800;
+}
+
+.present-go:hover:not(:disabled) {
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+.present-go:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.present-create {
+  display: block;
+  padding: 0 20px 16px;
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .present-sheet {
+    top: auto;
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .present-layer *,
+  .present-layer *::before,
+  .present-layer *::after {
+    animation: none !important;
+  }
+}

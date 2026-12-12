@@ -15,6 +15,14 @@ export interface Teacher {
   displayName: string
 }
 
+/** Réglages du compte (GET /api/account). */
+export interface AccountView extends Teacher {
+  createdAt: string
+  passwordSet: boolean
+  googleLinked: boolean
+  stats: { activities: number; sessions: number; participants: number }
+}
+
 export interface AuthResponse {
   token: string
   teacher: Teacher

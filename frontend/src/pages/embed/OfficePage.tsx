@@ -129,10 +129,10 @@ export default function OfficePage() {
     setBusyId(id)
     setError(null)
     try {
+      // Une session déjà ouverte pour cette activité (préparée depuis QuizFlow, par exemple) est reprise.
       const existing = (await api.listSessions('active')).filter((session) => session.activityId === id)
       setActiveSessions(existing)
-      if (existing.length) return
-      const session = await api.launchSession(id)
+      const session = existing[0] ?? (await api.launchSession(id))
       navigate(`/office/sessions/${session.id}/live`)
     } catch (e) {
       setError(errorMessage(e))

@@ -18,6 +18,7 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
   const [error, setError] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
+  const [pdfBusy, setPdfBusy] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -48,6 +49,20 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
     }
   }
 
+  /** Rapport PDF (résultats et statistiques), construit dans le navigateur. */
+  const exportPdf = async () => {
+    setPdfBusy(true)
+    setExportError(null)
+    try {
+      const { buildResultsPdf, resultsPdfName } = await import('../../lib/report/resultsPdf')
+      saveBlob(await buildResultsPdf(results), resultsPdfName(results))
+    } catch (e) {
+      setExportError(errorMessage(e))
+    } finally {
+      setPdfBusy(false)
+    }
+  }
+
   return (
     <div className={inOffice ? "stack results-page office-results" : "stack results-page"} style={{ gap: 22 }}>
       <div className="page-head">
@@ -64,8 +79,8 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
           <button className="btn btn-primary" onClick={exportExcel} disabled={exporting}>
             {exporting ? t('Préparation…') : t('Télécharger (Excel)')}
           </button>
-          <button className="btn btn-outline" onClick={() => window.print()}>
-            {t('Imprimer / PDF')}
+          <button className="btn btn-outline" onClick={exportPdf} disabled={pdfBusy}>
+            {pdfBusy ? t('Préparation…') : t('Télécharger (PDF)')}
           </button>
         </div>
       </div>

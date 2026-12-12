@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../../api/api'
+import AppLogo from '../../components/AppLogo'
+import { requestPresent } from '../../lib/present'
 import { errorMessage } from '../../lib/uiErrors'
 import type { Activity, ActivityStatus, SessionSummary } from '../../api/types'
 import { ErrorAlert, PageLoader, StateBadge } from '../../components/ui'
@@ -49,6 +51,29 @@ export default function DashboardPage() {
       setLoadError(true)
     } finally {
       setLoading(false)
+    }
+  }, [])
+
+  // Menu « ⋯ » : il se ferme dès qu'on clique ailleurs (ou avec Échap), et un seul reste ouvert à la fois.
+  useEffect(() => {
+    const openMenus = () => document.querySelectorAll<HTMLDetailsElement>('details.dashboard-card-more[open]')
+    const onPointer = (e: PointerEvent) => {
+      openMenus().forEach((menu) => {
+        if (!menu.contains(e.target as Node)) menu.removeAttribute('open')
+      })
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      openMenus().forEach((menu) => {
+        menu.removeAttribute('open')
+        menu.querySelector('summary')?.focus()
+      })
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
     }
   }, [])
 
@@ -205,12 +230,14 @@ export default function DashboardPage() {
               return (
                 <ActivityCard key={a.id} activity={a}>
                   {a.status === 'PRETE' && (
-                    <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => launch(a)}>
+                    <button className="btn btn-sm dashboard-launch" disabled={busy} onClick={() => launch(a)}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" /></svg>
                       {t("Lancer")}
                     </button>
                   )}
                   {!a.locked && a.status !== 'ARCHIVEE' && (
-                    <Link className="btn btn-outline btn-sm" to={`/activities/${a.id}/edit`}>
+                    <Link className="btn btn-sm dashboard-edit" to={`/activities/${a.id}/edit`}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
                       {t("Modifier")}
                     </Link>
                   )}
@@ -224,6 +251,20 @@ export default function DashboardPage() {
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
                     </summary>
                     <div className="dashboard-card-options">
+                      {a.status === 'PRETE' && (
+                        <>
+                          {([['ppt', 'powerpoint', 'PowerPoint'], ['teams', 'teams', 'Teams'], ['meet', 'meet', 'Google Meet']] as const).map(([app, logo, name]) => (
+                            <button key={app} className="btn btn-ghost btn-sm dashboard-present" onClick={(e) => {
+                              e.currentTarget.closest('details')?.removeAttribute('open')
+                              requestPresent({ app, activityId: a.id })
+                            }}>
+                              <AppLogo app={logo} name={name} size={16} decorative />
+                              {t('Présenter dans {app}', { app: name })}
+                            </button>
+                          ))}
+                          <hr className="dashboard-card-options__sep" />
+                        </>
+                      )}
                       <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(a.id, () => api.duplicateActivity(a.id), t("Activité dupliquée."))}>
                         {t("Dupliquer")}
                       </button>

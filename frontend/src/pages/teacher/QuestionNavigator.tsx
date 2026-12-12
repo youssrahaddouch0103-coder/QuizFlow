@@ -13,7 +13,6 @@ export default function QuestionNavigator({ questions, selected, onSelect, onAdd
 }) {
   return <nav className="question-navigator" aria-label={t("Questions de l’activité")}>
     <div className="question-nav-heading"><strong>{t("Questions")}</strong><span>{questions.length}</span></div>
-    {!readOnly && <button className="btn btn-primary" onClick={onAdd}>{t("+ Ajouter une question")}</button>}
     <ol>
       {questions.map((q, index) => <li key={q.uid}>
         <button className="question-thumbnail" aria-current={q.uid === selected ? 'step' : undefined} onClick={() => onSelect(q.uid)}>
@@ -26,5 +25,6 @@ export default function QuestionNavigator({ questions, selected, onSelect, onAdd
         </button>
       </li>)}
     </ol>
+    {!readOnly && <button className="btn btn-outline question-nav-add" onClick={onAdd}>{t("+ Ajouter une question")}</button>}
   </nav>
 }

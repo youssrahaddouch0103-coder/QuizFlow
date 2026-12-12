@@ -90,6 +90,19 @@ function TypePreview({ value }: { value: string }) {
   }
 }
 
+/** Une phrase simple pour chaque type. */
+const DESCRIPTIONS: Record<string, string> = {
+  'CHOIX:UNIQUE': 'Une seule bonne réponse parmi plusieurs.',
+  'CHOIX:MULTIPLE': 'Plusieurs réponses peuvent être justes.',
+  COURTE: 'Le public écrit sa réponse, l’IA la corrige.',
+  NUAGE: 'Des mots qui grossissent quand ils reviennent.',
+  TEXTE: 'Des réponses libres, à lire ensemble.',
+  NOTE: 'Une note de 1 à 5 étoiles.',
+  CLASSEMENT: 'Le public range les éléments dans l’ordre.',
+  QR: 'Le public pose ses questions et vote.',
+  IDEES: 'Chacun propose, l’IA regroupe, tout le monde vote.',
+}
+
 /** Barre latérale qui glisse depuis la droite : choisir le type d'une nouvelle question (ou changer de type). */
 export function QuestionTypeDrawer({ options, open, title, current, onPick, onClose }: {
   options: TypeOption[]
@@ -114,28 +127,41 @@ export function QuestionTypeDrawer({ options, open, title, current, onPick, onCl
       <div className={`qt-backdrop ${open ? 'is-open' : ''}`} onClick={onClose} aria-hidden="true" />
       <div ref={panel} className={`qt-drawer ${open ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open}>
         <div className="qt-drawer__head">
-          <strong>{title}</strong>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t("Fermer")} tabIndex={open ? 0 : -1}>
+          <div>
+            <strong>{title}</strong>
+            <svg className="qt-squiggle" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 6c12-5 22 3 34-1s22-4 34 0 24 3 48-2" />
+            </svg>
+          </div>
+          <button type="button" className="qt-close" onClick={onClose} aria-label={t("Fermer")} tabIndex={open ? 0 : -1}>
             ✕
           </button>
         </div>
         <div className="qt-drawer__list">
-          {options.map((o) => (
+          {options.map((o, i) => (
             <button
               key={o.value}
               type="button"
-              className={`qt-card ${current === o.value ? 'is-current' : ''}`}
+              className={`qt-row ${current === o.value ? 'is-current' : ''}`}
+              style={{ ['--tilt' as string]: `${i % 2 ? 1.6 : -1.8}deg` }}
               tabIndex={open ? 0 : -1}
               onClick={() => onPick(o)}
             >
-              <TypePreview value={o.value} />
-              <span className="qt-card__label">
-                <TypeIcon value={o.value} />
-                {o.label}
+              <span className="qt-tile" aria-hidden="true">
+                <TypePreview value={o.value} />
+              </span>
+              <span className="qt-row__text">
+                <span className="qt-row__label">
+                  <TypeIcon value={o.value} />
+                  {o.label}
+                  {current === o.value && <small className="qt-row__now">✓ {t("actuel")}</small>}
+                </span>
+                <span className="qt-row__desc">{t(DESCRIPTIONS[o.value] ?? '')}</span>
               </span>
             </button>
           ))}
         </div>
+        <p className="qt-drawer__tip">{t("Vous pourrez toujours changer de type plus tard.")}</p>
       </div>
     </>
   )

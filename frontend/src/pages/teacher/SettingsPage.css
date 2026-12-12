@@ -1,0 +1,328 @@
+/* ===== Réglages du compte ===== */
+
+.settings {
+  display: grid;
+  gap: 22px;
+  max-width: 1040px;
+}
+
+/* ----- En-tête : avatar et identité ----- */
+
+.settings-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 26px 28px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(181, 211, 138, 0.3), transparent 45%),
+    var(--brand);
+  color: #fff;
+  overflow: hidden;
+  animation: settings-rise 0.45s ease both;
+}
+
+.settings-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+}
+
+.settings-avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #1b2a4a;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+
+.settings-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px dashed rgba(181, 211, 138, 0.7);
+  animation: settings-spin 14s linear infinite;
+}
+
+@keyframes settings-spin {
+  to { transform: rotate(360deg); }
+}
+
+.settings-hero__text {
+  position: relative;
+  min-width: 0;
+}
+
+.settings-hero h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.settings-hero p {
+  margin: 4px 0 10px;
+  color: var(--on-dark-muted, rgba(255, 255, 255, 0.7));
+  overflow-wrap: anywhere;
+}
+
+.settings-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ----- Statistiques ----- */
+
+.settings-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.settings-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  animation: settings-rise 0.5s ease both;
+}
+
+.settings-stat__icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  font-size: 1.35rem;
+  transition: transform 0.25s;
+}
+
+.settings-stat:hover .settings-stat__icon {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.settings-stat strong {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-stat > span:last-child {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+@keyframes settings-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ----- Cartes ----- */
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.settings-card {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 20px;
+}
+
+.settings-card header h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.settings-card header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.settings-form {
+  display: grid;
+  gap: 14px;
+}
+
+.settings-form .btn {
+  justify-self: start;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.settings-notice {
+  margin: 0;
+  animation: settings-rise 0.3s ease both;
+}
+
+.settings-match {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+/* Champ mot de passe avec bouton « afficher » (même composant que la connexion) */
+.settings .qf-auth__password {
+  position: relative;
+}
+
+.settings .qf-auth__password .input {
+  padding-inline-end: 50px;
+}
+
+.settings .qf-auth__password-toggle {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  margin-top: -18px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.settings .qf-auth__password-toggle:hover {
+  color: var(--primary);
+  background: var(--accent-soft);
+}
+
+/* Jauge de force du mot de passe */
+.settings-strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 18px;
+}
+
+.settings-strength__bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  width: 140px;
+}
+
+.settings-strength__bar i {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  transition: background 0.25s;
+}
+
+.settings-strength.s1 i.is-on { background: var(--danger); }
+.settings-strength.s2 i.is-on { background: var(--warning); }
+.settings-strength.s3 i.is-on { background: var(--c1); }
+.settings-strength.s4 i.is-on { background: var(--accent-strong); }
+
+.settings-strength small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Appareils : petites icônes qui « s'éteignent » au survol du bouton */
+.settings-devices {
+  grid-column: 1 / -1;
+}
+
+.settings-devices__art {
+  display: flex;
+  gap: 12px;
+}
+
+.settings-devices__art span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 1.3rem;
+  animation: settings-float 3.6s ease-in-out infinite;
+  transition: filter 0.3s, opacity 0.3s;
+}
+
+.settings-devices__art span:nth-child(2) { animation-delay: -1.2s; }
+.settings-devices__art span:nth-child(3) { animation-delay: -2.4s; }
+
+.settings-devices:has(.btn-danger) .settings-devices__art span:not(:first-child),
+.settings-devices:has(.btn-outline:hover) .settings-devices__art span:not(:first-child) {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+@keyframes settings-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.settings-devices > .btn {
+  justify-self: start;
+}
+
+@media (max-width: 860px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .settings-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px;
+  }
+
+  .settings-avatar {
+    width: 68px;
+    height: 68px;
+    font-size: 1.5rem;
+  }
+
+  .settings-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings *,
+  .settings *::after {
+    animation: none !important;
+  }
+}

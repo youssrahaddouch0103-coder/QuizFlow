@@ -1,0 +1,125 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import MicrosoftTutorial, { type App as TutorialApp } from '../../components/MicrosoftTutorial'
+import { t } from '../../lib/i18n'
+import AppLogo, { type AppId } from '../../components/AppLogo'
+import './Integrations.css'
+
+/** PowerPoint, Teams et Google Meet : chaque carte montre QuizFlow en train de tourner dans l'application. */
+
+function Bars() {
+  return (
+    <div className="int-bars">
+      {[62, 24, 14].map((v, i) => (
+        <i key={i} style={{ ['--w' as string]: `${v}%`, background: `var(--c${i})` }} />
+      ))}
+    </div>
+  )
+}
+
+function PowerPointScene() {
+  return (
+    <div className="int-scene int-ppt" aria-hidden="true">
+      <div className="int-ppt__thumbs">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className={i === 2 ? 'is-on' : ''} />
+        ))}
+      </div>
+      <div className="int-ppt__slide">
+        <strong>{t('Quiz de fin de cours')}</strong>
+        <div className="int-ppt__live">
+          <Bars />
+          <svg className="int-qr" viewBox="0 0 21 21" shapeRendering="crispEdges">
+            <path fill="currentColor" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h2v2H8zM11 1h2v3h-2zM8 3h2v2H8zM9 6h3v2H9zM8 9h2v3H8zM11 9h3v2h-3zM15 8h2v3h-2zM18 9h3v2h-3zM0 8h3v2H0zM4 9h3v2H4zM12 12h2v2h-2zM15 12h3v3h-3zM19 13h2v2h-2zM8 13h3v2H8zM9 16h3v2H9zM13 15h2v3h-2zM8 19h4v2H8zM16 17h2v4h-2zM19 17h2v2h-2zM13 19h2v2h-2z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function TeamsScene() {
+  return (
+    <div className="int-scene int-teams" aria-hidden="true">
+      <div className="int-call">
+        {['var(--c0)', 'var(--c1)', 'var(--c2)', 'var(--c3)'].map((c, i) => (
+          <span key={i}>
+            <i style={{ background: c }} />
+          </span>
+        ))}
+      </div>
+      <div className="int-panel">
+        <small>QuizFlow</small>
+        <Bars />
+      </div>
+    </div>
+  )
+}
+
+function MeetScene() {
+  return (
+    <div className="int-scene int-meet" aria-hidden="true">
+      <div className="int-meet__stage">
+        <strong>{t('Votre avis compte')}</strong>
+        <Bars />
+      </div>
+      <div className="int-meet__people">
+        {['var(--c4)', 'var(--c1)', 'var(--c5)'].map((c, i) => (
+          <span key={i}>
+            <i style={{ background: c }} />
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const APPS: { id: AppId; tutorial: TutorialApp; name: string; kind: string; line: string; scene: () => ReactNode }[] = [
+  { id: 'powerpoint', tutorial: 'ppt', name: 'PowerPoint', kind: 'Complément', line: 'Le quiz vit dans vos diapositives.', scene: () => <PowerPointScene /> },
+  { id: 'teams', tutorial: 'teams', name: 'Microsoft Teams', kind: 'Application de réunion', line: 'Vos participants répondent sans quitter l’appel.', scene: () => <TeamsScene /> },
+  { id: 'meet', tutorial: 'meet', name: 'Google Meet', kind: 'Module complémentaire', line: 'L’activité s’affiche sur la scène, pour tous.', scene: () => <MeetScene /> },
+]
+
+export default function Integrations() {
+  const [tutorial, setTutorial] = useState<TutorialApp | null>(null)
+  const [visible, setVisible] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = root.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true)
+      return
+    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.2 })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <>
+      <div ref={root} className={`ints ${visible ? 'is-visible' : ''}`}>
+        {APPS.map((app, i) => (
+          <article key={app.id} className={`int int--${app.id}`} style={{ ['--i' as string]: i }}>
+            <header className="int__head">
+              <span className="int__logo">
+                <AppLogo app={app.id} name={app.name} size={44} />
+              </span>
+              <div>
+                <h3>{app.name}</h3>
+                <small>{t(app.kind)}</small>
+              </div>
+            </header>
+            <div className="int__stage">{app.scene()}</div>
+            <p>{t(app.line)}</p>
+            <button type="button" className="int__cta" onClick={() => setTutorial(app.tutorial)}>
+              {t('Voir comment')} <i aria-hidden="true">→</i>
+            </button>
+          </article>
+        ))}
+      </div>
+      {/* Rendue hors de la page d'accueil pour ne pas hériter de ses grands titres. */}
+      {createPortal(<MicrosoftTutorial open={tutorial !== null} initialApp={tutorial ?? 'ppt'} onClose={() => setTutorial(null)} />, document.body)}
+    </>
+  )
+}

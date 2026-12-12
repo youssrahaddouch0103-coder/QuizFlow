@@ -20,6 +20,7 @@ import { QUIZ_TYPES, TYPE_OPTIONS, typeOption, typeValue, type TypeOption } from
 import { ImageField } from '../../components/QuestionImage'
 import { imageErrorText, pastedImage, uploadQuestionImage } from '../../lib/images'
 import './ActivityEditorStudio.css'
+import './EditorLayout.css'
 
 const MAX_CHOICES = 6
 const MIN_CHOICES = 2
@@ -325,7 +326,7 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
   if (loading) return <PageLoader />
 
   return (
-    <div className={officeLayout ? "stack activity-editor office-editor" : "stack activity-editor"} style={{ gap: 20 }}>
+    <div className={officeLayout ? "stack activity-editor office-editor" : "stack activity-editor editor-v2"} style={{ gap: 20 }}>
       <h1 className="sr-only">{isNew ? (quiz ? uiText.actions.createQuiz : uiText.actions.createPoll) : t("Modifier l’activité")}</h1>
       {(() => {
         const actions = (
@@ -333,6 +334,20 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
             <Link to={returnPath} className="editor-topbar__back">
               {panel ? t("← Panneau QuizFlow") : inOffice ? t("← Diapositive") : t("← Mes activités")}
             </Link>
+            {!officeLayout && (
+              <div className="editor-topbar__title">
+                <ActivitySymbol kind={quiz ? 'quiz' : 'poll'} />
+                <div className="editor-title-bar__text">
+                  <strong className={title.trim() ? '' : 'is-missing'}>{title.trim() || t("Sans titre")}</strong>
+                  {description.trim() && <span>{description}</span>}
+                </div>
+                {!readOnly && (
+                  <button type="button" className="editor-topbar__rename" onClick={() => setInfoOpen(true)} title={t("Modifier le titre")} aria-label={t("Modifier le titre")}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
+                  </button>
+                )}
+              </div>
+            )}
             <span className="spacer" />
             {saved && <StatusBadge status={saved.status} />}
             {dirty && <span className="badge badge-warning">{t("Non enregistré")}</span>}
@@ -342,7 +357,8 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
               </button>
             )}
             {!officeLayout && saved && saved.status !== 'ARCHIVEE' && (
-              <button className="btn btn-primary btn-sm" onClick={launch} disabled={busy || !canLaunch} title={launchHint ?? undefined}>
+              <button className="btn btn-primary btn-sm editor-topbar__launch" onClick={launch} disabled={busy || !canLaunch} title={launchHint ?? undefined}>
+                {!officeLayout && <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" /></svg>}
                 {uiText.actions.launchSession}
               </button>
             )}
@@ -379,7 +395,7 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
       <div className={`editor-layout ${readOnly ? '' : 'has-side'}`}>
         <QuestionNavigator questions={questions} selected={activeQuestion} onSelect={setSelectedQuestion} onAdd={() => setTypeDrawer('add')} readOnly={readOnly} />
         <fieldset disabled={readOnly} className="stack" style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-          <section className="card editor-title-bar">
+          {officeLayout && <section className="card editor-title-bar">
             <ActivitySymbol kind={quiz ? 'quiz' : 'poll'} />
             <div className="editor-title-bar__text">
               <strong className={title.trim() ? '' : 'is-missing'}>{title.trim() || t("Sans titre")}</strong>
@@ -390,7 +406,7 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
                 {t("Modifier")}
               </button>
             )}
-          </section>
+          </section>}
 
           <div className="editor-questions-heading"><h2>{t("Vos questions")}{' '}<span>{questions.length}</span></h2></div>
           {questions.map((q, qi) => (
@@ -496,10 +512,10 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
             </div>
           ))}
 
-          <button type="button" className="btn btn-outline btn-lg editor-add-question" onClick={() => setTypeDrawer('add')}>
+          {officeLayout && <button type="button" className="btn btn-outline btn-lg editor-add-question" onClick={() => setTypeDrawer('add')}>
             {t("+ Ajouter une question")}
-          </button>
-          {!readOnly && (
+          </button>}
+          {officeLayout && !readOnly && (
             <button type="button" className="btn btn-primary btn-lg editor-save-bottom" onClick={save} disabled={busy}>
               {busy ? t("Enregistrement…") : inOffice ? t("Enregistrer et associer") : t("Enregistrer")}
             </button>
@@ -508,7 +524,7 @@ export default function ActivityEditorPage({ inOffice = false, inPane = false, p
 
         {!readOnly && (
           <aside className="editor-side" aria-label={t("Assistant IA")}>
-            <AiPanel type={type} ideas={ideasMode} onAdd={addGenerated} />
+            <AiPanel type={type} ideas={ideasMode} onAdd={addGenerated} docked={!officeLayout} />
           </aside>
         )}
       </div>

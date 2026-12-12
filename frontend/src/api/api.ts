@@ -6,6 +6,7 @@ import type {
   ActivityStatus,
   AiGenerateRequest,
   AiGenerateResponse,
+  AccountView,
   AuthResponse,
   ContributionView,
   CourseDocument,
@@ -38,6 +39,14 @@ export const api = {
   login: (email: string, password: string) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: { email, password }, auth: false }),
   me: () => request<Teacher>('/api/auth/me'),
+
+  // Compte
+  account: () => request<AccountView>('/api/account'),
+  renameAccount: (displayName: string) =>
+    request<AuthResponse>('/api/account/name', { method: 'PATCH', body: { displayName } }),
+  changePassword: (currentPassword: string | null, newPassword: string) =>
+    request<AuthResponse>('/api/account/password', { method: 'POST', body: { currentPassword, newPassword } }),
+  logoutOtherDevices: () => request<AuthResponse>('/api/account/logout-others', { method: 'POST' }),
 
   // Activités
   listActivities: (status?: ActivityStatus) =>

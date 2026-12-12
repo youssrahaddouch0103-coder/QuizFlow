@@ -144,8 +144,10 @@ public class GoogleAuthService {
         }
         String name = identity.name() == null || identity.name().isBlank() ? "Enseignant" : identity.name().strip();
         int maxLength = Math.min(100, name.codePointCount(0, name.length()));
-        Teacher teacher = teachers.saveAndFlush(new Teacher(identity.email(),
-                passwords.encode(UUID.randomUUID().toString()), name.substring(0, name.offsetByCodePoints(0, maxLength))));
+        Teacher created = new Teacher(identity.email(),
+                passwords.encode(UUID.randomUUID().toString()), name.substring(0, name.offsetByCodePoints(0, maxLength)));
+        created.markPasswordUnknown();
+        Teacher teacher = teachers.saveAndFlush(created);
         verified.insert(teacher.getId(), clock.instant());
         pending.findByEmail(identity.email()).ifPresent(registration -> pending.delete(registration.id()));
         return teacher;
