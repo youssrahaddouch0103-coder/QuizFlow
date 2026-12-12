@@ -361,3 +361,18 @@
   border-color: var(--primary);
   transform: translateY(-1px);
 }
+
+/* « Présenter dans … » dans le menu ⋯ */
+.dashboard-page .dashboard-present {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+.dashboard-card-options__sep {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}

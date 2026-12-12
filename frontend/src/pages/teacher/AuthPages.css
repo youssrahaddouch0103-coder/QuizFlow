@@ -50,3 +50,43 @@
 @media (prefers-reduced-motion: reduce) {
   .qf-auth .input, .qf-auth .btn { transition: none; }
 }
+
+/* Retour à la page d'accueil (en haut à gauche, face aux boutons langue et thème). */
+.qf-auth .qf-auth__home {
+  position: fixed;
+  top: 14px;
+  inset-inline-start: 14px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.qf-auth .qf-auth__home:hover {
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+.qf-auth .qf-auth__home:hover span {
+  transform: translateX(-3px);
+}
+.qf-auth .qf-auth__home span {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+[dir='rtl'] .qf-auth .qf-auth__home span {
+  transform: scaleX(-1);
+}
+[dir='rtl'] .qf-auth .qf-auth__home:hover span {
+  transform: scaleX(-1) translateX(-3px);
+}
+@media (max-width: 680px) {
+  .qf-auth { padding-top: 72px; }
+}

@@ -4,6 +4,8 @@ import { useAuth } from '../auth/AuthContext'
 import LanguageMenu from './LanguageMenu'
 import ThemeToggle from './ThemeToggle'
 import AppLogo from './AppLogo'
+import PresentPanel from './PresentPanel'
+import { PRESENT_EVENT, type PresentApp, type PresentRequest } from '../lib/present'
 import MicrosoftTutorial, { type App as TutorialApp } from './MicrosoftTutorial'
 import { Logo, PageLoader } from './ui'
 import './TeacherLayout.css'
@@ -23,6 +25,7 @@ export default function TeacherLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const editor = pathname.startsWith('/activities/')
   const [tutorial, setTutorial] = useState<TutorialApp | null>(null)
+  const [present, setPresent] = useState<PresentRequest | null>(null)
   // Menu de gauche replié (icônes seules) : choix mémorisé sur cet appareil.
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -45,14 +48,30 @@ export default function TeacherLayout() {
       return !c
     })
 
+  // Les autres pages (menu « ⋯ » d'une activité…) peuvent ouvrir le panneau « Présenter dans … ».
+  useEffect(() => {
+    const onPresent = (e: Event) => {
+      setMenuOpen(false)
+      setPresent((e as CustomEvent<PresentRequest>).detail)
+    }
+    window.addEventListener(PRESENT_EVENT, onPresent)
+    return () => window.removeEventListener(PRESENT_EVENT, onPresent)
+  }, [])
+
   // Sur téléphone, le menu se referme dès qu'on change de page.
   useEffect(() => setMenuOpen(false), [pathname])
 
   if (loading) return <PageLoader />
   if (!teacher) return <Navigate to="/login" replace />
 
-  const openTutorial = (app: TutorialApp) => {
+  // Activité ouverte dans l'éditeur : présélectionnée dans le panneau.
+  const editedId = pathname.match(/^\/activities\/([^/]+)\/edit/)?.[1]
+  const openPresent = (app: PresentApp) => {
     setMenuOpen(false)
+    setPresent({ app, activityId: editedId })
+  }
+  const openTutorial = (app: TutorialApp) => {
+    setPresent(null)
     setTutorial(app)
   }
 
@@ -126,16 +145,16 @@ export default function TeacherLayout() {
           </nav>
 
           <div className="teacher-nav__group">
-            <p className="teacher-nav__title">{t("Intégrations")}</p>
-            <button type="button" className="teacher-nav__app" title="PowerPoint" onClick={() => openTutorial('ppt')}>
+            <p className="teacher-nav__title">{t("Présenter dans")}</p>
+            <button type="button" className="teacher-nav__app" title="PowerPoint" onClick={() => openPresent('ppt')}>
               <AppLogo app="powerpoint" name="PowerPoint" size={24} decorative />
               <span className="teacher-nav__label">PowerPoint</span>
             </button>
-            <button type="button" className="teacher-nav__app" title="Microsoft Teams" onClick={() => openTutorial('teams')}>
+            <button type="button" className="teacher-nav__app" title="Microsoft Teams" onClick={() => openPresent('teams')}>
               <AppLogo app="teams" name="Microsoft Teams" size={24} decorative />
               <span className="teacher-nav__label">Microsoft Teams</span>
             </button>
-            <button type="button" className="teacher-nav__app" title="Google Meet" onClick={() => openTutorial('meet')}>
+            <button type="button" className="teacher-nav__app" title="Google Meet" onClick={() => openPresent('meet')}>
               <AppLogo app="meet" name="Google Meet" size={24} decorative />
               <span className="teacher-nav__label">Google Meet</span>
             </button>
@@ -146,6 +165,7 @@ export default function TeacherLayout() {
           <Outlet />
         </main>
       </div>
+      <PresentPanel request={present} onClose={() => setPresent(null)} onTutorial={openTutorial} />
       <MicrosoftTutorial open={tutorial !== null} initialApp={tutorial ?? 'ppt'} onClose={() => setTutorial(null)} />
     </div>
   )

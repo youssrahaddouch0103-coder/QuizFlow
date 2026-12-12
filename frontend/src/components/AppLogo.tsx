@@ -9,10 +9,10 @@ const FALLBACK: Record<AppId, [string, string]> = {
   meet: ['M', '#00832d'],
 }
 
-const SOURCES = (app: AppId) => [`/logos/${app}.svg`, `/logos/${app}.png`]
+const SOURCES = (app: AppId) => [`/logos/${app}.png`, `/logos/${app}.svg`]
 
 /**
- * Logo officiel d'une application, lu depuis public/logos/<app>.svg (ou .png).
+ * Logo officiel d’une application, lu depuis public/logos/<app>.png (ou .svg).
  * Si le fichier n'existe pas, une tuile neutre à l'initiale est affichée à la place.
  */
 export default function AppLogo({ app, size = 40, name, decorative = false }: { app: AppId; size?: number; name: string; decorative?: boolean }) {
