@@ -4,17 +4,18 @@
  */
 .teacher-shell {
   --sidebar-width: 248px;
+  --sidebar-collapsed: 76px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
+  background: var(--bg);
 }
 
 /* ---------- Barre du haut ---------- */
 .teacher-header {
   background: var(--surface);
   backdrop-filter: none;
-  border-bottom: 0;
+  border-bottom: 1px solid var(--border);
 }
 .teacher-header .app-header-inner {
   max-width: none;
@@ -33,6 +34,22 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  padding: 3px 12px 3px 3px;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+[dir='rtl'] .teacher-account {
+  padding: 3px 3px 3px 12px;
+}
+.teacher-account:hover,
+.teacher-account.active {
+  background: var(--surface-2);
+}
+.teacher-account:hover .teacher-name,
+.teacher-account.active .teacher-name {
+  color: var(--text);
 }
 .teacher-avatar {
   flex: none;
@@ -80,16 +97,80 @@
 .teacher-sidebar {
   flex: none;
   width: var(--sidebar-width);
-  padding: 18px 14px 24px;
+  margin: 16px 0 16px 16px;
+  padding: 10px 12px 20px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
   background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 12px 30px -26px rgba(27, 42, 74, 0.55);
   position: sticky;
-  top: 66px;
+  top: 82px;
   align-self: flex-start;
-  max-height: calc(100vh - 66px);
+  max-height: calc(100vh - 98px);
+  overflow-x: hidden;
   overflow-y: auto;
+  transition: width 0.25s ease, padding 0.25s ease;
+}
+[dir='rtl'] .teacher-sidebar {
+  margin: 16px 16px 16px 0;
+}
+
+/* Flèche pour replier / déplier le menu (ordinateur uniquement). */
+.teacher-sidebar__collapse {
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.25s;
+}
+.teacher-sidebar__collapse:hover {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+[dir='rtl'] .teacher-sidebar__collapse svg {
+  transform: scaleX(-1);
+}
+.teacher-nav__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 901px) {
+  .teacher-shell.is-collapsed .teacher-sidebar {
+    width: var(--sidebar-collapsed);
+    padding-inline: 10px;
+  }
+  .teacher-shell.is-collapsed .teacher-sidebar__collapse {
+    align-self: center;
+    transform: rotate(180deg);
+  }
+  .teacher-shell.is-collapsed .teacher-nav__label {
+    display: none;
+  }
+  .teacher-shell.is-collapsed .teacher-nav a,
+  .teacher-shell.is-collapsed .teacher-nav__app {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .teacher-shell.is-collapsed .teacher-nav__title {
+    height: 1px;
+    margin: 4px 8px 8px;
+    padding: 0;
+    overflow: hidden;
+    color: transparent;
+    background: var(--border);
+  }
 }
 
 .teacher-nav {
@@ -155,8 +236,8 @@
   font-size: 0.95rem;
   padding-block: 8px;
 }
-.teacher-nav__app .mt-app {
-  margin-inline: 6px 4px;
+.teacher-nav__app .app-logo {
+  margin-inline: 5px 3px;
 }
 
 .teacher-main.container {
@@ -166,9 +247,6 @@
   margin: 0;
   padding: 32px clamp(18px, 3.2vw, 48px) 60px;
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-bottom: 0;
-  border-start-start-radius: 22px;
 }
 .teacher-main > * {
   max-width: 1240px;
@@ -204,49 +282,6 @@
   max-height: calc(100vh - 160px);
 }
 
-/*
- * Éditeur : le menu de gauche est caché pour laisser la place aux trois colonnes
- * (questions, édition, assistant IA). Le bouton ☰ l'ouvre par-dessus la page.
- */
-.teacher-shell.is-editor .teacher-menu-toggle {
-  display: inline-grid;
-}
-.teacher-shell.is-editor .teacher-sidebar {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  inset-inline-start: 0;
-  z-index: 40;
-  align-self: stretch;
-  max-height: none;
-  padding-top: 24px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
-  transform: translateX(-105%);
-  transition: transform 0.2s ease;
-}
-[dir='rtl'] .teacher-shell.is-editor .teacher-sidebar {
-  transform: translateX(105%);
-}
-.teacher-shell.is-editor.menu-open .teacher-sidebar {
-  transform: none;
-}
-.teacher-shell.is-editor.menu-open .teacher-sidebar-backdrop {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 39;
-  border: 0;
-  background: rgba(0, 0, 0, 0.35);
-}
-.teacher-shell.is-editor .teacher-main.container {
-  max-width: none;
-  border-inline: 0;
-  border-start-start-radius: 0;
-}
-.teacher-shell.is-editor:not(.menu-open) .teacher-sidebar {
-  box-shadow: none;
-}
-
 /* ---------- Tablette et téléphone : le menu devient un tiroir ---------- */
 @media (max-width: 900px) {
   .teacher-menu-toggle {
@@ -266,7 +301,14 @@
     align-items: center;
   }
 
+  .teacher-sidebar__collapse {
+    display: none;
+  }
   .teacher-sidebar {
+    margin: 0;
+    border-radius: 0;
+    border-block: 0;
+    border-inline-start: 0;
     position: fixed;
     top: 0;
     bottom: 0;

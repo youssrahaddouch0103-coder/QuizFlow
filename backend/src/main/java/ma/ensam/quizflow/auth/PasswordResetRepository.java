@@ -40,7 +40,7 @@ public class PasswordResetRepository {
     }
 
     void replacePassword(long teacherId, String hash) {
-        jdbc.update("UPDATE teachers SET password_hash = ?, auth_version = auth_version + 1 WHERE id = ?", hash, teacherId);
+        jdbc.update("UPDATE teachers SET password_hash = ?, password_set = TRUE, auth_version = auth_version + 1 WHERE id = ?", hash, teacherId);
         jdbc.update("DELETE FROM password_reset_codes WHERE teacher_id = ?", teacherId);
     }
 }

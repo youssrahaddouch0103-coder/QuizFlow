@@ -1,0 +1,476 @@
+/*
+ * Éditeur d'activité (espace enseignant) : une barre d'outils unique en haut, puis trois colonnes
+ * de même hauteur — questions, édition, assistant IA. Les colonnes latérales restent visibles
+ * pendant le défilement ; l'assistant IA est toujours ouvert.
+ * Ne concerne pas les versions PowerPoint / Teams (classe office-editor).
+ */
+
+.activity-editor.editor-v2 {
+  --editor-top: 74px;
+  /* Position des colonnes quand la page défile : sous la barre d'outils (74 + 60 + 14). */
+  --editor-cols-top: 148px;
+  /* Hauteur des colonnes latérales : tout l'écran sous la barre d'outils, sans défilement de la page. */
+  --editor-cols-height: calc(100vh - 180px);
+  max-width: none;
+  margin: 0;
+  gap: 14px !important;
+}
+
+.teacher-main:has(> .editor-v2) {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.teacher-shell.is-editor .teacher-main > .editor-v2 {
+  max-width: none;
+}
+
+/* ----- Barre d'outils ----- */
+
+.teacher-main .editor-v2 > .editor-topbar {
+  position: sticky;
+  top: var(--editor-top);
+  z-index: 8;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 12px 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  /* Cache le contenu qui défile entre la barre du site et celle-ci. */
+  box-shadow: 0 -10px 0 var(--bg), 0 10px 24px -22px rgba(27, 42, 74, 0.6);
+}
+
+.editor-v2 .editor-topbar__back {
+  flex: none;
+  padding: 7px 10px;
+  border-radius: 10px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.editor-v2 .editor-topbar__back:hover {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+
+.editor-topbar__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--border);
+}
+
+.editor-topbar__title > svg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--primary);
+}
+
+.editor-v2 .editor-title-bar__text strong {
+  font-size: 1.02rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-v2 .editor-title-bar__text span {
+  font-size: 0.8rem;
+}
+
+.editor-topbar__rename {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.editor-topbar__rename:hover {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.editor-v2 .editor-topbar .badge {
+  flex: none;
+}
+
+.editor-v2 .editor-topbar .btn {
+  flex: none;
+  min-height: 38px;
+}
+
+.editor-v2 .editor-topbar__launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--accent);
+  color: #1b2a4a;
+  border-color: transparent;
+}
+
+.editor-v2 .editor-topbar__launch:hover:not(:disabled) {
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+.editor-v2 .editor-topbar__launch:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.activity-editor.editor-v2 .editor-launch-hint {
+  max-width: none;
+  margin: -6px 4px 0;
+  text-align: end;
+  font-size: 0.8rem;
+}
+
+/* ----- Trois colonnes ----- */
+
+.activity-editor.editor-v2 .editor-layout,
+.activity-editor.editor-v2 .editor-layout.has-side {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.activity-editor.editor-v2 .editor-layout.has-side {
+  grid-template-columns: 250px minmax(0, 1fr) 350px;
+}
+
+/* Colonne « Questions » */
+.editor-v2 .question-navigator {
+  position: sticky;
+  top: var(--editor-cols-top);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: var(--editor-cols-height);
+  max-height: none;
+  padding: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.editor-v2 .question-nav-heading {
+  padding: 2px 4px;
+  font-size: 0.95rem;
+}
+
+.editor-v2 .question-nav-heading > span {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.editor-v2 .question-navigator ol {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding: 2px;
+  margin: 0 -2px;
+}
+
+.editor-v2 .question-thumbnail {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 2px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.editor-v2 .question-thumbnail:hover {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+
+.editor-v2 .question-thumbnail[aria-current] {
+  background: var(--accent-soft);
+  border-color: var(--accent-strong);
+  box-shadow: none;
+}
+
+.editor-v2 .question-thumbnail-number {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--primary);
+  font-size: 0.75rem;
+}
+
+.editor-v2 .question-thumbnail[aria-current] .question-thumbnail-number {
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.editor-v2 .question-thumbnail-title {
+  min-height: 0;
+  -webkit-line-clamp: 1;
+  font-size: 0.85rem;
+}
+
+.editor-v2 .question-thumbnail-answers {
+  display: none;
+}
+
+.editor-v2 .question-thumbnail-caption {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-v2 .question-nav-add {
+  flex: none;
+  width: 100%;
+  border-style: dashed;
+  background: var(--surface-2);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.editor-v2 .question-nav-add:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-strong);
+}
+
+/* Colonne centrale : la question */
+.activity-editor.editor-v2 .question-card {
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.activity-editor.editor-v2 .question-head {
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--surface);
+}
+
+.activity-editor.editor-v2 .question-number {
+  display: inline-grid;
+  place-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--surface);
+  font-size: 0.85rem;
+}
+
+.activity-editor.editor-v2 .question-head .btn-ghost {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.activity-editor.editor-v2 .question-card > .stack {
+  gap: 14px;
+  padding: 22px;
+  background: var(--surface);
+}
+
+.activity-editor.editor-v2 .question-card textarea {
+  min-height: 120px !important;
+  padding: 18px;
+  font-size: 1.2rem;
+  background: var(--surface-2);
+}
+
+.activity-editor.editor-v2 .choice-row {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-bottom-width: 3px;
+}
+
+/* Colonne « Assistant IA » : toujours ouverte, à la hauteur de l'écran */
+.editor-v2 .editor-side {
+  position: sticky;
+  top: var(--editor-cols-top);
+  height: var(--editor-cols-height);
+  max-height: none;
+  overflow: hidden;
+}
+
+.ai-hero.ai-hero--docked {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border-radius: 18px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.ai-hero--docked .ai-hero__grid {
+  gap: 12px;
+}
+
+.ai-hero__heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-hero__heading i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(181, 211, 138, 0.18);
+  font-style: normal;
+  font-size: 1rem;
+}
+
+.ai-hero--docked .ai-hero__textarea {
+  min-height: 110px;
+}
+
+.ai-hero--docked .ai-hero__generate {
+  width: 100%;
+}
+
+/* « Comment ça marche » : en bas de la colonne tant qu'il n'y a pas de propositions. */
+.ai-hero__how {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 16px 4px 2px;
+  display: grid;
+  gap: 12px;
+  color: var(--on-dark-muted, rgba(255, 255, 255, 0.7));
+  font-size: 0.85rem;
+}
+
+.ai-hero__how li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-hero__how b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(181, 211, 138, 0.6);
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+/* ----- Écrans moyens et petits ----- */
+
+@media (max-width: 1320px) {
+  .activity-editor.editor-v2 .editor-layout.has-side {
+    grid-template-columns: 220px minmax(0, 1fr) 310px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .activity-editor.editor-v2 .editor-layout,
+  .activity-editor.editor-v2 .editor-layout.has-side {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .editor-v2 .editor-side {
+    grid-column: 2;
+    position: static;
+    height: auto;
+  }
+
+  .ai-hero.ai-hero--docked {
+    height: auto;
+  }
+
+}
+
+@media (max-width: 900px) {
+  .activity-editor.editor-v2 {
+    --editor-top: 66px;
+  }
+
+  .teacher-main .editor-v2 > .editor-topbar {
+    position: static;
+    flex-wrap: wrap;
+  }
+
+  .activity-editor.editor-v2 .question-head .question-number {
+    flex-basis: auto;
+    margin-bottom: 0;
+  }
+
+  .activity-editor.editor-v2 .editor-layout,
+  .activity-editor.editor-v2 .editor-layout.has-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editor-v2 .editor-side {
+    grid-column: 1;
+  }
+
+  .editor-v2 .question-navigator {
+    position: static;
+    height: auto;
+  }
+
+  .editor-v2 .question-navigator ol {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .editor-v2 .question-navigator li {
+    flex: 0 0 180px;
+  }
+}
+
+/* Options de l'IA : deux petites colonnes « libellé au-dessus du menu », sans texte tronqué. */
+.ai-hero--docked .ai-hero__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.ai-hero--docked .ai-hero__options label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.8rem;
+}
+
+.ai-hero--docked .ai-hero__options .select {
+  width: 100%;
+}

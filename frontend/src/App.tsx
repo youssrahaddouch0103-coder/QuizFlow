@@ -9,6 +9,7 @@ import { LoginPage, RegisterPage } from './pages/teacher/AuthPages'
 import PasswordResetPage from './pages/teacher/PasswordResetPage'
 import DashboardPage from './pages/teacher/DashboardPage'
 import HistoryPage from './pages/teacher/HistoryPage'
+import SettingsPage from './pages/teacher/SettingsPage'
 import LiveSessionPage from './pages/teacher/LiveSessionPage'
 import ResultsPage from './pages/teacher/ResultsPage'
 import { useAuth } from './auth/AuthContext'
@@ -62,6 +63,7 @@ export default function App() {
       <Route element={<TeacherLayout />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/history" element={<HistoryPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="/activities/new" element={<ActivityEditorPage />} />
         <Route path="/activities/:id/edit" element={<ActivityEditorPage />} />
         <Route path="/sessions/:id/results" element={<ResultsPage />} />

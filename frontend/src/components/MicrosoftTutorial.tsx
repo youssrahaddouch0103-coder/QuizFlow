@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import AppLogo from './AppLogo'
 import { Logo } from './ui'
 import './MicrosoftTutorial.css'
 import { t, translated } from '../lib/i18n'
@@ -63,13 +64,13 @@ export default function MicrosoftTutorial({ open, onClose, initialApp = 'ppt' }:
 
         <div className="mt-tabs" role="tablist" aria-label={t("Application")}>
           <button type="button" role="tab" aria-selected={app === 'ppt'} className={app === 'ppt' ? 'is-on' : ''} onClick={() => pick('ppt')}>
-            <span className="mt-app mt-app--ppt" aria-hidden="true">P</span> PowerPoint
+            <AppLogo app="powerpoint" name="PowerPoint" size={22} decorative /> PowerPoint
           </button>
           <button type="button" role="tab" aria-selected={app === 'teams'} className={app === 'teams' ? 'is-on' : ''} onClick={() => pick('teams')}>
-            <span className="mt-app mt-app--teams" aria-hidden="true">T</span> Teams
+            <AppLogo app="teams" name="Teams" size={22} decorative /> Teams
           </button>
           <button type="button" role="tab" aria-selected={app === 'meet'} className={app === 'meet' ? 'is-on' : ''} onClick={() => pick('meet')}>
-            <span className="mt-app mt-app--meet" aria-hidden="true">M</span> Google Meet
+            <AppLogo app="meet" name="Google Meet" size={22} decorative /> Google Meet
           </button>
         </div>
 

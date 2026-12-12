@@ -205,12 +205,14 @@ export default function DashboardPage() {
               return (
                 <ActivityCard key={a.id} activity={a}>
                   {a.status === 'PRETE' && (
-                    <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => launch(a)}>
+                    <button className="btn btn-sm dashboard-launch" disabled={busy} onClick={() => launch(a)}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" /></svg>
                       {t("Lancer")}
                     </button>
                   )}
                   {!a.locked && a.status !== 'ARCHIVEE' && (
-                    <Link className="btn btn-outline btn-sm" to={`/activities/${a.id}/edit`}>
+                    <Link className="btn btn-sm dashboard-edit" to={`/activities/${a.id}/edit`}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
                       {t("Modifier")}
                     </Link>
                   )}

@@ -1375,3 +1375,8 @@ p {
 }
 .player-top > span:first-child { white-space: nowrap; }
 .player-top > span.muted { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Le texte d’exemple du code disparaît dès qu’on clique dans le champ. */
+.code-input:focus::placeholder {
+  color: transparent;
+}

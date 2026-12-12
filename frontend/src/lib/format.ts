@@ -45,3 +45,10 @@ export function percent(count: number, total: number): number {
 
 /** Lettres affichées devant les choix (A, B, C...). */
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+
+/** Initiales affichées dans la pastille du compte (« Youssra Haddouch » → « YH »). */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?').slice(0, 1)
+  return letters.toUpperCase()
+}

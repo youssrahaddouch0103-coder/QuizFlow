@@ -14,6 +14,8 @@ interface AuthState {
   register: (email: string, password: string, displayName: string) => Promise<PendingRegistration>
   verifyEmail: (challengeId: string, code: string) => Promise<void>
   logout: () => void
+  /** Nouveau jeton après un changement du compte (nom, mot de passe, déconnexion des autres appareils). */
+  updateSession: (response: AuthResponse) => void
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -57,6 +59,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       teacher,
       loading,
       logout,
+      updateSession: ({ token, teacher }) => {
+        tokenStore.set(token)
+        setTeacher(teacher)
+      },
       completeGoogleLogin: ({ token, teacher }) => {
         tokenStore.set(token)
         setTeacher(teacher)

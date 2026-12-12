@@ -47,16 +47,16 @@
 .dashboard-page .dashboard-filters button {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 8px 18px;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 13px;
   border: 1.5px solid transparent;
-  border-radius: 12px;
+  border-radius: 10px;
   background: none;
   color: var(--text);
   font: inherit;
   font-weight: 600;
-  font-size: 1.02rem;
+  font-size: 0.92rem;
   cursor: pointer;
 }
 .dashboard-page .dashboard-filters button:hover {
@@ -69,12 +69,12 @@
   box-shadow: none;
 }
 .dashboard-page .dashboard-filter-count {
-  min-width: 26px;
-  padding: 2px 7px;
-  border-radius: 7px;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--text);
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-align: center;
 }
@@ -330,4 +330,34 @@
 .dashboard-page .dashboard-create-icon--brainstorm svg {
   width: 28px;
   height: 28px;
+}
+
+/* Boutons « Lancer » (vert de la palette) et « Modifier » (bleu doux) */
+.dashboard-page .dashboard-launch,
+.dashboard-page .dashboard-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  transition: background 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.dashboard-page .dashboard-launch {
+  background: var(--accent);
+  color: #1b2a4a;
+  box-shadow: 0 6px 14px -10px rgba(94, 127, 46, 0.9);
+}
+.dashboard-page .dashboard-launch:hover:not(:disabled) {
+  background: var(--accent-strong);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.dashboard-page .dashboard-edit {
+  background: var(--primary-soft);
+  color: var(--primary);
+  text-decoration: none;
+}
+.dashboard-page .dashboard-edit:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
 }

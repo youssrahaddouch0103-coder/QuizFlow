@@ -1,0 +1,8 @@
+Logos officiels des intégrations affichés sur la page d’accueil.
+
+Déposez ici les fichiers suivants (SVG de préférence, sinon PNG carré) :
+  powerpoint.svg   (ou powerpoint.png)
+  teams.svg        (ou teams.png)
+  meet.svg         (ou meet.png)
+
+Tant qu’un fichier manque, la page affiche une tuile avec l’initiale de l’application.

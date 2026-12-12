@@ -13,10 +13,12 @@ type Source = 'text' | 'pdf'
  * W7 — l'IA propose, l'enseignant décide : les questions générées s'affichent ici,
  * et ne rejoignent l'activité que si l'enseignant clique sur "Ajouter".
  */
-export default function AiPanel({ type, ideas = false, onAdd }: {
+export default function AiPanel({ type, ideas = false, docked = false, onAdd }: {
   type: ActivityType
   /** Brainstorming : l'IA propose des questions ouvertes pour recueillir des idées. */
   ideas?: boolean
+  /** Colonne de l'éditeur : toujours ouvert, sans bouton pour le replier. */
+  docked?: boolean
   onAdd: (q: AiGeneratedQuestion[]) => void
 }) {
   const [source, setSource] = useState<Source>('text')
@@ -30,7 +32,8 @@ export default function AiPanel({ type, ideas = false, onAdd }: {
   const [doc, setDoc] = useState<CourseDocument | null>(null)
   const [topic, setTopic] = useState('')
   // Carte repliée par défaut : elle ne prend de la place que si l'enseignant l'ouvre.
-  const [open, setOpen] = useState(false)
+  const [expanded, setOpen] = useState(false)
+  const open = docked || expanded
   const selectDoc = useCallback((d: CourseDocument | null) => setDoc(d), [])
 
   const generate = async () => {
@@ -63,13 +66,20 @@ export default function AiPanel({ type, ideas = false, onAdd }: {
   const canGenerate = source === 'text' ? !tooShort : docReady
 
   return (
-    <section className="ai-hero" aria-labelledby="ai-hero-title">
+    <section className={`ai-hero ${docked ? 'ai-hero--docked' : ''}`} aria-labelledby="ai-hero-title">
       <div className="ai-hero__grid">
         <h2 id="ai-hero-title" className="ai-hero__title">
-          <button type="button" className="ai-hero__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-            <span>{t("Générer avec l’IA")}</span>
-            <span aria-hidden="true">{open ? '−' : '+'}</span>
-          </button>
+          {docked ? (
+            <span className="ai-hero__heading">
+              <i aria-hidden="true">✨</i>
+              {t("Générer avec l’IA")}
+            </span>
+          ) : (
+            <button type="button" className="ai-hero__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+              <span>{t("Générer avec l’IA")}</span>
+              <span aria-hidden="true">{open ? '−' : '+'}</span>
+            </button>
+          )}
         </h2>
 
         {open && (
@@ -159,6 +169,14 @@ export default function AiPanel({ type, ideas = false, onAdd }: {
         </div>
         )}
       </div>
+
+      {docked && suggestions.length === 0 && !busy && (
+        <ol className="ai-hero__how">
+          <li><b>1</b>{t("Écrivez un sujet ou importez un PDF")}</li>
+          <li><b>2</b>{t("L’IA propose des questions")}</li>
+          <li><b>3</b>{t("Vous ajoutez celles qui vous plaisent")}</li>
+        </ol>
+      )}
 
       {open && suggestions.length > 0 && (
         <div className="ai-hero__results">

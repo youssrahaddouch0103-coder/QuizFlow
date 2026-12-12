@@ -68,6 +68,26 @@ La validité est contrôlée à chaque opération, indépendamment du nettoyage.
 **Lot backend uniquement : ne pas déployer avec le formulaire React ou le script smoke actuels,
 qui attendent encore un JWT dès l'inscription.** Voir `docs/EMAIL_VERIFICATION.md` pour la configuration.
 
+### Compte enseignant (réglages)
+
+Toutes les routes exigent le JWT. Celles qui modifient le compte renvoient `AuthResponse`
+(`{ token, teacher }`) : le client remplace son jeton par le nouveau.
+
+| Méthode | Chemin | Corps | Réponse |
+|---|---|---|---|
+| GET | `/api/account` | — | `AccountView` : `id`, `email`, `displayName`, `createdAt`, `passwordSet`, `googleLinked`, `stats { activities, sessions, participants }` |
+| PATCH | `/api/account/name` | `{ displayName }` (1 à 100 caractères) | `AuthResponse` |
+| POST | `/api/account/password` | `{ currentPassword, newPassword }` (8 à 100 caractères) | `AuthResponse` |
+| POST | `/api/account/logout-others` | — | `AuthResponse` |
+
+- `currentPassword` est obligatoire sauf si `passwordSet` vaut `false` (compte créé avec Google,
+  dont le mot de passe aléatoire n'est connu de personne). Erreurs : `WRONG_PASSWORD`, `SAME_PASSWORD` (400).
+  Au plus 10 tentatives par compte et par quart d'heure.
+- Le changement de mot de passe et `logout-others` incrémentent `auth_version` : tous les jetons déjà émis
+  (navigateurs, PowerPoint, Teams, Google Meet, sessions Office mémorisées) deviennent invalides ;
+  seul le jeton renvoyé reste valable.
+- `stats.sessions` compte les sessions terminées ; `stats.participants` tous les participants de ces sessions.
+
 ### Activités (MongoDB)
 
 | Méthode | Route | Effet |
