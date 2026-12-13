@@ -1,29 +1,155 @@
-import { t } from '../../lib/i18n'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { api } from '../../api/api'
+import { getLang, t } from '../../lib/i18n'
 import './Help.css'
 
-/** Section d'aide : les questions que se pose un nouveau visiteur, en accordéon. */
-const QUESTIONS: [string, string, string][] = [
+/**
+ * Aide de la page d'accueil : le visiteur pose sa question, l'assistant IA répond à partir du guide
+ * de QuizFlow. Les questions fréquentes restent proposées en un clic ; si l'IA est indisponible,
+ * leur réponse écrite à l'avance est affichée.
+ */
+const SUGGESTIONS: [string, string, string][] = [
   ['📱', 'Comment rejoindre une session ?', 'Scannez le QR code affiché par l’animateur, ou entrez le code à 6 caractères en haut de cette page. Aucun compte n’est nécessaire.'],
   ['💻', 'Faut-il installer une application ?', 'Non. Tout se passe dans le navigateur, sur téléphone comme sur ordinateur.'],
   ['✨', 'Comment créer ma première activité ?', 'Créez un compte, puis cliquez sur « + Créer » : quiz, sondage ou brainstorming. L’IA peut proposer les questions à partir d’un sujet, d’un texte ou d’un PDF.'],
-  ['🧩', 'Comment l’utiliser dans PowerPoint, Teams ou Meet ?', 'Ajoutez QuizFlow comme complément ou application, puis choisissez votre activité. Le bouton « Voir comment » de chaque outil vous montre les étapes.'],
+  ['🧩', 'Comment l’utiliser dans PowerPoint, Teams ou Meet ?', 'Dans votre espace, ouvrez « Présenter dans » : QuizFlow génère la présentation PowerPoint, ou prépare la session et ouvre Teams ou Google Meet.'],
   ['🔒', 'Les réponses sont-elles anonymes ?', 'Les sondages et les brainstormings sont anonymes. Dans un quiz, seul le pseudo choisi par le participant apparaît au classement.'],
   ['🌐', 'Dans quelles langues ?', 'Français, anglais et arabe. Chaque participant choisit sa langue, et les idées peuvent être traduites en direct.'],
 ]
 
-export default function Help() {
+type Exchange = { id: number; question: string; answer?: string; found?: boolean; failed?: boolean }
+
+/** Texte de l'assistant : paragraphes et listes « - ». */
+function Answer({ text }: { text: string }) {
+  const blocks = text.split(/\n+/).map((line) => line.trim()).filter(Boolean)
+  const items: (string | string[])[] = []
+  for (const line of blocks) {
+    if (/^[-•]\s+/.test(line)) {
+      const last = items[items.length - 1]
+      const item = line.replace(/^[-•]\s+/, '')
+      if (Array.isArray(last)) last.push(item)
+      else items.push([item])
+    } else {
+      items.push(line)
+    }
+  }
   return (
-    <div className="help">
-      {QUESTIONS.map(([icon, question, answer], i) => (
-        <details key={question} className="help__item" open={i === 0}>
-          <summary>
-            <span className="help__icon" aria-hidden="true">{icon}</span>
-            <span className="help__q">{t(question)}</span>
-            <i className="help__chevron" aria-hidden="true" />
-          </summary>
-          <p>{t(answer)}</p>
-        </details>
-      ))}
+    <>
+      {items.map((block, i) =>
+        Array.isArray(block) ? (
+          <ul key={i}>
+            {block.map((item, j) => (
+              <li key={j}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i}>{block}</p>
+        ),
+      )}
+    </>
+  )
+}
+
+export default function Help() {
+  const [question, setQuestion] = useState('')
+  const [thread, setThread] = useState<Exchange[]>([])
+  const [busy, setBusy] = useState(false)
+  const counter = useRef(0)
+  const end = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (thread.length) end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [thread])
+
+  const ask = async (text: string, fallback?: string) => {
+    const q = text.trim()
+    if (q.length < 3 || busy) return
+    const id = ++counter.current
+    setQuestion('')
+    setBusy(true)
+    setThread((prev) => [...prev.slice(-3), { id, question: q }])
+    const update = (patch: Partial<Exchange>) => setThread((prev) => prev.map((e) => (e.id === id ? { ...e, ...patch } : e)))
+    try {
+      const res = await api.help(q, getLang())
+      if (res.found && res.answer) update({ answer: res.answer, found: true })
+      else if (fallback) update({ answer: fallback, found: true })
+      else update({ answer: res.answer, found: false })
+    } catch {
+      update(fallback ? { answer: fallback, found: true } : { failed: true })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    void ask(question)
+  }
+
+  return (
+    <div className="help-ai">
+      <form className="help-ai__ask" onSubmit={submit}>
+        <span className="help-ai__spark" aria-hidden="true">
+          ✨
+        </span>
+        <input
+          className="help-ai__input"
+          value={question}
+          maxLength={300}
+          placeholder={t('Posez votre question sur QuizFlow…')}
+          aria-label={t('Votre question')}
+          onChange={(e) => setQuestion(e.target.value)}
+        />
+        <button className="help-ai__send" disabled={busy || question.trim().length < 3} aria-label={t('Envoyer')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </form>
+
+      {thread.length > 0 && (
+        <div className="help-ai__thread" aria-live="polite">
+          {thread.map((e) => (
+            <div key={e.id} className="help-ai__exchange">
+              <p className="help-ai__q">{e.question}</p>
+              <div className={`help-ai__a ${e.found === false || e.failed ? 'is-muted' : ''}`}>
+                <span className="help-ai__avatar" aria-hidden="true">
+                  Q
+                </span>
+                <div className="help-ai__text">
+                  {e.failed ? (
+                    <p>{t('L’assistant est indisponible pour le moment. Réessayez dans un instant.')}</p>
+                  ) : e.answer === undefined ? (
+                    <span className="help-ai__typing" aria-label={t('L’assistant écrit…')}>
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  ) : e.found === false ? (
+                    <p>{e.answer || t('Je n’ai pas trouvé la réponse dans le guide de QuizFlow. Essayez de reformuler votre question.')}</p>
+                  ) : (
+                    <Answer text={e.answer} />
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+          <div ref={end} />
+        </div>
+      )}
+
+      <div className="help-ai__suggest">
+        <p>{thread.length ? t('Autres questions fréquentes') : t('Questions fréquentes')}</p>
+        <div className="help-ai__chips">
+          {SUGGESTIONS.map(([icon, q, fallback]) => (
+            <button key={q} type="button" className="help-ai__chip" disabled={busy} onClick={() => void ask(t(q), t(fallback))}>
+              <span aria-hidden="true">{icon}</span>
+              {t(q)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="help-ai__note">{t('Réponses générées par l’IA à partir du guide de QuizFlow.')}</p>
     </div>
   )
 }

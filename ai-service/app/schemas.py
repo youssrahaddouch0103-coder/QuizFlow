@@ -158,6 +158,20 @@ class TranslateResponse(BaseModel):
     model: str
 
 
+# ---------- Aide de la page d'accueil ----------
+
+
+class HelpRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=300)
+    language: str = "fr"
+
+
+class HelpResponse(BaseModel):
+    answer: str
+    found: bool
+    model: str
+
+
 # ---------- Documents (RAG) ----------
 
 

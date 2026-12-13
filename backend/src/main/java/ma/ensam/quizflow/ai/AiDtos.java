@@ -94,4 +94,11 @@ public final class AiDtos {
     public record Translation(String id, String text) {}
 
     public record TranslateResponse(List<Translation> translations, String model) {}
+
+    /** Aide de la page d'accueil : question d'un visiteur. */
+    public record HelpRequest(
+            @NotBlank @Size(min = 3, max = 300) String question,
+            String language) {}
+
+    public record HelpResponse(String answer, boolean found, String model) {}
 }

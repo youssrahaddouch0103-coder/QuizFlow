@@ -28,6 +28,7 @@ from .generator import GenerationError, MockLlm, generate_questions
 from .grading import explain, grade_answers, mock_explain, mock_grade
 from .ideas import mock_synthesize, synthesize
 from .translate import mock_translate, translate
+from .help import answer as help_answer, mock_answer as mock_help
 from .llm import LlmError, OpenAICompatibleClient
 from .rag import RagError, generate_from_document
 from .schemas import (
@@ -39,6 +40,8 @@ from .schemas import (
     GenerateResponse,
     GradeRequest,
     GradeResponse,
+    HelpRequest,
+    HelpResponse,
     SynthesisRequest,
     SynthesisResponse,
     TranslateRequest,
@@ -160,6 +163,17 @@ def translate_texts(req: TranslateRequest) -> TranslateResponse:
         return translate(req, llm)
     except LlmError as e:
         raise HTTPException(status_code=502, detail="Le LLM n'a pas pu traduire") from e
+
+
+@app.post("/v1/help", response_model=HelpResponse, dependencies=[Depends(check_internal)])
+def help_assistant(req: HelpRequest) -> HelpResponse:
+    """Aide de la page d'accueil : répond à partir du guide de QuizFlow (app/guide.md)."""
+    if settings.is_mock:
+        return mock_help(req, llm.model)
+    try:
+        return help_answer(req, llm)
+    except LlmError as e:
+        raise HTTPException(status_code=502, detail="Le LLM n'a pas pu répondre") from e
 
 
 @app.post("/v1/explanations", response_model=ExplainResponse, dependencies=[Depends(check_internal)])

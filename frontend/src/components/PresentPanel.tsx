@@ -25,10 +25,9 @@ type Done = { kind: 'deck'; file: string; session?: TeacherSessionView } | { kin
  * « Présenter dans … » : choisir une activité puis, en un clic, générer la présentation PowerPoint
  * ou préparer la session et ouvrir Teams / Google Meet.
  */
-export default function PresentPanel({ request, onClose, onTutorial }: {
+export default function PresentPanel({ request, onClose }: {
   request: PresentRequest | null
   onClose: () => void
-  onTutorial: (app: PresentApp) => void
 }) {
   const navigate = useNavigate()
   const [app, setApp] = useState<PresentApp>('ppt')
@@ -352,9 +351,6 @@ export default function PresentPanel({ request, onClose, onTutorial }: {
         </div>
 
         <footer className="present-foot">
-          <button type="button" className="present-link" onClick={() => onTutorial(app)}>
-            {t('Comment ça marche ?')}
-          </button>
           {app === 'ppt' ? (
             <button type="button" className="btn present-go" disabled={busy || !activity} onClick={generateDeck}>
               {busy ? (
