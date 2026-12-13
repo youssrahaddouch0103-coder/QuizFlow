@@ -1,5 +1,5 @@
 /* Page d'accueil publique — palette Bleu marine & Pistache */
-.landing { background: var(--bg); color: var(--text); overflow-x: hidden; }
+.landing { background: var(--bg); color: var(--text); overflow-x: clip; }
 .landing-wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
 .landing h1, .landing h2, .landing h3 { font-family: var(--font-display); color: var(--primary); letter-spacing: -0.03em; margin: 0; }
 
@@ -11,6 +11,7 @@
 .landing-nav__links { display: flex; gap: 24px; margin: 0 auto; }
 .landing-nav__links a { color: var(--muted); font-weight: 600; font-size: 0.95rem; text-decoration: none; }
 .landing-nav__links a:hover { color: var(--primary); }
+.landing section[id] { scroll-margin-top: 84px; }
 .landing-nav__actions { display: flex; align-items: center; gap: 8px; }
 
 /* ---------- Bannière ---------- */
@@ -35,10 +36,6 @@
 .landing h2 { font-weight: 800; font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.1; text-align: center; margin-bottom: clamp(26px, 4vw, 44px); }
 .landing h2.landing-h2-left { text-align: start; }
 
-.landing-ai { background: var(--brand); color: #fff; }
-.landing-ai__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-.landing-ai h2 { color: #fff; text-align: left; margin-bottom: 10px; }
-.landing-ai p { margin: 0; max-width: 620px; color: var(--on-dark-muted); line-height: 1.6; }
 
 .landing-footer { padding: 26px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
 .landing-footer__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }

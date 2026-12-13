@@ -973,6 +973,7 @@ const ar: Record<string, string> = {
   "Questions fréquentes": "أسئلة شائعة",
   "Réponses générées par l’IA à partir du guide de QuizFlow.": "إجابات يولّدها الذكاء الاصطناعي انطلاقًا من دليل QuizFlow.",
   "Dans votre espace, ouvrez « Présenter dans » : QuizFlow génère la présentation PowerPoint, ou prépare la session et ouvre Teams ou Google Meet.": "في مساحتك، افتح «العرض في»: يُنشئ QuizFlow عرض PowerPoint، أو يحضّر الجلسة ويفتح Teams أو Google Meet.",
+  "Aide IA": "مساعدة ذكية",
 }
 
 export default ar

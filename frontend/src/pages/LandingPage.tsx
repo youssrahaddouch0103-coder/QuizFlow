@@ -40,10 +40,10 @@ export default function LandingPage() {
             <Logo size={32} /> QuizFlow
           </Link>
           <nav className="landing-nav__links" aria-label={t("Sections")}>
-            <a href="#decouvrir">{t("Découvrir")}</a>
+            <a href="#decouvrir">{t("Fonctionnalités")}</a>
             <a href="#facons">{t("Activités")}</a>
             <a href="#integrations">{t("Intégrations")}</a>
-            <a href="#ia">{t("Assistant IA")}</a>
+            <a href="#aide">{t("Aide")}</a>
           </nav>
           <div className="landing-nav__actions">
             <LanguageMenu />
@@ -123,18 +123,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="ia" className="landing-section landing-ai">
-          <div className="landing-wrap landing-ai__inner">
-            <div>
-              <h2>{t("L’IA à vos côtés")}</h2>
-              <p>{t("Elle propose les questions, corrige les réponses courtes, explique les erreurs, synthétise les idées et traduit les échanges. Vous gardez toujours la main.")}</p>
-            </div>
-            <Link to={startLink} className="btn btn-accent btn-lg">
-              {t("Essayer l’assistant →")}
-            </Link>
-          </div>
-        </section>
-        <section id="aide" className="landing-section landing-section--tint">
+       <section id="aide" className="landing-section landing-section--tint">
           <div className="landing-wrap">
             <h2>{t("Besoin d’aide ?")}</h2>
             <Help />
