@@ -961,6 +961,7 @@ const ar: Record<string, string> = {
   "Le public pose ses questions et vote.": "يطرح الجمهور أسئلته ويصوّت.",
   "actuel": "الحالي",
   "Vous pourrez toujours changer de type plus tard.": "يمكنك دائمًا تغيير النوع لاحقًا.",
+  "QuizFlow dans {app}": "QuizFlow في {app}",
 }
 
 export default ar

@@ -961,6 +961,7 @@ const en: Record<string, string> = {
   "Le public pose ses questions et vote.": "The audience asks questions and votes.",
   "actuel": "current",
   "Vous pourrez toujours changer de type plus tard.": "You can always change the type later.",
+  "QuizFlow dans {app}": "QuizFlow in {app}",
 }
 
 export default en

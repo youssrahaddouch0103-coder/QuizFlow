@@ -74,6 +74,38 @@ function MeetScene() {
   )
 }
 
+/**
+ * Démonstration réelle de QuizFlow dans l'application, prise dans public/captures :
+ * d'abord une vidéo <app>.mp4 (muette, en boucle, avec l'image <app>-poster.jpg), sinon une capture
+ * <app>.jpg ou <app>.png. Si rien n'existe, la petite animation dessinée reste affichée.
+ */
+function Capture({ app, name, fallback }: { app: AppId; name: string; fallback: ReactNode }) {
+  const sources = [`/captures/${app}.mp4`, `/captures/${app}.jpg`, `/captures/${app}.png`]
+  const [attempt, setAttempt] = useState(0)
+  const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (attempt >= sources.length) return <>{fallback}</>
+  const label = t('QuizFlow dans {app}', { app: name })
+  const next = () => setAttempt((a) => a + 1)
+  if (sources[attempt].endsWith('.mp4')) {
+    return (
+      <video
+        className="int-capture"
+        src={sources[attempt]}
+        poster={`/captures/${app}-poster.jpg`}
+        aria-label={label}
+        muted
+        loop
+        playsInline
+        autoPlay={!reduce}
+        controls={reduce}
+        preload="metadata"
+        onError={next}
+      />
+    )
+  }
+  return <img className="int-capture" src={sources[attempt]} alt={label} loading="lazy" onError={next} />
+}
+
 const APPS: { id: AppId; tutorial: TutorialApp; name: string; kind: string; line: string; scene: () => ReactNode }[] = [
   { id: 'powerpoint', tutorial: 'ppt', name: 'PowerPoint', kind: 'Complément', line: 'Le quiz vit dans vos diapositives.', scene: () => <PowerPointScene /> },
   { id: 'teams', tutorial: 'teams', name: 'Microsoft Teams', kind: 'Application de réunion', line: 'Vos participants répondent sans quitter l’appel.', scene: () => <TeamsScene /> },
@@ -110,7 +142,9 @@ export default function Integrations() {
                 <small>{t(app.kind)}</small>
               </div>
             </header>
-            <div className="int__stage">{app.scene()}</div>
+            <div className="int__stage">
+              <Capture app={app.id} name={app.name} fallback={app.scene()} />
+            </div>
             <p>{t(app.line)}</p>
             <button type="button" className="int__cta" onClick={() => setTutorial(app.tutorial)}>
               {t('Voir comment')} <i aria-hidden="true">→</i>
