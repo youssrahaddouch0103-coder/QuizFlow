@@ -189,6 +189,21 @@ public class AiClient {
                 .body(AiDtos.TranslateResponse.class));
     }
 
+    /** Aide de la page d'accueil : réponse à partir du guide de QuizFlow. */
+    public AiDtos.HelpResponse help(AiDtos.HelpRequest req) {
+        AiDtos.HelpResponse response = call(() -> client.post()
+                .uri("/v1/help")
+                .header(TOKEN_HEADER, internalToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(req)
+                .retrieve()
+                .body(AiDtos.HelpResponse.class));
+        if (response == null) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "AI_BAD_RESPONSE", "Réponse vide du service IA");
+        }
+        return response;
+    }
+
     // ---------- Gestion des erreurs ----------
 
     private GenerateResponse checked(GenerateResponse response) {

@@ -6,7 +6,6 @@ import ThemeToggle from './ThemeToggle'
 import AppLogo from './AppLogo'
 import PresentPanel from './PresentPanel'
 import { PRESENT_EVENT, type PresentApp, type PresentRequest } from '../lib/present'
-import MicrosoftTutorial, { type App as TutorialApp } from './MicrosoftTutorial'
 import { Logo, PageLoader } from './ui'
 import './TeacherLayout.css'
 import { t } from '../lib/i18n'
@@ -24,7 +23,6 @@ export default function TeacherLayout() {
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const editor = pathname.startsWith('/activities/')
-  const [tutorial, setTutorial] = useState<TutorialApp | null>(null)
   const [present, setPresent] = useState<PresentRequest | null>(null)
   // Menu de gauche replié (icônes seules) : choix mémorisé sur cet appareil.
   const [collapsed, setCollapsed] = useState(() => {
@@ -69,10 +67,6 @@ export default function TeacherLayout() {
   const openPresent = (app: PresentApp) => {
     setMenuOpen(false)
     setPresent({ app, activityId: editedId })
-  }
-  const openTutorial = (app: TutorialApp) => {
-    setPresent(null)
-    setTutorial(app)
   }
 
   return (
@@ -165,8 +159,7 @@ export default function TeacherLayout() {
           <Outlet />
         </main>
       </div>
-      <PresentPanel request={present} onClose={() => setPresent(null)} onTutorial={openTutorial} />
-      <MicrosoftTutorial open={tutorial !== null} initialApp={tutorial ?? 'ppt'} onClose={() => setTutorial(null)} />
+      <PresentPanel request={present} onClose={() => setPresent(null)} />
     </div>
   )
 }

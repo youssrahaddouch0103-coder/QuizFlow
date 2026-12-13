@@ -961,6 +961,18 @@ const ar: Record<string, string> = {
   "Le public pose ses questions et vote.": "يطرح الجمهور أسئلته ويصوّت.",
   "actuel": "الحالي",
   "Vous pourrez toujours changer de type plus tard.": "يمكنك دائمًا تغيير النوع لاحقًا.",
+  "QuizFlow dans {app}": "QuizFlow في {app}",
+  "Voir la démo en grand": "شاهد العرض بحجم كبير",
+  "Agrandir": "تكبير",
+  "Posez votre question sur QuizFlow…": "اطرح سؤالك حول QuizFlow…",
+  "Envoyer": "إرسال",
+  "L’assistant est indisponible pour le moment. Réessayez dans un instant.": "المساعد غير متاح حاليًا. حاول مرة أخرى بعد قليل.",
+  "L’assistant écrit…": "المساعد يكتب…",
+  "Je n’ai pas trouvé la réponse dans le guide de QuizFlow. Essayez de reformuler votre question.": "لم أجد الإجابة في دليل QuizFlow. حاول إعادة صياغة سؤالك.",
+  "Autres questions fréquentes": "أسئلة شائعة أخرى",
+  "Questions fréquentes": "أسئلة شائعة",
+  "Réponses générées par l’IA à partir du guide de QuizFlow.": "إجابات يولّدها الذكاء الاصطناعي انطلاقًا من دليل QuizFlow.",
+  "Dans votre espace, ouvrez « Présenter dans » : QuizFlow génère la présentation PowerPoint, ou prépare la session et ouvre Teams ou Google Meet.": "في مساحتك، افتح «العرض في»: يُنشئ QuizFlow عرض PowerPoint، أو يحضّر الجلسة ويفتح Teams أو Google Meet.",
 }
 
 export default ar

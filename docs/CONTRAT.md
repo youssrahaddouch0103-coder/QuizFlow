@@ -88,6 +88,13 @@ Toutes les routes exigent le JWT. Celles qui modifient le compte renvoient `Auth
   seul le jeton renvoyé reste valable.
 - `stats.sessions` compte les sessions terminées ; `stats.participants` tous les participants de ces sessions.
 
+### Aide de la page d'accueil (public)
+
+`POST /api/public/help` — `{ question (3 à 300 caractères), language: "fr" | "en" | "ar" }` →
+`{ answer, found, model }`. Le service IA (`POST /v1/help`) répond uniquement à partir du guide
+`ai-service/app/guide.md` ; `found` vaut `false` si le guide ne contient pas la réponse.
+Au plus 20 questions par adresse réseau et par tranche de 10 minutes.
+
 ### Activités (MongoDB)
 
 | Méthode | Route | Effet |

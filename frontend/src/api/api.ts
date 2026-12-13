@@ -107,6 +107,9 @@ export const api = {
 
   // Public (étudiants)
   publicConfig: () => request<{ publicUrl: string }>('/api/public/config', { auth: false }),
+  /** Assistant d'aide de la page d'accueil (réponses tirées du guide de QuizFlow). */
+  help: (question: string, language: string) =>
+    request<{ answer: string; found: boolean; model: string }>('/api/public/help', { method: 'POST', body: { question, language }, auth: false }),
   sessionInfo: (code: string) => request<PublicSessionInfo>(`/api/public/sessions/${code}`, { auth: false }),
   join: (code: string, pseudo: string) =>
     request<JoinResponse>(`/api/public/sessions/${code}/join`, { method: 'POST', body: { pseudo }, auth: false }),

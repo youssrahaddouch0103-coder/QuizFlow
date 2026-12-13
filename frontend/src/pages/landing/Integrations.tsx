@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import MicrosoftTutorial, { type App as TutorialApp } from '../../components/MicrosoftTutorial'
 import { t } from '../../lib/i18n'
 import AppLogo, { type AppId } from '../../components/AppLogo'
 import './Integrations.css'
@@ -74,14 +73,73 @@ function MeetScene() {
   )
 }
 
-const APPS: { id: AppId; tutorial: TutorialApp; name: string; kind: string; line: string; scene: () => ReactNode }[] = [
-  { id: 'powerpoint', tutorial: 'ppt', name: 'PowerPoint', kind: 'Complément', line: 'Le quiz vit dans vos diapositives.', scene: () => <PowerPointScene /> },
-  { id: 'teams', tutorial: 'teams', name: 'Microsoft Teams', kind: 'Application de réunion', line: 'Vos participants répondent sans quitter l’appel.', scene: () => <TeamsScene /> },
-  { id: 'meet', tutorial: 'meet', name: 'Google Meet', kind: 'Module complémentaire', line: 'L’activité s’affiche sur la scène, pour tous.', scene: () => <MeetScene /> },
+type Media = { kind: 'video' | 'image'; src: string }
+
+/**
+ * Démonstration réelle de QuizFlow dans l'application, prise dans public/captures :
+ * d'abord une vidéo <app>.mp4 (muette, en boucle, avec l'image <app>-poster.jpg), sinon une capture
+ * <app>.jpg ou <app>.png. Si rien n'existe, la petite animation dessinée reste affichée.
+ */
+function Capture({ app, name, fallback, onReady }: { app: AppId; name: string; fallback: ReactNode; onReady: (media: Media) => void }) {
+  const sources = [`/captures/${app}.mp4`, `/captures/${app}.jpg`, `/captures/${app}.png`]
+  const [attempt, setAttempt] = useState(0)
+  const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (attempt >= sources.length) return <>{fallback}</>
+  const label = t('QuizFlow dans {app}', { app: name })
+  const next = () => setAttempt((a) => a + 1)
+  if (sources[attempt].endsWith('.mp4')) {
+    return (
+      <video
+        className="int-capture"
+        src={sources[attempt]}
+        poster={`/captures/${app}-poster.jpg`}
+        aria-label={label}
+        muted
+        loop
+        playsInline
+        autoPlay={!reduce}
+        controls={reduce}
+        preload="metadata"
+        onLoadedData={() => onReady({ kind: 'video', src: sources[attempt] })}
+        onError={next}
+      />
+    )
+  }
+  return <img className="int-capture" src={sources[attempt]} alt={label} loading="lazy" onLoad={() => onReady({ kind: 'image', src: sources[attempt] })} onError={next} />
+}
+
+const APPS: { id: AppId; name: string; kind: string; line: string; scene: () => ReactNode }[] = [
+  { id: 'powerpoint', name: 'PowerPoint', kind: 'Complément', line: 'Le quiz vit dans vos diapositives.', scene: () => <PowerPointScene /> },
+  { id: 'teams', name: 'Microsoft Teams', kind: 'Application de réunion', line: 'Vos participants répondent sans quitter l’appel.', scene: () => <TeamsScene /> },
+  { id: 'meet', name: 'Google Meet', kind: 'Module complémentaire', line: 'L’activité s’affiche sur la scène, pour tous.', scene: () => <MeetScene /> },
 ]
 
+/** La démonstration en grand, avec les commandes de lecture. */
+function Lightbox({ media, name, onClose }: { media: Media; name: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  return (
+    <div className="int-lightbox" role="dialog" aria-modal="true" aria-label={t('QuizFlow dans {app}', { app: name })} onClick={onClose}>
+      <div className="int-lightbox__box" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="int-lightbox__close" onClick={onClose} aria-label={t('Fermer')}>
+          ×
+        </button>
+        {media.kind === 'video' ? (
+          <video src={media.src} controls autoPlay muted loop playsInline />
+        ) : (
+          <img src={media.src} alt={t('QuizFlow dans {app}', { app: name })} />
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function Integrations() {
-  const [tutorial, setTutorial] = useState<TutorialApp | null>(null)
+  const [media, setMedia] = useState<Partial<Record<AppId, Media>>>({})
+  const [open, setOpen] = useState<AppId | null>(null)
   const [visible, setVisible] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
@@ -95,6 +153,9 @@ export default function Integrations() {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
+
+  const opened = open ? media[open] : undefined
+  const openedApp = APPS.find((a) => a.id === open)
 
   return (
     <>
@@ -110,16 +171,24 @@ export default function Integrations() {
                 <small>{t(app.kind)}</small>
               </div>
             </header>
-            <div className="int__stage">{app.scene()}</div>
+            <div className="int__stage">
+              <Capture
+                app={app.id}
+                name={app.name}
+                fallback={app.scene()}
+                onReady={(m) => setMedia((prev) => (prev[app.id]?.src === m.src ? prev : { ...prev, [app.id]: m }))}
+              />
+            </div>
             <p>{t(app.line)}</p>
-            <button type="button" className="int__cta" onClick={() => setTutorial(app.tutorial)}>
-              {t('Voir comment')} <i aria-hidden="true">→</i>
-            </button>
+            {media[app.id] && (
+              <button type="button" className="int__cta" onClick={() => setOpen(app.id)}>
+                {media[app.id]!.kind === 'video' ? t('Voir la démo en grand') : t('Agrandir')} <i aria-hidden="true">→</i>
+              </button>
+            )}
           </article>
         ))}
       </div>
-      {/* Rendue hors de la page d'accueil pour ne pas hériter de ses grands titres. */}
-      {createPortal(<MicrosoftTutorial open={tutorial !== null} initialApp={tutorial ?? 'ppt'} onClose={() => setTutorial(null)} />, document.body)}
+      {opened && openedApp && createPortal(<Lightbox media={opened} name={openedApp.name} onClose={() => setOpen(null)} />, document.body)}
     </>
   )
 }

@@ -1,0 +1,7 @@
+Démonstrations réelles de QuizFlow affichées sur la page d’accueil (section « Directement dans vos outils »).
+
+Pour chaque application (powerpoint, teams, meet), dans cet ordre :
+  <app>.mp4          courte vidéo muette en boucle (16:9), avec <app>-poster.jpg comme image d’attente
+  <app>.jpg / .png   sinon, une capture d’écran (format paysage)
+
+Tant qu’aucun fichier n’existe pour une application, la petite animation est affichée à la place.
