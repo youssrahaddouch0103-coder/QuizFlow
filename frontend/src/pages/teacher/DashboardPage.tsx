@@ -259,7 +259,7 @@ export default function DashboardPage() {
                               requestPresent({ app, activityId: a.id })
                             }}>
                               <AppLogo app={logo} name={name} size={16} decorative />
-                              {t('Présenter dans {app}', { app: name })}
+                              {app === 'ppt' ? t('Créer un PowerPoint interactif') : t('Présenter dans {app}', { app: name })}
                             </button>
                           ))}
                           <hr className="dashboard-card-options__sep" />

@@ -5,11 +5,12 @@ import LanguageMenu from './LanguageMenu'
 import ThemeToggle from './ThemeToggle'
 import AppLogo from './AppLogo'
 import PresentPanel from './PresentPanel'
-import { PRESENT_EVENT, type PresentApp, type PresentRequest } from '../lib/present'
+import { PRESENT_EVENT, type PresentRequest } from '../lib/present'
 import { Brand, PageLoader } from './ui'
 import './TeacherLayout.css'
 import { t } from '../lib/i18n'
 import { initials } from '../lib/format'
+import { INTEGRATION_APPS } from '../lib/integrationCatalog'
 
 /**
  * Gabarit des pages enseignant : barre du haut (logo, langue, thème, compte) et menu à gauche
@@ -62,12 +63,6 @@ export default function TeacherLayout() {
   if (loading) return <PageLoader />
   if (!teacher) return <Navigate to="/login" replace />
 
-  // Activité ouverte dans l'éditeur : présélectionnée dans le panneau.
-  const editedId = pathname.match(/^\/activities\/([^/]+)\/edit/)?.[1]
-  const openPresent = (app: PresentApp) => {
-    setMenuOpen(false)
-    setPresent({ app, activityId: editedId })
-  }
 
   return (
     <div className={`teacher-shell ${editor ? 'is-editor' : ''} ${menuOpen ? 'menu-open' : ''} ${isCollapsed ? 'is-collapsed' : ''}`}>
@@ -139,19 +134,25 @@ export default function TeacherLayout() {
           </nav>
 
           <div className="teacher-nav__group">
-            <p className="teacher-nav__title">{t("Présenter dans")}</p>
-            <button type="button" className="teacher-nav__app" title="PowerPoint" onClick={() => openPresent('ppt')}>
+            <p className="teacher-nav__title">{t("Intégrations")}</p>
+            {INTEGRATION_APPS.includes('powerpoint') && (
+            <NavLink to="/tools/powerpoint" className="teacher-nav__app" title="PowerPoint">
               <AppLogo app="powerpoint" name="PowerPoint" size={24} decorative />
               <span className="teacher-nav__label">PowerPoint</span>
-            </button>
-            <button type="button" className="teacher-nav__app" title="Microsoft Teams" onClick={() => openPresent('teams')}>
+            </NavLink>
+            )}
+            {INTEGRATION_APPS.includes('teams') && (
+            <NavLink to="/tools/teams" className="teacher-nav__app" title="Microsoft Teams">
               <AppLogo app="teams" name="Microsoft Teams" size={24} decorative />
               <span className="teacher-nav__label">Microsoft Teams</span>
-            </button>
-            <button type="button" className="teacher-nav__app" title="Google Meet" onClick={() => openPresent('meet')}>
+            </NavLink>
+            )}
+            {INTEGRATION_APPS.includes('meet') && (
+            <NavLink to="/tools/meet" className="teacher-nav__app" title="Google Meet">
               <AppLogo app="meet" name="Google Meet" size={24} decorative />
               <span className="teacher-nav__label">Google Meet</span>
-            </button>
+            </NavLink>
+            )}
           </div>
         </aside>
         <button type="button" className="teacher-sidebar-backdrop" aria-label={t("Fermer le menu")} tabIndex={-1} onClick={() => setMenuOpen(false)} />

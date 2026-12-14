@@ -9,6 +9,7 @@ import type { PresentApp, PresentRequest } from '../lib/present'
 import { errorMessage } from '../lib/uiErrors'
 import AppLogo, { type AppId } from './AppLogo'
 import { Spinner } from './ui'
+import { INTEGRATION_APPS } from '../lib/integrationCatalog'
 import './PresentPanel.css'
 
 /** Application Teams QuizFlow (identifiant de microsoft/teams/manifest.template.json). */
@@ -198,6 +199,7 @@ export default function PresentPanel({ request, onClose }: {
         </div>
 
         <div className="present-body">
+          {INTEGRATION_APPS.includes(app === 'ppt' ? 'powerpoint' : app) && <Link className="present-install-guide" to={`/tools/${app === 'ppt' ? 'powerpoint' : app}`} onClick={onClose}>{t('Guide d’installation')}</Link>}
           <section className="present-step">
             <h3>
               <b>1</b> {t('Choisissez l’activité')}
