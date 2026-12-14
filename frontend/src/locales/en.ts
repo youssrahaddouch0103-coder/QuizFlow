@@ -984,6 +984,27 @@ const en: Record<string, string> = {
   "Réponses tirées du guide d’utilisation": "Answers from the user guide",
   "Fermer l’assistant": "Close the assistant",
   "Vous êtes 1er sur {total} participant(s).": "You came 1st out of {total} participant(s).",
+  "De la préparation aux résultats": "From preparation to results",
+  "Un parcours simple pour enseigner, échanger et faire participer.": "A simple way to teach, exchange ideas and involve everyone.",
+  "Navigation de la visite": "Product tour navigation",
+  "Reprendre la visite": "Resume the tour",
+  "Mettre la visite en pause": "Pause the tour",
+  "Aperçu de QuizFlow": "Inside QuizFlow",
+  "Les interfaces réelles, côté animateur et participant.": "Real interfaces, for hosts and participants.",
+
+  "Préparez votre activité et l’invitation à la réunion.": "Prepare your activity and meeting invitation.",
+  "Préparation Teams dans QuizFlow": "Teams setup in QuizFlow",
+  "QuizFlow dans Google Meet": "QuizFlow in Google Meet",
+  "Aperçu indisponible pour le moment.": "Preview currently unavailable.",
+
+  "Comment pouvons-nous vous aider ?": "How can we help you?",
+  "Choisissez un sujet ou posez votre question.": "Choose a topic or ask your question.",
+
+
+  "Réponses rapides et assistance.": "Get quick answers and support.",
+  "Autres questions": "More questions",
+  "Installez d’abord l’intégration depuis le menu de gauche. Dans Mes activités, ouvrez ensuite le menu ⋯ de votre activité pour la présenter dans PowerPoint, Teams ou Meet.": "Install the integration from the sidebar first. Then open your activity’s ⋯ menu in My activities to present it in PowerPoint, Teams or Meet.",
+
 }
 
 export default en

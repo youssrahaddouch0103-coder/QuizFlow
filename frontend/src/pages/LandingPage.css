@@ -66,3 +66,12 @@
 .landing-footer__links a:hover, .landing-footer__links button:hover { color: var(--primary); }
 .landing-join .input:focus::placeholder { color: transparent; }
 .landing-section.landing-tour { padding-top: clamp(28px, 4vw, 52px); }
+
+/* En-tête de la visite : hiérarchie plus mesurée. */
+.landing .landing-tour { background: var(--surface); }
+.landing .landing-tour h2 { font-size: clamp(1.8rem, 3vw, 2.35rem); margin-bottom: 16px; }
+.landing .landing-tour__hint { margin: 0 0 32px; max-width: 640px; font-size: 16px; line-height: 1.65; }
+
+/* Laisser un passage au bouton d’aide, y compris en pied de page. */
+.landing-footer__inner { padding-inline-start: 88px; padding-inline-end: 0; }
+@media (max-width: 600px) { .landing-footer__inner { padding-inline-start: 76px; padding-inline-end: 0; } }

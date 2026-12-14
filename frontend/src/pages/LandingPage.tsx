@@ -100,15 +100,13 @@ export default function LandingPage() {
 
         </section>
 
-        <section id="decouvrir" className="landing-section landing-tour">
+        <section id="decouvrir" className="landing-section landing-tour" aria-label={t("Fonctionnalités")}>
           <div className="landing-wrap">
-            <h2 className="landing-h2-left">{t("Tout ce que QuizFlow sait faire")}</h2>
-            <p className="landing-tour__hint">{t("Regardez, ou choisissez une étape.")}</p>
             <FeatureTour teacher={!!teacher} />
           </div>
         </section>
 
-        <section id="integrations" className="landing-section">
+        <section id="integrations" className="landing-section landing-integrations">
           <div className="landing-wrap">
             <h2>{t("Directement dans vos outils")}</h2>
             <Integrations />

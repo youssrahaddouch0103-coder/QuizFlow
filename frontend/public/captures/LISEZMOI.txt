@@ -1,7 +1,7 @@
-Démonstrations réelles de QuizFlow affichées sur la page d’accueil (section « Directement dans vos outils »).
+Démonstrations de la page d’accueil.
 
-Pour chaque application (powerpoint, teams, meet), dans cet ordre :
-  <app>.mp4          courte vidéo muette en boucle (16:9), avec <app>-poster.jpg comme image d’attente
-  <app>.jpg / .png   sinon, une capture d’écran (format paysage)
+powerpoint.mp4 / powerpoint-poster.jpg : démonstration enregistrée dans PowerPoint.
+teams-preparation.jpg : capture réelle de la préparation Teams dans QuizFlow (port 3001). Il ne s’agit pas d’une capture de réunion Teams.
+meet.jpg : capture réelle de QuizFlow pendant la recette Google Meet.
 
-Tant qu’aucun fichier n’existe pour une application, la petite animation est affichée à la place.
+Les médias sont déclarés explicitement dans Integrations.tsx. Aucun écran de réunion n’est simulé. Toute future capture Teams en réunion doit remplacer la capture de préparation avec un libellé adapté.

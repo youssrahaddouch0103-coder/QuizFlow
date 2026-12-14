@@ -984,6 +984,27 @@ const ar: Record<string, string> = {
   "Réponses tirées du guide d’utilisation": "إجابات مستخرجة من دليل الاستخدام",
   "Fermer l’assistant": "إغلاق المساعد",
   "Vous êtes 1er sur {total} participant(s).": "أنت الأول من بين {total} مشاركًا.",
+  "De la préparation aux résultats": "من التحضير إلى النتائج",
+  "Un parcours simple pour enseigner, échanger et faire participer.": "مسار بسيط للتعليم وتبادل الأفكار وإشراك الجميع.",
+  "Navigation de la visite": "التنقل في جولة المنتج",
+  "Reprendre la visite": "استئناف الجولة",
+  "Mettre la visite en pause": "إيقاف الجولة مؤقتًا",
+  "Aperçu de QuizFlow": "من داخل QuizFlow",
+  "Les interfaces réelles, côté animateur et participant.": "الواجهات الفعلية، للمقدم والمشارك.",
+
+  "Préparez votre activité et l’invitation à la réunion.": "حضّر نشاطك ودعوة الاجتماع.",
+  "Préparation Teams dans QuizFlow": "إعداد Teams داخل QuizFlow",
+  "QuizFlow dans Google Meet": "QuizFlow داخل Google Meet",
+  "Aperçu indisponible pour le moment.": "المعاينة غير متاحة حاليًا.",
+
+  "Comment pouvons-nous vous aider ?": "كيف يمكننا مساعدتك؟",
+  "Choisissez un sujet ou posez votre question.": "اختر موضوعًا أو اطرح سؤالك.",
+
+
+  "Réponses rapides et assistance.": "إجابات سريعة ومساعدة.",
+  "Autres questions": "أسئلة أخرى",
+  "Installez d’abord l’intégration depuis le menu de gauche. Dans Mes activités, ouvrez ensuite le menu ⋯ de votre activité pour la présenter dans PowerPoint, Teams ou Meet.": "ثبّت الإضافة أولًا من القائمة الجانبية. ثم افتح قائمة ⋯ لنشاطك في أنشطتي لعرضه في PowerPoint أو Teams أو Meet.",
+
 }
 
 export default ar

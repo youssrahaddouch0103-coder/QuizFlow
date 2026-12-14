@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api } from '../../api/api'
 import { getLang, t } from '../../lib/i18n'
-import { Languages, Laptop, Lock, MessageCircleQuestion, Presentation, SendHorizontal, Smartphone, SquarePen, type LucideIcon } from 'lucide-react'
+import { ChevronRight, CirclePlay, Download, Flame, Languages, Lock, Presentation, Search, SendHorizontal, SquarePen, type LucideIcon } from 'lucide-react'
 import './Help.css'
 
 /**
@@ -10,10 +10,10 @@ import './Help.css'
  * leur réponse écrite à l'avance est affichée.
  */
 const SUGGESTIONS: [LucideIcon, string, string][] = [
-  [Smartphone, 'Comment rejoindre une session ?', 'Scannez le QR code affiché par l’animateur, ou entrez le code à 6 caractères en haut de cette page. Aucun compte n’est nécessaire.'],
-  [Laptop, 'Faut-il installer une application ?', 'Non. Tout se passe dans le navigateur, sur téléphone comme sur ordinateur.'],
+  [CirclePlay, 'Comment rejoindre une session ?', 'Scannez le QR code affiché par l’animateur, ou entrez le code à 6 caractères en haut de cette page. Aucun compte n’est nécessaire.'],
+  [Download, 'Faut-il installer une application ?', 'Non. Tout se passe dans le navigateur, sur téléphone comme sur ordinateur.'],
   [SquarePen, 'Comment créer ma première activité ?', 'Créez un compte, puis cliquez sur « + Créer » : quiz, sondage ou brainstorming. L’IA peut proposer les questions à partir d’un sujet, d’un texte ou d’un PDF.'],
-  [Presentation, 'Comment l’utiliser dans PowerPoint, Teams ou Meet ?', 'Dans votre espace, ouvrez « Présenter dans » : QuizFlow génère la présentation PowerPoint, ou prépare la session et ouvre Teams ou Google Meet.'],
+  [Presentation, 'Comment l’utiliser dans PowerPoint, Teams ou Meet ?', 'Installez d’abord l’intégration depuis le menu de gauche. Dans Mes activités, ouvrez ensuite le menu ⋯ de votre activité pour la présenter dans PowerPoint, Teams ou Meet.'],
   [Lock, 'Les réponses sont-elles anonymes ?', 'Les sondages et les brainstormings sont anonymes. Dans un quiz, seul le pseudo choisi par le participant apparaît au classement.'],
   [Languages, 'Dans quelles langues ?', 'Français, anglais et arabe. Chaque participant choisit sa langue, et les idées peuvent être traduites en direct.'],
 ]
@@ -59,7 +59,7 @@ export default function Help({ compact = false }: { compact?: boolean }) {
   const end = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (thread.length) end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    if (thread.length) end.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [thread])
 
   const ask = async (text: string, fallback?: string) => {
@@ -91,13 +91,12 @@ export default function Help({ compact = false }: { compact?: boolean }) {
     <div className={`help-ai ${compact ? 'help-ai--compact' : ''}`}>
       <form className="help-ai__ask" onSubmit={submit}>
         <span className="help-ai__spark" aria-hidden="true">
-          <MessageCircleQuestion size={20} />
+          <Search size={18} />
         </span>
         <input
           className="help-ai__input"
           value={question}
           maxLength={300}
-          autoFocus={compact}
           placeholder={t('Posez votre question sur QuizFlow…')}
           aria-label={t('Votre question')}
           onChange={(e) => setQuestion(e.target.value)}
@@ -138,18 +137,20 @@ export default function Help({ compact = false }: { compact?: boolean }) {
         </div>
       )}
 
-      <div className="help-ai__suggest">
-        <p>{thread.length ? t('Autres questions fréquentes') : t('Questions fréquentes')}</p>
+      <details className="help-ai__suggest" open={thread.length === 0}>
+        <summary><Flame size={18} aria-hidden="true" />{thread.length ? t('Autres questions fréquentes') : t('Questions fréquentes')}</summary>
         <div className="help-ai__chips">
-          {SUGGESTIONS.map(([Icon, q, fallback]) => (
+          {SUGGESTIONS.slice(0, compact ? 4 : undefined).map(([Icon, q, fallback]) => (
             <button key={q} type="button" className="help-ai__chip" disabled={busy} onClick={() => void ask(t(q), t(fallback))}>
               <Icon size={16} aria-hidden="true" />
-              {t(q)}
+              <span>{t(q)}</span>
+              <ChevronRight className="help-ai__chevron" size={15} aria-hidden="true" />
             </button>
           ))}
         </div>
-      </div>
-      <p className="help-ai__note">{t('Réponses générées par l’IA à partir du guide de QuizFlow.')}</p>
+      </details>
+      {compact && <details className="help-ai__more"><summary>{t('Autres questions')}</summary><div className="help-ai__chips">{SUGGESTIONS.slice(4).map(([Icon, q, fallback]) => <button key={q} type="button" className="help-ai__chip" disabled={busy} onClick={() => void ask(t(q), t(fallback))}><Icon size={16} aria-hidden="true" /><span>{t(q)}</span><ChevronRight className="help-ai__chevron" size={15} aria-hidden="true" /></button>)}</div></details>}
+      <p className={`help-ai__note ${compact ? 'sr-only' : ''}`}>{t('Réponses générées par l’IA à partir du guide de QuizFlow.')}</p>
     </div>
   )
 }
