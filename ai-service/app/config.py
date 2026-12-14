@@ -35,9 +35,9 @@ class Settings:
         return self.provider == "mock"
 
 
-def load_settings() -> Settings:
-    provider = (os.getenv("LLM_PROVIDER") or "groq").strip().lower()
-    api_key = os.getenv("LLM_API_KEY", "").strip()
+def load_settings(prefix: str = "LLM_") -> Settings:
+    provider = (os.getenv(prefix + "PROVIDER") or "groq").strip().lower()
+    api_key = os.getenv(prefix + "API_KEY", "").strip()
     # Sans clé, on bascule sur le générateur factice : l'application reste utilisable en démo.
     if not api_key and provider != "mock":
         provider = "mock"
@@ -45,10 +45,10 @@ def load_settings() -> Settings:
     return Settings(
         provider=provider,
         api_key=api_key,
-        base_url=(os.getenv("LLM_BASE_URL") or defaults["base_url"]).rstrip("/"),
-        model=os.getenv("LLM_MODEL") or defaults["model"],
-        timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60")),
-        max_attempts=int(os.getenv("LLM_MAX_ATTEMPTS", "2")),
+        base_url=(os.getenv(prefix + "BASE_URL") or defaults["base_url"]).rstrip("/"),
+        model=os.getenv(prefix + "MODEL") or defaults["model"],
+        timeout_seconds=float(os.getenv(prefix + "TIMEOUT_SECONDS", "60")),
+        max_attempts=int(os.getenv(prefix + "MAX_ATTEMPTS", "2")),
         database_url=os.getenv("DATABASE_URL", "").strip(),
         internal_token=os.getenv("AI_INTERNAL_TOKEN", "").strip(),
         max_upload_mb=int(os.getenv("MAX_UPLOAD_MB", "20")),

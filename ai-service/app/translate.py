@@ -16,7 +16,6 @@ from .schemas import TranslateRequest, TranslateResponse, Translation
 log = logging.getLogger(__name__)
 
 LANGUAGES = {"fr": "français", "en": "anglais", "ar": "arabe"}
-MOCK_TAGS = {"en": "[EN] ", "ar": "[AR] "}
 
 SYSTEM = """Tu es le traducteur d'une séance interactive en classe (quiz, sondages, questions du public, idées).
 
@@ -62,7 +61,6 @@ def translate(req: TranslateRequest, llm: LlmClient) -> TranslateResponse:
     return check(llm.complete_json(SYSTEM, build_prompt(req)), req, llm.model)
 
 
-def mock_translate(req: TranslateRequest, model: str) -> TranslateResponse:
-    """Démonstration sans clé d'API : le texte est seulement marqué avec la langue demandée."""
-    tag = MOCK_TAGS.get(req.language, "")
-    return TranslateResponse(translations=[Translation(id=t.id, text=tag + t.text) for t in req.texts], model=model)
+def mock_translate(_req: TranslateRequest, model: str) -> TranslateResponse:
+    """Sans fournisseur, le backend conserve les textes d'origine sans remplir son cache."""
+    return TranslateResponse(translations=[], model=model)

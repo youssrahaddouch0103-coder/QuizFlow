@@ -41,6 +41,9 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-groq}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      TRANSLATION_LLM_PROVIDER: ${TRANSLATION_LLM_PROVIDER:-}
+      TRANSLATION_LLM_API_KEY: ${TRANSLATION_LLM_API_KEY:-}
+      TRANSLATION_LLM_MODEL: ${TRANSLATION_LLM_MODEL:-}
       # RAG : bibliothèque de PDF (schéma « rag » de la même base PostgreSQL).
       DATABASE_URL: postgresql://quizflow:quizflow@postgres:5432/quizflow
       # Secret partagé avec le backend : seul lui peut appeler le service IA.

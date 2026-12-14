@@ -55,6 +55,11 @@ settings = load_settings()
 llm = MockLlm() if settings.is_mock else OpenAICompatibleClient(settings)
 log.info("Fournisseur LLM : %s (modèle %s)", settings.provider, llm.model)
 
+translation_settings = load_settings("TRANSLATION_LLM_")
+if translation_settings.is_mock:
+    translation_settings = settings
+translation_llm = llm if translation_settings is settings else OpenAICompatibleClient(translation_settings)
+
 embedder = load_embedder()
 store: DocumentStore | None = DocumentStore(settings.database_url, embedder) if settings.database_url else None
 
@@ -125,7 +130,7 @@ def rag_store() -> DocumentStore:
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "provider": settings.provider, "model": llm.model, "rag": store is not None,
-            "embeddings": embedder.name}
+            "embeddings": embedder.name, "translationProvider": translation_settings.provider}
 
 
 @app.post("/v1/questions/generate", response_model=GenerateResponse, dependencies=[Depends(check_internal)])
@@ -157,10 +162,10 @@ def ideas_synthesis(req: SynthesisRequest) -> SynthesisResponse:
 @app.post("/v1/translate", response_model=TranslateResponse, dependencies=[Depends(check_internal)])
 def translate_texts(req: TranslateRequest) -> TranslateResponse:
     """Public multilingue : traduit un lot de textes de la session dans une langue."""
-    if settings.is_mock:
-        return mock_translate(req, llm.model)
+    if translation_settings.is_mock:
+        return mock_translate(req, translation_llm.model)
     try:
-        return translate(req, llm)
+        return translate(req, translation_llm)
     except LlmError as e:
         raise HTTPException(status_code=502, detail="Le LLM n'a pas pu traduire") from e
 

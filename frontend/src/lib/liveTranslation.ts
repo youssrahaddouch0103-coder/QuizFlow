@@ -48,13 +48,13 @@ export function translateStats(stats: LiveStats | undefined, tr: TranslationView
  * pour regrouper les idées qui arrivent en rafale). key = null : pas de traduction.
  */
 export function useLiveTranslation(key: string | null, fetcher: () => Promise<TranslationView>): TranslationView | null {
-  const [tr, setTr] = useState<TranslationView | null>(null)
+  const [result, setResult] = useState<{ key: string; view: TranslationView } | null>(null)
   useEffect(() => {
     if (key === null) return
     let cancelled = false
     const timer = window.setTimeout(() => {
       fetcher()
-        .then((view) => !cancelled && setTr(view))
+        .then((view) => !cancelled && setResult({ key, view }))
         .catch(() => {
           /* traduction indisponible : on garde les textes d'origine */
         })
@@ -66,5 +66,5 @@ export function useLiveTranslation(key: string | null, fetcher: () => Promise<Tr
     // fetcher change à chaque rendu : seule la clé décide d'un nouvel appel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
-  return key === null ? null : tr
+  return result?.key === key ? result.view : null
 }

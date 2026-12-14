@@ -38,5 +38,5 @@ def test_bad_output_gives_no_translation():
     assert check(None, REQ, "fake").translations == []
 
 
-def test_mock_tags_the_language():
-    assert mock_translate(REQ, "mock").translations[0].text == "[EN] Plus d'exemples concrets"
+def test_mock_leaves_the_original_text_to_the_caller():
+    assert mock_translate(REQ, "mock").translations == []

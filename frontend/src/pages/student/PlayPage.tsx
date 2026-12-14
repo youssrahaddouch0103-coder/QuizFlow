@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api, type AnswerPayload } from '../../api/api'
 import { ApiError } from '../../api/client'
 import { errorMessage } from '../../lib/uiErrors'
-import type { ContributionsUpdate, LiveEvent, PlayerState, QuestionLive } from '../../api/types'
+import type { ContributionsUpdate, LiveEvent, PlayerState, QuestionLive, TranslationView } from '../../api/types'
 import { ChoiceLetter, ConnectionIndicator, ErrorAlert, Spinner } from '../../components/ui'
 import { isContribution, percent } from '../../lib/format'
 import { playerStore } from '../../lib/playerStore'
@@ -13,9 +13,10 @@ import { CountdownRing } from '../../components/Timers'
 import { useCountdown } from '../../components/useCountdown'
 import { ContributionBoard, RankingAnswer, RatingAnswer, TextAnswer } from './PlayInputs'
 import Review, { ShortAnswerResult } from './Review'
-import { t, useLang } from '../../lib/i18n'
+import { t, LANGS, type Lang } from '../../lib/i18n'
 import LanguageMenu from '../../components/LanguageMenu'
-import { changesSomething, translatePlayerState, useLiveTranslation } from '../../lib/liveTranslation'
+import ThemeToggle from '../../components/ThemeToggle'
+import { translatePlayerState } from '../../lib/liveTranslation'
 import { QuestionImage } from '../../components/QuestionImage'
 
 /** Écran de l'étudiant pendant la session (mobile d'abord). */
@@ -78,16 +79,32 @@ export default function PlayPage() {
   const status = useSessionChannel({ code: finished ? undefined : code, onEvent, onConnected: reload })
   const secondsLeft = useCountdown(state?.question, state?.state === 'QUESTION_OUVERTE')
 
-  // Public multilingue : la question et les échanges s'affichent dans la langue choisie sur le téléphone.
-  const lang = useLang()
-  const [showOriginal, setShowOriginal] = useState(false)
+  const [contentLanguage, setContentLanguage] = useState<Lang | ''>('')
+  const [translationAttempt, setTranslationAttempt] = useState(0)
+  const [translationResult, setTranslationResult] = useState<{
+    key: string; view?: TranslationView; error?: string
+  } | null>(null)
   const liveQuestion = state && (state.state === 'QUESTION_OUVERTE' || state.state === 'QUESTION_FERMEE') ? state.question : null
-  const translationKey = identity && liveQuestion
-    ? [liveQuestion.id, lang, (state?.contributions ?? []).map((c) => c.id).join(','), state?.synthesis ?? ''].join('|')
+  const translationKey = identity && liveQuestion && contentLanguage
+    ? JSON.stringify([code, liveQuestion.id, contentLanguage, state?.contributions, state?.synthesis])
     : null
-  const translation = useLiveTranslation(translationKey, () => api.playerTranslation(code, identity!.token, lang))
-  const translated = changesSomething(translation, state)
-  const shown = state && translated && !showOriginal ? translatePlayerState(state, translation) : state
+  useEffect(() => {
+    if (!translationKey || !identity || !contentLanguage) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      void api.playerTranslation(code, identity.token, contentLanguage).then(view => {
+        if (!cancelled) setTranslationResult({ key: translationKey, view })
+      }).catch(() => {
+        if (!cancelled) setTranslationResult({ key: translationKey, error: t('La traduction est indisponible. Réessayez.') })
+      })
+    }, 300)
+    return () => { cancelled = true; window.clearTimeout(timer) }
+    // La clé identifie le contenu et la langue, indépendamment des autres rendus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [translationKey, translationAttempt])
+  const currentTranslation = translationResult?.key === translationKey ? translationResult : null
+  const translation = currentTranslation?.view
+  const shown = state && translation ? translatePlayerState(state, translation) : state
 
   if (!identity) return <Navigate to={`/join/${code}`} replace />
 
@@ -162,6 +179,7 @@ export default function PlayPage() {
         <span className="muted small">{state?.title}</span>
         {!finished && <ConnectionIndicator status={status} />}
         <LanguageMenu />
+        <ThemeToggle />
       </div>
       <div className="player-body">
         <ErrorAlert message={error} />
@@ -170,15 +188,32 @@ export default function PlayPage() {
             <Spinner />
           </div>
         )}
-        {state && translated && (
-          <div className="player-translation" role="status">
-            <span>🌐 {showOriginal ? t('Texte d’origine') : t('Traduit automatiquement')}</span>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowOriginal((o) => !o)}>
-              {showOriginal ? t('Voir la traduction') : t('Voir l’original')}
-            </button>
+        {liveQuestion && (
+          <div className="player-translation">
+            <label htmlFor="question-language">{t('Traduire')}</label>
+            <select id="question-language" className="select" value={contentLanguage}
+              onChange={event => {
+                setContentLanguage(event.target.value as Lang | '')
+                setTranslationResult(null)
+              }}>
+              <option value="">{t('Texte d’origine')}</option>
+              {LANGS.map(language => <option key={language.code} value={language.code} lang={language.code}>{language.label}</option>)}
+            </select>
+          </div>
+        )}
+        {translationKey && !currentTranslation && <p className="muted small" role="status">{t('Traduction en cours…')}</p>}
+        {currentTranslation?.error && (
+          <div role="alert">
+            <p>{currentTranslation.error}</p>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => {
+              setTranslationResult(null)
+              setTranslationAttempt(value => value + 1)
+            }}>{t('Réessayer')}</button>
           </div>
         )}
         {shown && (
+          <div className="player-content" lang={translation ? contentLanguage || undefined : undefined}
+            dir={translation ? contentLanguage === 'ar' ? 'rtl' : 'ltr' : 'auto'}>
           <PlayerContent
             state={shown}
             selected={selected}
@@ -190,6 +225,7 @@ export default function PlayPage() {
             onPost={post}
             onVote={vote}
           />
+          </div>
         )}
       </div>
     </div>

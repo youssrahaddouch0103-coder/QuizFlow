@@ -57,7 +57,7 @@ public class TranslationService {
             return result;
         }
         Map<String, String> byHash = new HashMap<>();
-        sources.forEach(s -> byHash.put(Tokens.sha256(s), s));
+        sources.forEach(s -> byHash.put(sourceHash(s), s));
 
         result.putAll(cached(byHash, language));
         if (result.size() < sources.size()) {
@@ -107,8 +107,11 @@ public class TranslationService {
             log.warn("Traduction impossible ({}) : textes d'origine gardés", e.getMessage());
             return Map.of();
         }
+        if (response == null || response.translations() == null || "mock".equals(response.model())) {
+            return Map.of();
+        }
         Map<String, String> found = new HashMap<>();
-        for (Translation t : response == null || response.translations() == null ? List.<Translation>of() : response.translations()) {
+        for (Translation t : response.translations()) {
             String source = ids.get(t.id());
             if (source == null || t.text() == null || t.text().isBlank() || found.containsKey(source)) {
                 continue;
@@ -119,8 +122,13 @@ public class TranslationService {
             }
             found.put(source, text);
             jdbc.update("INSERT INTO text_translations (source_hash, language, text) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
-                    Tokens.sha256(source), language, text);
+                    sourceHash(source), language, text);
         }
         return found;
+    }
+
+    private static String sourceHash(String source) {
+        // Les premières démos ont mis en cache des textes factices, y compris des originaux étiquetés en français.
+        return Tokens.sha256("translation:v2:" + source);
     }
 }
