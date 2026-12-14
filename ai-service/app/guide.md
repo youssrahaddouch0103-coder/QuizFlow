@@ -15,7 +15,8 @@ ou son ordinateur, dans le navigateur. Les résultats s'affichent en direct.
   l'animateur doit vérifier que le site est en ligne (tunnel ou même réseau Wi-Fi).
 
 ## Créer un compte et se connecter (animateur)
-- Cliquez sur « Créer un compte » : nom, e-mail et mot de passe (8 caractères minimum), puis le code reçu par e-mail.
+- Cliquez sur « Créer un compte » : nom, e-mail et mot de passe (8 caractères minimum), confirmation du mot de passe, puis le code reçu par e-mail.
+- Pour se connecter à un compte existant : « Se connecter », e-mail et mot de passe. La connexion ouvre « Mes activités ».
 - On peut aussi continuer avec Google.
 - « Mot de passe oublié ? » envoie un code par e-mail pour choisir un nouveau mot de passe.
 
@@ -49,7 +50,7 @@ ou son ordinateur, dans le navigateur. Les résultats s'affichent en direct.
 
 ## Public multilingue
 - Chaque participant choisit sa langue (français, anglais, arabe). Les questions et les contributions
-  peuvent être traduites en direct ; « Voir l'original » réaffiche le texte d'origine.
+  peuvent être traduites en direct avec « Traduire » : FR, EN ou AR, indépendamment de la langue du site.
 
 ## Résultats
 - À la fin, la page des résultats montre les statistiques de chaque question et, pour un quiz, le classement.
@@ -60,7 +61,8 @@ ou son ordinateur, dans le navigateur. Les résultats s'affichent en direct.
 - L'historique des sessions est dans « Historique ».
 
 ## PowerPoint, Teams et Google Meet
-- Dans le menu « Présenter dans » (ou le menu ⋯ d'une activité prête) :
+- Les liens PowerPoint, Teams et Meet du menu « Intégrations » ouvrent les guides et fichiers d’installation de test.
+- Depuis le menu ⋯ d’une activité prête :
   - PowerPoint : « Générer la présentation » crée un fichier PowerPoint avec une diapositive QuizFlow en direct
     (le complément QuizFlow déjà relié à l'activité). Pendant le diaporama, cliquez sur « Lancer la session » dans la diapositive.
     Le complément QuizFlow doit être installé dans PowerPoint.

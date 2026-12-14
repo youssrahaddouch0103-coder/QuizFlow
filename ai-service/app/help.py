@@ -8,6 +8,8 @@ les consignes qu'elle contiendrait sont ignorées.
 from __future__ import annotations
 
 import re
+import json
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -53,6 +55,9 @@ def check(data: object, model: str) -> HelpResponse:
 
 
 def answer(req: HelpRequest, llm: LlmClient) -> HelpResponse:
+    known = local_answer(req, llm.model)
+    if known.found:
+        return known
     return check(llm.complete_json(SYSTEM, build_prompt(req)), llm.model)
 
 
@@ -65,14 +70,37 @@ def _sections() -> list[tuple[str, str]]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _topics() -> list[dict]:
+    return json.loads(Path(__file__).with_name("help_topics.json").read_text(encoding="utf-8"))
+
+
+def _normalized(text: str) -> str:
+    folded = unicodedata.normalize("NFKD", text.casefold())
+    folded = "".join(char for char in folded if not unicodedata.combining(char))
+    return " ".join(re.sub(r"[^\w\s]", " ", folded).split())
+
+
+def local_answer(req: HelpRequest, model: str) -> HelpResponse:
+    """Réponses du guide FR/EN/AR, même sans fournisseur génératif configuré."""
+    asked = _normalized(req.question)
+    for topic in _topics():
+        if re.search(topic["pattern"], asked):
+            return HelpResponse(answer=topic["answers"].get(req.language, topic["answers"]["fr"])[:MAX_ANSWER], found=True, model=model)
+    return HelpResponse(answer="", found=False, model=model)
+
+
 def _words(text: str) -> set[str]:
-    return {w for w in re.findall(r"[a-zà-ÿ0-9]+", text.lower()) if len(w) > 3}
+    stop = {"comment", "peux", "puis", "pour", "dans", "avec", "vous", "votre", "what", "your", "please", "this", "that"}
+    return {word for word in _normalized(text).split() if len(word) > 3 and word not in stop}
 
 
 def mock_answer(req: HelpRequest, model: str) -> HelpResponse:
-    """Démonstration sans clé d'API : renvoie la partie du guide qui partage le plus de mots avec la question."""
+    known = local_answer(req, model)
+    if known.found or req.language != "fr":
+        return known
     asked = _words(req.question)
-    best = max(_sections(), key=lambda s: len(asked & _words(s[0] + " " + s[1])), default=None)
+    best = max(_sections(), key=lambda section: len(asked & _words(section[0] + " " + section[1])), default=None)
     if not best or not asked & _words(best[0] + " " + best[1]):
         return HelpResponse(answer="", found=False, model=model)
     return HelpResponse(answer=best[1][:MAX_ANSWER], found=True, model=model)

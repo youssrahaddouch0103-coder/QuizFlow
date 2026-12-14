@@ -1,0 +1,101 @@
+[
+  {
+    "id": "reset",
+    "pattern": "forgot|reset|reinitial|oublie|نسيت|استعادة|اعادة تعيين",
+    "answers": {
+      "fr": "Sur la page « Se connecter », cliquez sur « Mot de passe oublié ? ». Indiquez votre e-mail, puis utilisez le code reçu pour choisir un nouveau mot de passe.",
+      "en": "On the Log in page, select Forgot password. Enter your email, then use the code sent to that address to choose a new password.",
+      "ar": "من صفحة تسجيل الدخول، اختر «نسيت كلمة المرور؟». أدخل بريدك الإلكتروني، ثم استخدم الرمز المرسل إليه لاختيار كلمة مرور جديدة."
+    }
+  },
+  {
+    "id": "signup",
+    "pattern": "sign\\s*up|register|registration|creer\\s+(?:un\\s+)?compte|create\\s+(?:an?\\s+)?account|inscri|انشاء حساب|التسجيل",
+    "answers": {
+      "fr": "Cliquez sur « Créer un compte ». Renseignez votre nom, votre e-mail et un mot de passe d’au moins 8 caractères, puis confirmez-le. Validez votre e-mail avec le code reçu. Vous pouvez aussi continuer avec Google.",
+      "en": "Select Create an account. Enter your name, email and a password of at least 8 characters, and confirm it. Verify your email using the code you receive. You can also continue with Google.",
+      "ar": "اختر «إنشاء حساب». أدخل اسمك وبريدك الإلكتروني وكلمة مرور من 8 أحرف على الأقل ثم أكدها. أكّد بريدك باستخدام الرمز المرسل. يمكنك أيضًا المتابعة عبر Google."
+    }
+  },
+  {
+    "id": "login",
+    "pattern": "sign\\s*in|\\bsign\\b|log\\s*in|login|connecter|connexion|connecte|تسجيل الدخول|ادخل حسابي|الدخول",
+    "answers": {
+      "fr": "Cliquez sur « Se connecter » en haut de la page. Saisissez l’e-mail et le mot de passe de votre compte QuizFlow, ou continuez avec Google. Après connexion, vous accédez à « Mes activités ». Si vous n’avez pas de compte, choisissez « Créer un compte » ; si vous avez oublié votre mot de passe, utilisez « Mot de passe oublié ? ».",
+      "en": "Select Log in at the top of the page. Enter your QuizFlow account email and password, or continue with Google. You will reach My activities after signing in. If you do not have an account, select Create an account. For a forgotten password, select Forgot password.",
+      "ar": "اضغط «تسجيل الدخول» أعلى الصفحة. أدخل بريد حساب QuizFlow وكلمة المرور، أو تابع عبر Google. بعد الدخول ستصل إلى «أنشطتي». إذا لم يكن لديك حساب فاختر «إنشاء حساب»، وإذا نسيت كلمة المرور فاستخدم «نسيت كلمة المرور؟»."
+    }
+  },
+  {
+    "id": "integrations",
+    "pattern": "powerpoint|pptx|\\bppt\\b|\\bteams\\b|\\bmeet\\b|extension|add[ -]?in|complement",
+    "answers": {
+      "fr": "Dans le menu de gauche, PowerPoint, Teams et Google Meet ouvrent leur guide d’installation. Depuis « Mes activités », ouvrez le menu ⋯ d’une activité prête : « Créer un PowerPoint interactif » génère le PPTX ; les options Teams et Meet préparent sa session. Le complément doit être installé dans l’outil. L’installation publique reste à finaliser ; les guides proposent les fichiers de test.",
+      "en": "The PowerPoint, Teams and Google Meet sidebar links open their installation guides. In My activities, open a ready activity’s ⋯ menu: Create an interactive PowerPoint generates its PPTX; Teams and Meet options prepare its session. The add-on must be installed in the tool. Public installation is still pending; test installation files are available in the guides.",
+      "ar": "تفتح روابط PowerPoint وTeams وGoogle Meet في القائمة الجانبية أدلة التثبيت. من «أنشطتي»، افتح قائمة ⋯ للنشاط الجاهز لإنشاء PowerPoint تفاعلي أو إعداد جلسة Teams أو Meet. يجب تثبيت الإضافة في الأداة. التثبيت العام لم يكتمل بعد؛ تتوفر ملفات الاختبار في الأدلة."
+    }
+  },
+  {
+    "id": "install",
+    "pattern": "install|download|telecharg|application|تثبيت|تحميل",
+    "answers": {
+      "fr": "Pour rejoindre une session, aucun compte ni installation n’est nécessaire : ouvrez le lien ou scannez le QR code. Pour l’utiliser dans PowerPoint, Teams ou Meet, consultez le guide de l’outil dans « Intégrations ».",
+      "en": "Joining a session requires no account or installation: open its link or scan the QR code. To use QuizFlow inside PowerPoint, Teams or Meet, open that tool’s guide under Integrations.",
+      "ar": "للانضمام إلى جلسة، لا تحتاج إلى حساب أو تثبيت: افتح رابطها أو امسح رمز QR. لاستخدام QuizFlow داخل PowerPoint أو Teams أو Meet، افتح دليل الأداة في «التكاملات»."
+    }
+  },
+  {
+    "id": "join",
+    "pattern": "join|rejoindre|participant|\\bqr\\b|session code|code de session|انضم|مشارك|رمز",
+    "answers": {
+      "fr": "Scannez le QR code de l’animateur ou cliquez sur « Rejoindre une session » et entrez le code à 6 caractères. Choisissez un pseudo, puis attendez la première question. Aucun compte participant n’est nécessaire.",
+      "en": "Scan the host’s QR code or select Join a session and enter the 6-character code. Choose a nickname and wait for the first question. Participants do not need an account.",
+      "ar": "امسح رمز QR الخاص بالمقدم أو اختر «الانضمام إلى جلسة» وأدخل الرمز المكوّن من 6 أحرف. اختر اسمًا مستعارًا وانتظر السؤال الأول. لا يحتاج المشارك إلى حساب."
+    }
+  },
+  {
+    "id": "language",
+    "pattern": "language|langue|tradu|translat|arab|english|francais|العربية|لغة|ترجم",
+    "answers": {
+      "fr": "Le site est disponible en français, anglais et arabe. Le menu de langue règle l’interface. Pendant une session, « Traduire » permet de choisir séparément la langue des questions et des réponses : FR, EN ou AR.",
+      "en": "QuizFlow supports French, English and Arabic. The language menu changes the interface. During a session, Translate lets you choose the language of questions and answers separately: FR, EN or AR.",
+      "ar": "يدعم QuizFlow الفرنسية والإنجليزية والعربية. تغيّر قائمة اللغة لغة الواجهة. أثناء الجلسة، يتيح زر «ترجمة» اختيار لغة الأسئلة والإجابات بشكل مستقل: الفرنسية أو الإنجليزية أو العربية."
+    }
+  },
+  {
+    "id": "privacy",
+    "pattern": "anonym|privacy|confiden|مجهول|خصوصية",
+    "answers": {
+      "fr": "Les sondages et les brainstormings sont anonymes. Dans un quiz, le pseudo choisi apparaît au classement. Les réponses restent sur le serveur QuizFlow.",
+      "en": "Polls and brainstorming activities are anonymous. In quizzes, the chosen nickname appears on the leaderboard. Responses are stored on the QuizFlow server.",
+      "ar": "الاستطلاعات والعصف الذهني مجهولة الهوية. في الاختبار، يظهر الاسم المستعار المختار في الترتيب. تُحفظ الإجابات على خادم QuizFlow."
+    }
+  },
+  {
+    "id": "results",
+    "pattern": "resultat|result|export|excel|rapport|report|نتائج|تصدير",
+    "answers": {
+      "fr": "Ouvrez « Historique », puis les résultats de la session. Vous pouvez consulter les statistiques et le classement d’un quiz, télécharger les résultats Excel ou le rapport PDF.",
+      "en": "Open History and select the session results. You can review statistics and quiz rankings, then download an Excel export or PDF report.",
+      "ar": "افتح «السجل» ثم نتائج الجلسة. يمكنك عرض الإحصاءات وترتيب الاختبار وتنزيل النتائج بصيغة Excel أو تقرير PDF."
+    }
+  },
+  {
+    "id": "generate",
+    "pattern": "generer|generat|\\bai\\b|\\bia\\b|\\bpdf\\b|ذكاء|توليد",
+    "answers": {
+      "fr": "Dans l’éditeur d’activité, utilisez « Générer avec l’IA ». Indiquez un sujet, collez un texte ou importez un PDF, choisissez le nombre de questions et la difficulté, puis générez. Relisez les propositions avant de les ajouter.",
+      "en": "In the activity editor, use Generate with AI. Enter a topic, paste text or import a PDF, choose the number of questions and difficulty, then generate. Review the suggestions before adding them.",
+      "ar": "في محرر النشاط، استخدم «التوليد بالذكاء الاصطناعي». أدخل موضوعًا أو الصق نصًا أو استورد PDF، وحدد عدد الأسئلة والصعوبة، ثم ولّد الأسئلة. راجع المقترحات قبل إضافتها."
+    }
+  },
+  {
+    "id": "activity",
+    "pattern": "activite|activit|\\bquiz\\b|\\bpoll\\b|sondage|brainstorm|نشاط|اختبار|استطلاع",
+    "answers": {
+      "fr": "Dans « Mes activités », cliquez sur « Créer », puis choisissez quiz, sondage ou brainstorming. Donnez un titre, ajoutez vos questions et enregistrez. Une activité complète passe à l’état « Prête » et peut être lancée.",
+      "en": "In My activities, select Create and choose quiz, poll or brainstorming. Add a title and questions, then save. Once complete, the activity is Ready and can be launched.",
+      "ar": "من «أنشطتي»، اضغط «إنشاء» واختر اختبارًا أو استطلاعًا أو عصفًا ذهنيًا. أضف عنوانًا وأسئلة ثم احفظ. عند اكتمال النشاط يصبح جاهزًا للتشغيل."
+    }
+  }
+]
