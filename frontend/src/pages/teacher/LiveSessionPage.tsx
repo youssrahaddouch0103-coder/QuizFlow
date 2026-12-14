@@ -1,3 +1,4 @@
+import { Languages, Users } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -8,7 +9,7 @@ import type { LiveEvent, LiveStats, ParticipantJoinedPayload, ResultsView, Teach
 import { KindResults } from '../../components/KindResults'
 import { isContribution } from '../../lib/format'
 import { uiText } from '../../lib/uiText'
-import { ConnectionIndicator, ErrorAlert, Logo, PageLoader, ResultBars, StateBadge } from '../../components/ui'
+import { ConnectionIndicator, ErrorAlert, Brand, PageLoader, ResultBars, StateBadge } from '../../components/ui'
 import { CountdownRing, SessionClock } from '../../components/Timers'
 import { useCountdown } from '../../components/useCountdown'
 import { useSessionChannel } from '../../realtime/useSessionChannel'
@@ -268,9 +269,9 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
     <div className={officeLayout ? "presenter presenter--office" : "presenter"}>
       <div className="presenter-bar">
         {inOffice && active ? (
-          <span className="brand"><Logo /> QuizFlow</span>
+          <span className="brand"><Brand /></span>
         ) : (
-          <Link to={returnPath} className="brand"><Logo /> QuizFlow</Link>
+          <Link to={returnPath} className="brand"><Brand /></Link>
         )}
         <strong className="muted">{view.activityTitle}</strong>
         <StateBadge state={view.state} />
@@ -281,7 +282,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
           </span>
         )}
         <SessionClock startedAt={view.startedAt} endedAt={view.endedAt} />
-        <span className="badge">👥 {view.participantCount}</span>
+        <span className="badge badge-icon"><Users size={14} /> {view.participantCount}</span>
         {active && <ConnectionIndicator status={status} />}
         {running && (
           <button className="btn btn-ghost btn-sm presenter-end" disabled={busy} onClick={() => confirmSessionAction('end')}>
@@ -367,7 +368,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
             {writtenByPublic && (
               <label className="live-translate-toggle">
                 <input type="checkbox" checked={translateLive} onChange={(e) => setTranslateLive(e.target.checked)} />
-                🌐 {t('Traduire les échanges du public en français')}
+                <Languages size={16} aria-hidden="true" /> {t('Traduire les échanges du public en français')}
               </label>
             )}
             {kind !== 'CHOIX' ? (
@@ -394,7 +395,7 @@ export default function LiveSessionPage({ inOffice = false, inPane = false, pane
 
         {view.state === 'TERMINEE' && (
           <div className="stack" style={{ gap: 20 }}>
-            <h1>{t("Session terminée 🎉")}</h1>
+            <h1>{t("Session terminée")}</h1>
             {results ? (
               <>
                 <div className="kpis">

@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { api } from '../../api/api'
 import { errorMessage } from '../../lib/uiErrors'
@@ -71,7 +72,7 @@ export default function AiPanel({ type, ideas = false, docked = false, onAdd }: 
         <h2 id="ai-hero-title" className="ai-hero__title">
           {docked ? (
             <span className="ai-hero__heading">
-              <i aria-hidden="true">✨</i>
+              <i aria-hidden="true"><Sparkles size={16} /></i>
               {t("Générer avec l’IA")}
             </span>
           ) : (

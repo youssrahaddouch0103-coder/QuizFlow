@@ -6,7 +6,7 @@ import ThemeToggle from './ThemeToggle'
 import AppLogo from './AppLogo'
 import PresentPanel from './PresentPanel'
 import { PRESENT_EVENT, type PresentApp, type PresentRequest } from '../lib/present'
-import { Logo, PageLoader } from './ui'
+import { Brand, PageLoader } from './ui'
 import './TeacherLayout.css'
 import { t } from '../lib/i18n'
 import { initials } from '../lib/format'
@@ -86,7 +86,7 @@ export default function TeacherLayout() {
             </svg>
           </button>
           <NavLink to="/dashboard" className="brand">
-            <Logo /> QuizFlow
+            <Brand />
           </NavLink>
           <div className="user-menu">
             <LanguageMenu />

@@ -1,3 +1,4 @@
+import { FileText, Laptop, MonitorPlay, Presentation, Smartphone, Users } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/api'
@@ -164,9 +165,9 @@ export default function SettingsPage() {
 
       <section className="settings-stats" aria-label={t('Mon activité')}>
         {[
-          { icon: '📝', value: account.stats.activities, label: 'Activités créées' },
-          { icon: '🎤', value: account.stats.sessions, label: 'Sessions animées' },
-          { icon: '🙋', value: account.stats.participants, label: 'Participants' },
+          { icon: <FileText size={20} />, value: account.stats.activities, label: 'Activités créées' },
+          { icon: <Presentation size={20} />, value: account.stats.sessions, label: 'Sessions animées' },
+          { icon: <Users size={20} />, value: account.stats.participants, label: 'Participants' },
         ].map((s, i) => (
           <div key={s.label} className="settings-stat" style={{ animationDelay: `${i * 0.08}s` }}>
             <span className="settings-stat__icon" aria-hidden="true">
@@ -255,9 +256,9 @@ export default function SettingsPage() {
             <p>{t('Vous avez utilisé QuizFlow sur un ordinateur partagé ? Fermez la session partout ailleurs : navigateurs, PowerPoint, Teams et Google Meet. Cet appareil reste connecté.')}</p>
           </header>
           <div className="settings-devices__art" aria-hidden="true">
-            <span>💻</span>
-            <span>📱</span>
-            <span>📊</span>
+            <span><Laptop size={22} /></span>
+            <span><Smartphone size={22} /></span>
+            <span><MonitorPlay size={22} /></span>
           </div>
           <Notice status={devicesStatus} />
           {confirmLogout ? (

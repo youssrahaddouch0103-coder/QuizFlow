@@ -6,7 +6,7 @@ import { useAuth } from '../../../auth/AuthContext'
 import { officeSession } from '../../../auth/officeSession'
 import LanguageMenu from '../../../components/LanguageMenu'
 import ThemeToggle from '../../../components/ThemeToggle'
-import { Logo, PageLoader } from '../../../components/ui'
+import { Brand, PageLoader } from '../../../components/ui'
 import { office } from '../../../lib/embed'
 import { typeLabel } from '../../../lib/format'
 import { createLinkedSlide, observePowerPoint, readOfficeView, readSelectedSlide, supportsSlideLinks, writeSelectedSlideLink, type SelectedSlide } from '../../../lib/officePowerPoint'
@@ -108,7 +108,7 @@ export default function PowerPointPane() {
   const header = (
     <header className="pp-header">
       <div className="brand">
-        <Logo size={26} /> QuizFlow
+        <Brand />
       </div>
       <div className="pp-tools">
         <LanguageMenu />

@@ -1,0 +1,6 @@
+# Caddy reçoit tout le trafic Internet, obtient et renouvelle seul le certificat HTTPS
+# (Let's Encrypt), puis transmet au conteneur frontend (nginx), qui sert le site et l'API.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy frontend:80
+}

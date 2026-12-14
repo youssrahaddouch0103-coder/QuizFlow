@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ErrorAlert, Logo } from '../../components/ui'
+import { ErrorAlert, Brand } from '../../components/ui'
 import { teamsAdapter } from '../../integrations/teams/teamsAdapter'
 import './Embed.css'
 import { t } from '../../lib/i18n'
@@ -22,7 +22,7 @@ export default function TeamsConfigPage() {
   return (
     <main className="embed embed--panel">
       <div className="embed-card">
-        <div className="brand"><Logo size={30} /> QuizFlow</div>
+        <div className="brand"><Brand /></div>
         {state === 'error'
           ? <ErrorAlert message={t("Cette page se configure depuis Microsoft Teams.")} />
           : <p role="status">{state === 'ready'

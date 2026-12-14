@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../../lib/uiErrors'
 import { useAuth } from '../../auth/AuthContext'
-import { ErrorAlert, Logo } from '../../components/ui'
+import { ErrorAlert, Brand } from '../../components/ui'
 import AuthPageLayout from './AuthPageLayout'
 import AuthField from './AuthField'
 import PasswordInput from './PasswordInput'
@@ -46,7 +46,7 @@ export function LoginPage() {
     <AuthPageLayout mode="login">
       <form className="card auth-card stack qf-auth__form" onSubmit={submit} aria-busy={busy}>
         <div className="brand">
-          <Logo size={36} /> QuizFlow
+          <Brand />
         </div>
         <h1>{t("Connexion")}</h1>
         <div className="qf-auth__feedback" aria-live="polite" aria-atomic="true">
@@ -120,7 +120,7 @@ export function RegisterPage({ inPane = false }: { inPane?: boolean }) {
     <AuthPageLayout mode="register">
       <form className="card auth-card stack qf-auth__form" onSubmit={submit} aria-busy={busy}>
         <div className="brand">
-          <Logo size={36} /> QuizFlow
+          <Brand />
         </div>
         <h1>{t("Créer un compte")}</h1>
         <div className="qf-auth__feedback" aria-live="polite" aria-atomic="true">

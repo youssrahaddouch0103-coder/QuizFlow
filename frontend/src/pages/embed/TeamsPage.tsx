@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import { api } from '../../api/api'
 import { useAuth } from '../../auth/AuthContext'
-import { ErrorAlert, Logo, PageLoader } from '../../components/ui'
+import { ErrorAlert, Brand, PageLoader } from '../../components/ui'
 import { errorMessage } from '../../lib/uiErrors'
 import type { Activity, SessionSummary } from '../../api/types'
 import TeamsHost from '../../integrations/teams/TeamsHost'
@@ -123,7 +123,7 @@ function TeamsWorkspace() {
   return (
     <main className="embed embed--panel">
       <div className="embed-card">
-        <div className="brand"><Logo size={30} /> QuizFlow</div>
+        <div className="brand"><Brand /></div>
         <ErrorAlert message={error} />
         {!teacher ? (
           <>

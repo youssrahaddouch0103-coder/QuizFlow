@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { request } from '../../api/client'
 import { errorMessage } from '../../lib/uiErrors'
 import { useAuth } from '../../auth/AuthContext'
-import { ErrorAlert, Logo } from '../../components/ui'
+import { ErrorAlert, Brand } from '../../components/ui'
 import AuthPageLayout from './AuthPageLayout'
 import PasswordInput from './PasswordInput'
 import './AuthPages.css'
@@ -75,7 +75,7 @@ export default function PasswordResetPage({ inPane = false }: { inPane?: boolean
   return (
     <AuthPageLayout mode="login">
       <form className="card auth-card stack qf-auth__form" onSubmit={submit} aria-busy={busy}>
-        <div className="brand"><Logo size={36} /> QuizFlow</div>
+        <div className="brand"><Brand /></div>
         <h1>{title}</h1>
         <div className="qf-auth__feedback" aria-live="polite" aria-atomic="true">
           <ErrorAlert message={error} />

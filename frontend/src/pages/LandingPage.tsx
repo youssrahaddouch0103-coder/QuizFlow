@@ -3,12 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import LanguageMenu from '../components/LanguageMenu'
 import ThemeToggle from '../components/ThemeToggle'
-import { Logo } from '../components/ui'
+import { Brand } from '../components/ui'
 import './LandingPage.css'
-import FeatureTour, { FeatureMarquee } from './landing/FeatureTour'
-import Ways from './landing/Ways'
+import FeatureTour from './landing/FeatureTour'
 import Integrations from './landing/Integrations'
-import Help from './landing/Help'
+import HelpAssistant from './landing/HelpAssistant'
 import { t } from '../lib/i18n'
 
 
@@ -17,6 +16,7 @@ export default function LandingPage() {
   const navigate = useNavigate()
   const [code, setCode] = useState('')
   const [scrolled, setScrolled] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -37,13 +37,14 @@ export default function LandingPage() {
       <header className={`landing-nav ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="landing-wrap landing-nav__inner">
           <Link to="/" className="brand landing-brand">
-            <Logo size={32} /> QuizFlow
+            <Brand />
           </Link>
           <nav className="landing-nav__links" aria-label={t("Sections")}>
-            <a href="#decouvrir">{t("Découvrir")}</a>
-            <a href="#facons">{t("Activités")}</a>
+            <a href="#decouvrir">{t("Fonctionnalités")}</a>
             <a href="#integrations">{t("Intégrations")}</a>
-            <a href="#ia">{t("Assistant IA")}</a>
+            <button type="button" aria-expanded={helpOpen} onClick={() => setHelpOpen(true)}>
+              {t("Aide")}
+            </button>
           </nav>
           <div className="landing-nav__actions">
             <LanguageMenu />
@@ -99,20 +100,11 @@ export default function LandingPage() {
 
         </section>
 
-        <FeatureMarquee />
-
         <section id="decouvrir" className="landing-section landing-tour">
           <div className="landing-wrap">
             <h2 className="landing-h2-left">{t("Tout ce que QuizFlow sait faire")}</h2>
             <p className="landing-tour__hint">{t("Regardez, ou choisissez une étape.")}</p>
-            <FeatureTour />
-          </div>
-        </section>
-
-        <section id="facons" className="landing-section landing-section--tint">
-          <div className="landing-wrap">
-            <h2>{t("Trois façons de faire participer")}</h2>
-            <Ways teacher={!!teacher} />
+            <FeatureTour teacher={!!teacher} />
           </div>
         </section>
 
@@ -122,39 +114,25 @@ export default function LandingPage() {
             <Integrations />
           </div>
         </section>
-
-        <section id="ia" className="landing-section landing-ai">
-          <div className="landing-wrap landing-ai__inner">
-            <div>
-              <h2>{t("L’IA à vos côtés")}</h2>
-              <p>{t("Elle propose les questions, corrige les réponses courtes, explique les erreurs, synthétise les idées et traduit les échanges. Vous gardez toujours la main.")}</p>
-            </div>
-            <Link to={startLink} className="btn btn-accent btn-lg">
-              {t("Essayer l’assistant →")}
-            </Link>
-          </div>
-        </section>
-        <section id="aide" className="landing-section landing-section--tint">
-          <div className="landing-wrap">
-            <h2>{t("Besoin d’aide ?")}</h2>
-            <Help />
-          </div>
-        </section>
       </main>
 
       <footer className="landing-footer">
         <div className="landing-wrap landing-footer__inner">
           <span className="brand landing-brand">
-            <Logo size={26} /> QuizFlow
+            <Brand />
           </span>
           <nav className="landing-footer__links" aria-label={t("Liens utiles")}>
-            <a href="#aide">{t("Aide")}</a>
+            <button type="button" onClick={() => setHelpOpen(true)}>
+              {t("Aide")}
+            </button>
             <a href="#integrations">{t("Intégrations")}</a>
             <Link to="/join">{t("Rejoindre une session")}</Link>
             <Link to={teacher ? '/dashboard' : '/login'}>{teacher ? t("Mon espace") : t("Se connecter")}</Link>
           </nav>
         </div>
       </footer>
+
+      <HelpAssistant open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   )
 }

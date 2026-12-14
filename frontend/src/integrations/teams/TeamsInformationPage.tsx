@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Logo } from '../../components/ui'
+import { Brand } from '../../components/ui'
 import '../../pages/embed/Embed.css'
 import { t } from '../../lib/i18n'
 
@@ -8,7 +8,7 @@ export default function TeamsInformationPage({ type }: { type: 'privacy' | 'term
   return (
     <main className="embed">
       <article className="embed-card">
-        <div className="brand"><Logo size={30} /> QuizFlow</div>
+        <div className="brand"><Brand /></div>
         <h1 className="embed-title">{privacy ? t("Confidentialité du test Teams") : t("Conditions du test Teams")}</h1>
         {privacy ? (
           <p>{t("QuizFlow utilise l’adresse e-mail de l’animateur pour sa connexion. Les pseudos, réponses et scores sont traités par le serveur QuizFlow de test. Utilisez des comptes et contenus de démonstration.")}</p>

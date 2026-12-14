@@ -153,7 +153,7 @@ function openPrompt(q: Question): { icon: string; text: string } {
     case 'QR':
       return { icon: '?', text: t('Posez vos questions et votez pour celles des autres.') }
     case 'IDEES':
-      return { icon: '💡', text: t('Proposez vos idées : l’IA les regroupe, puis tout le monde vote.') }
+      return { icon: '✦', text: t('Proposez vos idées : l’IA les regroupe, puis tout le monde vote.') }
     case 'COURTE':
       return { icon: '✎', text: t('Écrivez votre réponse : elle est corrigée par l’IA.') }
     default:

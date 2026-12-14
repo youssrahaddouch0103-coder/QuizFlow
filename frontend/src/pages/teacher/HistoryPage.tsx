@@ -1,3 +1,4 @@
+import { History } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/api'
@@ -27,7 +28,7 @@ export default function HistoryPage() {
       </div>
       {sessions.length === 0 ? (
         <Empty>
-          <p style={{ fontSize: '2rem' }}>🕓</p>
+          <p className="empty-icon" aria-hidden="true"><History size={34} /></p>
           <p>{t("Aucune session pour le moment.")}</p>
         </Empty>
       ) : (

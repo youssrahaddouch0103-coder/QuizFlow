@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Logo } from '../../../components/ui'
+import { Brand } from '../../../components/ui'
 import './PowerPointPane.css'
 import { t } from '../../../lib/i18n'
 
@@ -7,7 +7,7 @@ export default function PowerPointIntegrationPage() {
   return (
     <main className="pp">
       <header className="pp-header">
-        <Link className="brand" to="/"><Logo size={32} /> QuizFlow</Link>
+        <Link className="brand" to="/"><Brand /></Link>
       </header>
       <h1>{t("QuizFlow dans PowerPoint")}</h1>
       <p>{t("Préparez vos activités depuis le ruban et insérez le cadre interactif dans votre présentation.")}</p>

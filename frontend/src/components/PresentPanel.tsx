@@ -1,3 +1,4 @@
+import { BarChart3, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/api'
@@ -218,7 +219,7 @@ export default function PresentPanel({ request, onClose }: {
                   <label key={a.id} className={`present-item ${a.id === selected ? 'is-on' : ''}`}>
                     <input type="radio" name="present-activity" checked={a.id === selected} onChange={() => setSelected(a.id)} disabled={busy} />
                     <span className="present-item__icon" aria-hidden="true">
-                      {a.type === 'QUIZ' ? '🏆' : '📊'}
+                      {a.type === 'QUIZ' ? <Trophy size={16} /> : <BarChart3 size={16} />}
                     </span>
                     <span className="present-item__text">
                       <strong>{a.title || t('Sans titre')}</strong>
