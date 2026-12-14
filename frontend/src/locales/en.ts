@@ -1035,6 +1035,8 @@ const en: Record<string, string> = {
   "Autres questions": "More questions",
   "Installez d’abord l’intégration depuis le menu de gauche. Dans Mes activités, ouvrez ensuite le menu ⋯ de votre activité pour la présenter dans PowerPoint, Teams ou Meet.": "Install the integration from the sidebar first. Then open your activity’s ⋯ menu in My activities to present it in PowerPoint, Teams or Meet.",
 
+  "Toutes les intégrations": "All integrations",
+
 }
 
 export default en

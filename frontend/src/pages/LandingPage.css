@@ -73,5 +73,39 @@
 .landing .landing-tour__hint { margin: 0 0 32px; max-width: 640px; font-size: 16px; line-height: 1.65; }
 
 /* Laisser un passage au bouton d’aide, y compris en pied de page. */
-.landing-footer__inner { padding-inline-start: 88px; padding-inline-end: 0; }
-@media (max-width: 600px) { .landing-footer__inner { padding-inline-start: 76px; padding-inline-end: 0; } }
+.landing-footer__inner { padding-inline-start: 0; padding-inline-end: 88px; }
+@media (max-width: 600px) { .landing-footer__inner { padding-inline-start: 0; padding-inline-end: 76px; } }
+
+/* Navigation publique : marque, exploration et accès au compte. */
+.landing-nav { background:var(--surface); backdrop-filter:none; }
+.landing-nav__inner { width:min(1320px,100% - 48px); min-height:80px; gap:32px; }
+.landing-nav__links { align-items:center; gap:28px; margin-inline-start:16px; margin-inline-end:auto; }
+.landing-nav__links > a, .landing-nav__links > button, .landing-nav__dropdown > summary { color:var(--text); font-size:14px; font-weight:500; }
+.landing-nav__actions { gap:14px; }
+.landing-nav__actions > .btn { min-height:44px; padding-inline:20px; border-radius:24px; font-size:14px; font-weight:600; }
+.landing-nav__utilities { display:flex; align-items:center; gap:8px; }
+.landing-nav__dropdown { position:relative; }
+.landing-nav__dropdown > summary { display:flex; align-items:center; gap:6px; min-height:44px; list-style:none; cursor:pointer; }
+.landing-nav__dropdown > summary::-webkit-details-marker { display:none; }
+.landing-nav__dropdown[open] > summary svg { transform:rotate(180deg); }
+.landing-nav__dropdown-panel { position:absolute; top:calc(100% + 12px); inset-inline-start:-16px; z-index:25; display:grid; gap:4px; min-width:240px; padding:10px; border:1px solid var(--border); border-radius:14px; background:var(--surface); box-shadow:0 12px 40px -16px rgba(27,42,74,.25); }
+.landing-nav__dropdown-panel a { display:flex; align-items:center; gap:12px; min-height:48px; padding:10px 12px; border-radius:8px; font-size:14px; font-weight:500; }
+.landing-nav__dropdown-panel a:hover { background:var(--bg); }
+.landing-nav__menu-toggle { display:none; }
+.landing-nav__mobile-prefs { display:none; }
+@media (max-width:1050px) {
+  .landing-nav__inner { gap:16px; }
+  .landing-nav__menu-toggle { display:grid; place-items:center; width:44px; height:44px; flex:none; padding:0; border:1px solid var(--border); border-radius:50%; background:var(--surface); color:var(--text); }
+  .landing-nav__links { display:none; position:absolute; top:calc(100% + 8px); inset-inline:16px; padding:16px; margin:0; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); }
+  .is-menu-open .landing-nav__links { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+  .landing-nav__links > a, .landing-nav__links > button { display:flex; align-items:center; min-height:44px; padding-inline:8px; }
+  .landing-nav__dropdown-panel { position:static; min-width:0; box-shadow:none; margin-top:4px; }
+  .landing-nav__dropdown > summary { padding-inline:8px; }
+  .landing-nav__actions { margin-inline-start:auto; gap:8px; }
+}
+@media (max-width:600px) {
+  .landing-nav__inner { width:calc(100% - 24px); min-height:70px; gap:10px; }
+  .landing-nav__utilities { display:none; }
+  .landing-nav__mobile-prefs { display:flex; gap:10px; padding:8px; border-top:1px solid var(--border); }
+  .landing-nav__actions > .btn { padding-inline:14px; font-size:12px; }
+}

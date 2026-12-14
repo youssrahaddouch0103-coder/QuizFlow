@@ -1035,6 +1035,8 @@ const ar: Record<string, string> = {
   "Autres questions": "أسئلة أخرى",
   "Installez d’abord l’intégration depuis le menu de gauche. Dans Mes activités, ouvrez ensuite le menu ⋯ de votre activité pour la présenter dans PowerPoint, Teams ou Meet.": "ثبّت الإضافة أولًا من القائمة الجانبية. ثم افتح قائمة ⋯ لنشاطك في أنشطتي لعرضه في PowerPoint أو Teams أو Meet.",
 
+  "Toutes les intégrations": "جميع التكاملات",
+
 }
 
 export default ar

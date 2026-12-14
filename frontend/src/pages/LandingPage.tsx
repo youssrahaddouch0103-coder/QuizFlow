@@ -4,6 +4,8 @@ import { useAuth } from '../auth/AuthContext'
 import LanguageMenu from '../components/LanguageMenu'
 import ThemeToggle from '../components/ThemeToggle'
 import { Brand } from '../components/ui'
+import AppLogo from '../components/AppLogo'
+import { Menu, X, ChevronDown } from 'lucide-react'
 import './LandingPage.css'
 import FeatureTour from './landing/FeatureTour'
 import Integrations from './landing/Integrations'
@@ -17,6 +19,12 @@ export default function LandingPage() {
   const [code, setCode] = useState('')
   const [scrolled, setScrolled] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -34,21 +42,27 @@ export default function LandingPage() {
 
   return (
     <div className="landing">
-      <header className={`landing-nav ${scrolled ? 'is-scrolled' : ''}`}>
+      <header className={`landing-nav ${scrolled ? 'is-scrolled' : ''} ${menuOpen ? 'is-menu-open' : ''}`}>
         <div className="landing-wrap landing-nav__inner">
           <Link to="/" className="brand landing-brand">
             <Brand />
           </Link>
-          <nav className="landing-nav__links" aria-label={t("Sections")}>
+          <nav id="landing-navigation" className="landing-nav__links" aria-label={t("Sections")} onClick={e => { if ((e.target as HTMLElement).closest('a')) setMenuOpen(false) }}>
             <a href="#decouvrir">{t("Fonctionnalités")}</a>
-            <a href="#integrations">{t("Intégrations")}</a>
-            <button type="button" aria-expanded={helpOpen} onClick={() => setHelpOpen(true)}>
+            <details className="landing-nav__dropdown">
+              <summary>{t('Intégrations')}<ChevronDown size={15} aria-hidden="true" /></summary>
+              <div className="landing-nav__dropdown-panel">
+                {(['powerpoint', 'teams', 'meet'] as const).map(app => <Link key={app} to={`${teacher ? '/tools' : '/integrations'}/${app}`}><AppLogo app={app} name={app === 'powerpoint' ? 'PowerPoint' : app === 'teams' ? 'Microsoft Teams' : 'Google Meet'} size={22} decorative />{app === 'powerpoint' ? 'PowerPoint' : app === 'teams' ? 'Microsoft Teams' : 'Google Meet'}</Link>)}
+                <a href="#integrations">{t('Toutes les intégrations')}</a>
+              </div>
+            </details>
+            <button type="button" aria-expanded={helpOpen} onClick={() => { setHelpOpen(true); setMenuOpen(false) }}>
               {t("Aide")}
             </button>
+            <div className="landing-nav__mobile-prefs"><LanguageMenu /><ThemeToggle /></div>
           </nav>
           <div className="landing-nav__actions">
-            <LanguageMenu />
-            <ThemeToggle />
+            <div className="landing-nav__utilities"><LanguageMenu /><ThemeToggle /></div>
             {teacher ? (
               <Link to="/dashboard" className="btn btn-primary">
                 {t("Mon espace")}
@@ -64,6 +78,7 @@ export default function LandingPage() {
               </>
             )}
           </div>
+          <button type="button" className="landing-nav__menu-toggle" aria-label={t('Menu')} aria-expanded={menuOpen} aria-controls="landing-navigation" onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </header>
 
@@ -120,7 +135,7 @@ export default function LandingPage() {
             <Brand />
           </span>
           <nav className="landing-footer__links" aria-label={t("Liens utiles")}>
-            <button type="button" onClick={() => setHelpOpen(true)}>
+            <button type="button" onClick={() => { setHelpOpen(true); setMenuOpen(false) }}>
               {t("Aide")}
             </button>
             <a href="#integrations">{t("Intégrations")}</a>
