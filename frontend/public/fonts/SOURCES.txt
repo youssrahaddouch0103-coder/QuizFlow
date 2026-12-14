@@ -1,0 +1,6 @@
+Sources typographiques demandées pour QuizFlow
+
+Inter-roman.var.woff2: https://assets.slido.com/analytics/inter-font/Inter-roman.var.woff2?v=3.19
+SlidoSans-Regular.woff2: https://www.slido.com/_next/static/media/9669d25bdad863e4.woff2
+SlidoSans-Medium.woff2: https://www.slido.com/_next/static/media/aa59c81a16dc84e6.woff2
+SlidoSans-Bold.woff2: https://www.slido.com/_next/static/media/ac91f540a3c1ddab.woff2

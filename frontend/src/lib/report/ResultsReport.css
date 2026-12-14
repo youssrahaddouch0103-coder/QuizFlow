@@ -4,7 +4,7 @@
   width: 794px;
   padding: 0 4px;
   color: #1b2a4a;
-  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  font-family: var(--font-body), Arial, sans-serif;
   font-size: 14px;
   line-height: 1.45;
 }
@@ -21,7 +21,7 @@
 .rr h2,
 .rr h3 {
   margin: 0;
-  font-family: 'Bricolage Grotesque', Inter, 'Segoe UI', Arial, sans-serif;
+  font-family: var(--font-display), Inter, Arial, sans-serif;
   letter-spacing: -0.02em;
 }
 
