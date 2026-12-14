@@ -1449,3 +1449,8 @@ svg.lucide { flex: none; stroke-width: 1.8; vertical-align: -0.16em; }
 .player-content { display: flex; flex: 1; flex-direction: column; gap: 16px; min-width: 0; }
 .player-translation .select { width: auto; max-width: 70%; min-width: 140px; }
 .player-content[lang='ar'] { font-family: 'IBM Plex Sans Arabic', var(--font-body); }
+
+/* Logo officiel : proportions fixes, lisibles dans les deux thèmes. */
+.brand-wordmark { display:block; width:156px; height:48px; flex:none; border-radius:6px; background:#fff; }
+.brand-logo--official { background:#fff; border-radius:7px; }
+@media (max-width:600px) { .brand-wordmark { width:130px; height:42px; } }

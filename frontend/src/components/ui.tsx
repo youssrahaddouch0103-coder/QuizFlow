@@ -5,28 +5,13 @@ import { LETTERS, stateLabel, statusLabel } from '../lib/format'
 import { t } from '../lib/i18n'
 import { QuestionImage } from './QuestionImage'
 
-/** Le « Q » de QuizFlow : une tuile marine, l'anneau du Q en blanc et sa queue en pistache. */
+/** Déclinaisons du logo officiel fourni : fichier original, sans redessiner la marque. */
 export function Logo({ size = 30 }: { size?: number }) {
-  return (
-    <svg className="brand-logo" width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <rect className="brand-logo__tile" width="32" height="32" rx="8" fill="#1b2a4a" />
-      <circle className="brand-logo__ring" cx="15.6" cy="15.2" r="7.4" stroke="#fff" strokeWidth="3.3" fill="none" />
-      <path d="M18.6 18.8 24.4 24.6" stroke="#b5d38a" strokeWidth="3.6" strokeLinecap="round" />
-    </svg>
-  )
+  return <svg className="brand-logo brand-logo--official" width={size} height={size} viewBox="130 35 630 630" aria-hidden="true"><image href="/brand/quizflow-official.png" width="2170" height="725" /></svg>
 }
 
-/**
- * Nom de l'application : la tuile du logo sert de « Q », suivie de « uizFlow ».
- * La tuile suit la taille du texte, pour se lire comme une lettre du mot.
- */
 export function Brand() {
-  return (
-    <span className="brand-name" role="img" aria-label="QuizFlow">
-      <Logo />
-      <span className="brand-name__rest" aria-hidden="true">uizFlow</span>
-    </span>
-  )
+  return <svg className="brand-name brand-wordmark" width="156" height="48" viewBox="130 35 1940 630" role="img" aria-label="QuizFlow"><image href="/brand/quizflow-official.png" width="2170" height="725" /></svg>
 }
 
 export function Spinner() {
