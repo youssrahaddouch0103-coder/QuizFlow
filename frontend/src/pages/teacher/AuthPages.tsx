@@ -83,6 +83,7 @@ export function RegisterPage({ inPane = false }: { inPane?: boolean }) {
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -90,11 +91,21 @@ export function RegisterPage({ inPane = false }: { inPane?: boolean }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    const name = displayName.trim()
+    if (!name) {
+      setError(t("Saisissez votre nom complet."))
+      return
+    }
+    if (password !== confirmation) {
+      setError(t("Les deux mots de passe ne correspondent pas."))
+      return
+    }
     setBusy(true)
     setError(null)
     try {
-      const response = await register(email, password, displayName)
+      const response = await register(email.trim(), password, name)
       setPassword('')
+      setConfirmation('')
       setPending(response)
     } catch (err) {
       setError(errorMessage(err))
@@ -116,16 +127,20 @@ export function RegisterPage({ inPane = false }: { inPane?: boolean }) {
           <ErrorAlert message={error} />
         </div>
         <AuthField icon="user">
-          <label htmlFor="name">{t("Nom affiché")}</label>
-          <input id="name" className="input" required maxLength={100} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder={t("Ex. Samira")} />
+          <label htmlFor="name">{t("Nom complet")}</label>
+          <input id="name" className="input" required maxLength={100} autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
         </AuthField>
         <AuthField icon="email">
           <label htmlFor="email">{t("Email")}</label>
-          <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input id="email" className="input" type="email" required maxLength={255} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </AuthField>
         <AuthField icon="lock">
           <label htmlFor="password">{t("Mot de passe (8 caractères minimum)")}</label>
-          <PasswordInput id="password" className="input" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput id="password" className="input" required minLength={8} maxLength={100} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </AuthField>
+        <AuthField icon="lock">
+          <label htmlFor="password-confirmation">{t("Confirmer le mot de passe")}</label>
+          <PasswordInput id="password-confirmation" className="input" required minLength={8} maxLength={100} autoComplete="new-password" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
         </AuthField>
         <button className="btn btn-primary btn-block btn-lg" disabled={busy}>
           {busy ? t("Création…") : t("Créer mon compte")}
