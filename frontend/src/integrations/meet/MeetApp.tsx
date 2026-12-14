@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from '../../auth/AuthContext'
-import { ErrorAlert, Logo, PageLoader } from '../../components/ui'
+import { ErrorAlert, Brand, PageLoader } from '../../components/ui'
 import JoinPage from '../../pages/student/JoinPage'
 import PlayPage from '../../pages/student/PlayPage'
 import ActivityEditorPage from '../../pages/teacher/ActivityEditorPage'
@@ -19,7 +19,7 @@ function MeetCard({ children }: { children: ReactNode }) {
   return (
     <main className="embed embed--panel">
       <div className="embed-card">
-        <div className="brand"><Logo size={30} /> QuizFlow</div>
+        <div className="brand"><Brand /></div>
         {children}
       </div>
     </main>

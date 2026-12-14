@@ -4,7 +4,7 @@ import { api } from '../../api/api'
 import { errorMessage } from '../../lib/uiErrors'
 import { useAuth } from '../../auth/AuthContext'
 import { storePending, type PendingRegistration } from '../../auth/pendingRegistration'
-import { ErrorAlert, Logo } from '../../components/ui'
+import { ErrorAlert, Brand } from '../../components/ui'
 import AuthPageLayout from './AuthPageLayout'
 import { t } from '../../lib/i18n'
 
@@ -47,7 +47,7 @@ export default function EmailVerificationForm({ pending, onUpdate, onRestart }: 
   }
   return <AuthPageLayout mode="register">
     <form className="card auth-card stack qf-auth__form" onSubmit={submit} aria-busy={busy}>
-      <div className="brand"><Logo size={36} /> QuizFlow</div>
+      <div className="brand"><Brand /></div>
       <h1>{t("Confirmez votre email")}</h1>
       <p className="muted">{t("Saisissez le code à 6 chiffres reçu par email.")}</p>
       <div aria-live="polite"><ErrorAlert message={error} />{notice && <p>{notice}</p>}</div>

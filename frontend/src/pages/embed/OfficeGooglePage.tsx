@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Logo } from '../../components/ui'
+import { Brand } from '../../components/ui'
 import AuthPageLayout from '../teacher/AuthPageLayout'
 import GoogleAuthButton, { type PowerPointCode } from '../teacher/GoogleAuthButton'
 import { t } from '../../lib/i18n'
@@ -30,7 +30,7 @@ export default function OfficeGooglePage() {
   return (
     <AuthPageLayout mode="login">
       <div className="card stack qf-auth__form">
-        <div className="brand"><Logo size={36} /> QuizFlow</div>
+        <div className="brand"><Brand /></div>
         <h1>{t("Connexion à PowerPoint")}</h1>
         {result ? (
           <>

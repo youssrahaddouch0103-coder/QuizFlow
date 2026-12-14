@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { uiText } from '../../lib/uiText'
 import { t } from '../../lib/i18n'
@@ -124,7 +125,7 @@ export function ContributionBoard({ kind, contributions, synthesis, myVotes, min
     <div className="stack" style={{ gap: 12 }}>
       {synthesis && (
         <section className="player-synthesis" aria-label={t('Synthèse collective')}>
-          <strong>✨ {t('Synthèse collective')}</strong>
+          <strong><Sparkles size={15} aria-hidden="true" /> {t('Synthèse collective')}</strong>
           <p>{synthesis}</p>
           <small>{t('Votez pour les propositions, ou ajoutez vos idées pour l’enrichir.')}</small>
         </section>
@@ -158,7 +159,7 @@ export function ContributionBoard({ kind, contributions, synthesis, myVotes, min
           return (
             <li key={c.id} className={c.done ? 'is-done' : ''}>
               <span className="player-contributions__text">
-                {c.sourceCount ? <span className="player-synthesis-badge">✨ {t('Synthèse de {n} idées', { n: c.sourceCount })}</span> : null}
+                {c.sourceCount ? <span className="player-synthesis-badge"><Sparkles size={12} aria-hidden="true" /> {t('Synthèse de {n} idées', { n: c.sourceCount })}</span> : null}
                 {c.text}
               </span>
               <button

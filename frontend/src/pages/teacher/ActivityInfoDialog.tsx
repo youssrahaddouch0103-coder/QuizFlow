@@ -72,7 +72,7 @@ export default function ActivityInfoDialog({ open, isNew, type, heading, hint, t
             <div className="template-list">
               {templates(type).map((tpl) => (
                 <button key={tpl.id} type="button" className="template-card" onClick={() => onTemplate(tpl)}>
-                  <span className="template-card__icon" aria-hidden="true">{tpl.icon}</span>
+                  <span className="template-card__icon" aria-hidden="true"><tpl.icon size={20} /></span>
                   <span className="template-card__text">
                     <strong>{tpl.title}</strong>
                     <small>{tpl.description}</small>

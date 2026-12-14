@@ -1,10 +1,11 @@
+import { Compass, Hand, ListChecks, NotebookPen, Star, Zap, type LucideIcon } from 'lucide-react'
 import type { ActivityType, Question } from '../api/types'
 import { t } from './i18n'
 
 /** Modèle d'activité prêt à l'emploi, écrit dans la langue choisie sur le site. */
 export interface Template {
   id: string
-  icon: string
+  icon: LucideIcon
   title: string
   description: string
   questions: Question[]
@@ -25,7 +26,7 @@ export function templates(type: ActivityType): Template[] {
     return [
       {
         id: 'icebreaker',
-        icon: '👋',
+        icon: Hand,
         title: t('Brise-glace'),
         description: t('Pour démarrer la séance et faire participer tout le monde.'),
         questions: [
@@ -38,7 +39,7 @@ export function templates(type: ActivityType): Template[] {
       },
       {
         id: 'understanding',
-        icon: '🧭',
+        icon: Compass,
         title: t('Vérifier la compréhension'),
         description: t('Savoir en direct ce qui est compris et ce qu’il faut réexpliquer.'),
         questions: [
@@ -51,7 +52,7 @@ export function templates(type: ActivityType): Template[] {
       },
       {
         id: 'feedback',
-        icon: '⭐',
+        icon: Star,
         title: t('Avis de fin de cours'),
         description: t('Recueillir l’avis des étudiants pour améliorer la prochaine séance.'),
         questions: [
@@ -68,7 +69,7 @@ export function templates(type: ActivityType): Template[] {
   return [
     {
       id: 'revision',
-      icon: '📝',
+      icon: NotebookPen,
       title: t('Quiz de révision'),
       description: t('Une base à compléter : deux questions à choix et une réponse courte corrigée par l’IA.'),
       questions: [
@@ -79,7 +80,7 @@ export function templates(type: ActivityType): Template[] {
     },
     {
       id: 'truefalse',
-      icon: '✅',
+      icon: ListChecks,
       title: t('Vrai ou faux'),
       description: t('Des affirmations rapides : il suffit d’écrire les phrases et de cocher la bonne réponse.'),
       questions: [1, 2, 3].map(() =>
@@ -88,7 +89,7 @@ export function templates(type: ActivityType): Template[] {
     },
     {
       id: 'warmup',
-      icon: '⚡',
+      icon: Zap,
       title: t('Échauffement'),
       description: t('Trois questions rapides pour réactiver le cours précédent.'),
       questions: [

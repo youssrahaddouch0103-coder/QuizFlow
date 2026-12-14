@@ -1,3 +1,5 @@
+import { User } from 'lucide-react'
+import StatusIcon, { type StatusTone } from '../../components/StatusIcon'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api, type AnswerPayload } from '../../api/api'
@@ -175,7 +177,7 @@ export default function PlayPage() {
   return (
     <div className="player">
       <div className="player-top">
-        <span>👤 {identity.pseudo}</span>
+        <span className="player-pseudo"><User size={15} aria-hidden="true" /> {identity.pseudo}</span>
         <span className="muted small">{state?.title}</span>
         {!finished && <ConnectionIndicator status={status} />}
         <LanguageMenu />
@@ -252,7 +254,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
   if (state.state === 'EN_ATTENTE') {
     return (
       <div className="player-center">
-        <div className="big-emoji">🙌</div>
+        <StatusIcon tone="ready" />
         <h2>{t("Vous êtes dans la session !")}</h2>
         <p className="muted">{t("La première question va bientôt s’afficher ici.")}</p>
         <Spinner />
@@ -332,7 +334,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
   if (state.state === 'QUESTION_OUVERTE' && state.answered) {
     return (
       <div className="player-center">
-        <div className="big-emoji">✅</div>
+        <StatusIcon tone="sent" />
         <h2>{t("Réponse envoyée")}</h2>
         {ring}
         <p className="muted">{t("En attente de la fin de la question…")}</p>
@@ -347,7 +349,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
   if (state.state === 'QUESTION_FERMEE' && q && kind !== 'CHOIX') {
     return (
       <div className="player-center">
-        <div className="big-emoji">{state.answered ? '✅' : '⏱️'}</div>
+        <StatusIcon tone={state.answered ? 'sent' : 'none'} />
         <h2>{state.answered ? t("Merci pour votre réponse !") : t("Pas de réponse")}</h2>
         <p className="muted small">{q.index + 1 < q.total ? uiText.participant.waitForNext : uiText.participant.waitForEnd}</p>
       </div>
@@ -360,23 +362,23 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     const quiz = state.type === 'QUIZ' && (state.closed?.correctChoiceIds.length ?? 0) > 0
     const total = closed?.answerCount ?? 0
     let headline = t("Merci pour votre réponse !")
-    let emoji = '📊'
+    let tone: StatusTone = 'stats'
     if (quiz) {
       if (!state.answered) {
         headline = t("Pas de réponse")
-        emoji = '⏱️'
+        tone = 'none'
       } else if (state.myAnswerCorrect) {
         headline = t("Bonne réponse !")
-        emoji = '🎉'
+        tone = 'right'
       } else {
         headline = t("Ce n’est pas ça…")
-        emoji = '😕'
+        tone = 'wrong'
       }
     }
     return (
       <>
         <div className="player-center" style={{ flex: 'none' }}>
-          <div className="big-emoji">{emoji}</div>
+          <StatusIcon tone={tone} />
           <h2>{headline}</h2>
         </div>
         <div className="player-question" style={{ fontSize: '1.1rem' }}>
@@ -409,7 +411,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
     const r = state.result
     return (
       <div className="player-center">
-        <div className="big-emoji">🏁</div>
+        <StatusIcon tone="end" />
         <h2>{t("Session terminée")}</h2>
         {r && r.questionCount > 0 ? (
           <>
@@ -417,7 +419,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
               {r.score} / {r.questionCount}
             </p>
             <p className="muted">
-              {r.rank === 1 ? t('Vous êtes 1er 🥇 sur {total} participant(s).', { total: r.participantCount }) : t('Vous êtes {rank}e sur {total} participant(s).', { rank: r.rank, total: r.participantCount })}
+              {r.rank === 1 ? t('Vous êtes 1er sur {total} participant(s).', { total: r.participantCount }) : t('Vous êtes {rank}e sur {total} participant(s).', { rank: r.rank, total: r.participantCount })}
             </p>
           </>
         ) : (
@@ -434,7 +436,7 @@ function PlayerContent({ state, selected, sending, secondsLeft, onToggle, onSubm
   if (state.state === 'ANNULEE') {
     return (
       <div className="player-center">
-        <div className="big-emoji">🚫</div>
+        <StatusIcon tone="cancel" />
         <h2>{t("Session annulée")}</h2>
         <Link to="/join" className="btn btn-outline">
           {t("Rejoindre une autre session")}

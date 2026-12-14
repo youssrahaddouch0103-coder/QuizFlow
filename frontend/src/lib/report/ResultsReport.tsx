@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react'
 import type { QuestionResult, ResultsView } from '../../api/types'
 import { formatDate, kindLabel, typeLabel } from '../format'
 import { t } from '../i18n'
@@ -125,7 +126,7 @@ function QuestionBody({ q }: { q: QuestionResult }) {
         <div className="rr-ideas">
           {q.synthesis && (
             <p className="rr-synthesis">
-              <b>✨ {t('Synthèse IA')}</b> {q.synthesis}
+              <b><Sparkles size={13} aria-hidden="true" /> {t('Synthèse IA')}</b> {q.synthesis}
             </p>
           )}
           {items.length === 0 && <p className="rr-empty">{t('Aucune contribution.')}</p>}

@@ -1,3 +1,5 @@
+import { Lightbulb } from 'lucide-react'
+import StatusIcon, { type StatusTone } from '../../components/StatusIcon'
 import { useState } from 'react'
 import { api } from '../../api/api'
 import type { PlayerState, ReviewItem, ReviewStatus, Verdict } from '../../api/types'
@@ -9,11 +11,11 @@ import { errorMessage } from '../../lib/uiErrors'
 import { QuestionImage } from '../../components/QuestionImage'
 import './Review.css'
 
-const VERDICT: Record<ReviewStatus, { emoji: string; label: string; cls: string }> = translated({
-  JUSTE: { emoji: '🎉', label: 'Bonne réponse !', cls: 'is-right' },
-  PARTIEL: { emoji: '🤏', label: 'En partie juste', cls: 'is-partial' },
-  FAUX: { emoji: '😕', label: 'Ce n’est pas ça…', cls: 'is-wrong' },
-  SANS_REPONSE: { emoji: '⏱️', label: 'Pas de réponse', cls: 'is-wrong' },
+const VERDICT: Record<ReviewStatus, { tone: StatusTone; label: string; cls: string }> = translated({
+  JUSTE: { tone: 'right', label: 'Bonne réponse !', cls: 'is-right' },
+  PARTIEL: { tone: 'partial', label: 'En partie juste', cls: 'is-partial' },
+  FAUX: { tone: 'wrong', label: 'Ce n’est pas ça…', cls: 'is-wrong' },
+  SANS_REPONSE: { tone: 'none', label: 'Pas de réponse', cls: 'is-wrong' },
 })
 
 /** Réponse courte, après la fermeture : correction de l'IA (ou « correction en cours »). */
@@ -31,7 +33,7 @@ export function ShortAnswerResult({ state }: { state: PlayerState }) {
         </>
       ) : (
         <>
-          <div className="big-emoji">{VERDICT[verdict].emoji}</div>
+          <StatusIcon tone={VERDICT[verdict].tone} />
           <h2>{VERDICT[verdict].label}</h2>
           {state.myFeedback && <p className="short-feedback">{state.myFeedback}</p>}
         </>
@@ -97,7 +99,7 @@ export default function Review({ code }: { code: string }) {
           return (
             <li key={item.questionId} className={`review-item ${v.cls}`}>
               <div className="review-item__head">
-                <span aria-hidden="true">{v.emoji}</span>
+                <StatusIcon tone={v.tone} size={15} small />
                 <strong>{item.text}</strong>
               </div>
               {item.imageId && item.status !== 'JUSTE' && <QuestionImage id={item.imageId} zoomable />}
@@ -114,7 +116,7 @@ export default function Review({ code }: { code: string }) {
                   {item.feedback && <p className="review-item__feedback">{item.feedback}</p>}
                   {item.explanation && (
                     <p className="review-item__explanation">
-                      <span aria-hidden="true">💡</span> {item.explanation}
+                      <Lightbulb size={15} aria-hidden="true" /> {item.explanation}
                     </p>
                   )}
                 </>

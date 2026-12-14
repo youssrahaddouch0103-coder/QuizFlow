@@ -4,7 +4,7 @@ import { api } from '../../api/api'
 import { ApiError } from '../../api/client'
 import { errorMessage } from '../../lib/uiErrors'
 import type { PublicSessionInfo } from '../../api/types'
-import { ErrorAlert, Logo, Spinner } from '../../components/ui'
+import { ErrorAlert, Brand, Spinner } from '../../components/ui'
 import { playerStore } from '../../lib/playerStore'
 import { typeLabel } from '../../lib/format'
 import { CornerTools } from '../../components/LanguageMenu'
@@ -92,7 +92,7 @@ export default function JoinPage() {
       </Link>
       <div className="card auth-card stack">
         <div className="brand">
-          <Logo size={36} /> QuizFlow
+          <Brand />
         </div>
 
         {checking && (

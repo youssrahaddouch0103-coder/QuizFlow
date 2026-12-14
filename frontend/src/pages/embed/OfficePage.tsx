@@ -6,7 +6,7 @@ import type { Activity, SessionSummary } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { officeSession } from '../../auth/officeSession'
 import { CornerTools } from '../../components/LanguageMenu'
-import { ErrorAlert, Logo, PageLoader } from '../../components/ui'
+import { ErrorAlert, Brand, PageLoader } from '../../components/ui'
 import { hasPowerPointHostHint } from '../../lib/embed'
 import ActivityPicker from './ActivityPicker'
 import { observePowerPoint } from '../../lib/officePowerPoint'
@@ -86,7 +86,7 @@ export default function OfficePage() {
       <main className="embed">
         <div className="embed-card">
           <div className="brand">
-            <Logo size={34} /> QuizFlow
+            <Brand />
           </div>
           <h1 className="embed-title">{t("Préparer un quiz")}</h1>
           <p>{t("Connectez-vous ici pour retrouver vos quiz et sondages. Vous pourrez les lancer depuis la diapositive.")}</p>
@@ -159,7 +159,7 @@ export default function OfficePage() {
       {canEdit && <CornerTools />}
       <div className="embed-card">
         <div className="brand">
-          <Logo size={34} /> QuizFlow
+          <Brand />
         </div>
         <ErrorAlert message={error ?? (hasPowerPointHostHint && !sdk
           ? t("QuizFlow ne peut pas accéder à la présentation. Vous pouvez lancer le quiz ici, mais le lien ne sera pas conservé dans le fichier.")

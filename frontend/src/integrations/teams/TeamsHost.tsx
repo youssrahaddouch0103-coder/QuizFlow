@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { teamsAdapter } from './teamsAdapter'
-import { ErrorAlert, Logo, PageLoader } from '../../components/ui'
+import { ErrorAlert, Brand, PageLoader } from '../../components/ui'
 import '../../pages/embed/Embed.css'
 import { t } from '../../lib/i18n'
 
@@ -29,7 +29,7 @@ export default function TeamsHost({ children, audience = false }: { children: Re
   return (
     <main className="embed embed--panel">
       <div className="embed-card">
-        <div className="brand"><Logo size={30} /> QuizFlow</div>
+        <div className="brand"><Brand /></div>
         <ErrorAlert message={t("Ouvrez QuizFlow depuis le panneau ou la scène d’une réunion Microsoft Teams.")} />
         <button type="button" className="btn btn-outline" onClick={() => {
           setState('loading')

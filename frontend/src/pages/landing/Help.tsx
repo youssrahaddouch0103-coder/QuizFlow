@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api } from '../../api/api'
 import { getLang, t } from '../../lib/i18n'
+import { Languages, Laptop, Lock, MessageCircleQuestion, Presentation, SendHorizontal, Smartphone, SquarePen, type LucideIcon } from 'lucide-react'
 import './Help.css'
 
 /**
@@ -8,13 +9,13 @@ import './Help.css'
  * de QuizFlow. Les questions fréquentes restent proposées en un clic ; si l'IA est indisponible,
  * leur réponse écrite à l'avance est affichée.
  */
-const SUGGESTIONS: [string, string, string][] = [
-  ['📱', 'Comment rejoindre une session ?', 'Scannez le QR code affiché par l’animateur, ou entrez le code à 6 caractères en haut de cette page. Aucun compte n’est nécessaire.'],
-  ['💻', 'Faut-il installer une application ?', 'Non. Tout se passe dans le navigateur, sur téléphone comme sur ordinateur.'],
-  ['✨', 'Comment créer ma première activité ?', 'Créez un compte, puis cliquez sur « + Créer » : quiz, sondage ou brainstorming. L’IA peut proposer les questions à partir d’un sujet, d’un texte ou d’un PDF.'],
-  ['🧩', 'Comment l’utiliser dans PowerPoint, Teams ou Meet ?', 'Dans votre espace, ouvrez « Présenter dans » : QuizFlow génère la présentation PowerPoint, ou prépare la session et ouvre Teams ou Google Meet.'],
-  ['🔒', 'Les réponses sont-elles anonymes ?', 'Les sondages et les brainstormings sont anonymes. Dans un quiz, seul le pseudo choisi par le participant apparaît au classement.'],
-  ['🌐', 'Dans quelles langues ?', 'Français, anglais et arabe. Chaque participant choisit sa langue, et les idées peuvent être traduites en direct.'],
+const SUGGESTIONS: [LucideIcon, string, string][] = [
+  [Smartphone, 'Comment rejoindre une session ?', 'Scannez le QR code affiché par l’animateur, ou entrez le code à 6 caractères en haut de cette page. Aucun compte n’est nécessaire.'],
+  [Laptop, 'Faut-il installer une application ?', 'Non. Tout se passe dans le navigateur, sur téléphone comme sur ordinateur.'],
+  [SquarePen, 'Comment créer ma première activité ?', 'Créez un compte, puis cliquez sur « + Créer » : quiz, sondage ou brainstorming. L’IA peut proposer les questions à partir d’un sujet, d’un texte ou d’un PDF.'],
+  [Presentation, 'Comment l’utiliser dans PowerPoint, Teams ou Meet ?', 'Dans votre espace, ouvrez « Présenter dans » : QuizFlow génère la présentation PowerPoint, ou prépare la session et ouvre Teams ou Google Meet.'],
+  [Lock, 'Les réponses sont-elles anonymes ?', 'Les sondages et les brainstormings sont anonymes. Dans un quiz, seul le pseudo choisi par le participant apparaît au classement.'],
+  [Languages, 'Dans quelles langues ?', 'Français, anglais et arabe. Chaque participant choisit sa langue, et les idées peuvent être traduites en direct.'],
 ]
 
 type Exchange = { id: number; question: string; answer?: string; found?: boolean; failed?: boolean }
@@ -50,7 +51,7 @@ function Answer({ text }: { text: string }) {
   )
 }
 
-export default function Help() {
+export default function Help({ compact = false }: { compact?: boolean }) {
   const [question, setQuestion] = useState('')
   const [thread, setThread] = useState<Exchange[]>([])
   const [busy, setBusy] = useState(false)
@@ -87,23 +88,22 @@ export default function Help() {
   }
 
   return (
-    <div className="help-ai">
+    <div className={`help-ai ${compact ? 'help-ai--compact' : ''}`}>
       <form className="help-ai__ask" onSubmit={submit}>
         <span className="help-ai__spark" aria-hidden="true">
-          ✨
+          <MessageCircleQuestion size={20} />
         </span>
         <input
           className="help-ai__input"
           value={question}
           maxLength={300}
+          autoFocus={compact}
           placeholder={t('Posez votre question sur QuizFlow…')}
           aria-label={t('Votre question')}
           onChange={(e) => setQuestion(e.target.value)}
         />
         <button className="help-ai__send" disabled={busy || question.trim().length < 3} aria-label={t('Envoyer')}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+          <SendHorizontal size={18} aria-hidden="true" />
         </button>
       </form>
 
@@ -141,9 +141,9 @@ export default function Help() {
       <div className="help-ai__suggest">
         <p>{thread.length ? t('Autres questions fréquentes') : t('Questions fréquentes')}</p>
         <div className="help-ai__chips">
-          {SUGGESTIONS.map(([icon, q, fallback]) => (
+          {SUGGESTIONS.map(([Icon, q, fallback]) => (
             <button key={q} type="button" className="help-ai__chip" disabled={busy} onClick={() => void ask(t(q), t(fallback))}>
-              <span aria-hidden="true">{icon}</span>
+              <Icon size={16} aria-hidden="true" />
               {t(q)}
             </button>
           ))}

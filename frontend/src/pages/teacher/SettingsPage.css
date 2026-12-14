@@ -113,7 +113,7 @@
   height: 46px;
   border-radius: 14px;
   background: var(--accent-soft);
-  font-size: 1.35rem;
+  color: var(--primary);
   transition: transform 0.25s;
 }
 
@@ -273,7 +273,7 @@
   height: 46px;
   border-radius: 14px;
   background: var(--surface-2);
-  font-size: 1.3rem;
+  color: var(--primary);
   animation: settings-float 3.6s ease-in-out infinite;
   transition: filter 0.3s, opacity 0.3s;
 }

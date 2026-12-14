@@ -314,6 +314,28 @@ p {
   height: 30px;
 }
 
+/* « QuizFlow » écrit avec la tuile du logo comme première lettre. Toujours de gauche à droite. */
+.brand-name {
+  direction: ltr;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.brand-name .brand-logo {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+}
+/* En mode sombre, la tuile s'éclaircit pour rester lisible comme une lettre sur un fond foncé. */
+:root[data-theme='dark'] .brand-name .brand-logo__tile { fill: #eef3e6; }
+:root[data-theme='dark'] .brand-name .brand-logo__ring { stroke: #1b2a4a; }
+.brand-name__rest {
+  letter-spacing: -0.025em;
+  transform: translateY(0.03em);
+}
+
 .nav {
   display: flex;
   gap: 4px;
@@ -1193,10 +1215,35 @@ p {
   font-weight: 800;
 }
 
-.big-emoji {
-  font-size: 3.4rem;
-  line-height: 1;
+/* Pastille d'état du participant : icône au trait dans un rond teinté. */
+.status-icon {
+  --tone: var(--primary);
+  --tone-bg: var(--accent-soft);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  color: var(--tone);
+  background: var(--tone-bg);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 22%, transparent);
 }
+.status-icon--sm { width: 26px; height: 26px; }
+.status-icon--right, .status-icon--sent { --tone: #4f7a26; --tone-bg: #e6f1d6; }
+.status-icon--partial { --tone: #9a6a00; --tone-bg: #fbefcf; }
+.status-icon--wrong, .status-icon--cancel { --tone: #b3383c; --tone-bg: #fbe2e2; }
+.status-icon--none { --tone: #5b6780; --tone-bg: #eceff4; }
+:root[data-theme='dark'] .status-icon { --tone-bg: #ffffff14; }
+:root[data-theme='dark'] .status-icon--right, :root[data-theme='dark'] .status-icon--sent { --tone: #b5d38a; }
+:root[data-theme='dark'] .status-icon--partial { --tone: #f2c55c; }
+:root[data-theme='dark'] .status-icon--wrong, :root[data-theme='dark'] .status-icon--cancel { --tone: #f0a1a3; }
+:root[data-theme='dark'] .status-icon--none, :root[data-theme='dark'] .status-icon--ready, :root[data-theme='dark'] .status-icon--stats, :root[data-theme='dark'] .status-icon--end { --tone: #fff; }
+
+/* Icônes au trait (lucide) : trait un peu plus fin, alignées sur le texte. */
+svg.lucide { flex: none; stroke-width: 1.8; vertical-align: -0.16em; }
+.player-pseudo, .badge-icon { display: inline-flex; align-items: center; gap: 6px; }
+.empty-icon { color: var(--muted); margin: 0; }
 
 .code-input {
   text-align: center;

@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import type { ContributionView, GradedAnswer, QuestionKind, RankItem, RatingStats, WordCount } from '../api/types'
 import { t, translated } from '../lib/i18n'
@@ -142,7 +143,7 @@ function SynthesisPanel({ summary, ideaCount, onSynthesize, busy }: {
   return (
     <section className="kind-synthesis" aria-label={t('Intelligence collective')}>
       <div className="kind-synthesis__head">
-        <span className="kind-synthesis__icon" aria-hidden="true">✨</span>
+        <span className="kind-synthesis__icon" aria-hidden="true"><Sparkles size={18} /></span>
         <div>
           <strong>{t('Intelligence collective')}</strong>
           {onSynthesize && <small>{t('L’IA regroupe les idées proches en propositions que le public peut voter.')}</small>}
@@ -169,7 +170,7 @@ function ContributionList({ items, onModerate }: { items: ContributionView[]; on
         <li key={c.id} className={`${c.done ? 'is-done' : ''} ${c.hidden ? 'is-hidden' : ''} ${c.sourceCount ? 'is-synthesis' : ''}`}>
           <span className="kind-contributions__votes">▲ {c.votes}</span>
           <span className="kind-contributions__text">
-            {c.sourceCount ? <span className="kind-synthesis-badge">✨ {t('Synthèse de {n} idées', { n: c.sourceCount })}</span> : null}
+            {c.sourceCount ? <span className="kind-synthesis-badge"><Sparkles size={12} /> {t('Synthèse de {n} idées', { n: c.sourceCount })}</span> : null}
             {c.text}
             <MergedSources items={items} parentId={c.id} />
           </span>
