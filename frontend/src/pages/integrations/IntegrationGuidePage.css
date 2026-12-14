@@ -40,3 +40,41 @@
 .present-install-guide { display: inline-block; margin-bottom: 20px; color: var(--accent-strong); font-size: 14px; text-underline-offset: 4px; }
 @media (max-width:1000px) { .integration-guide__hero { grid-template-columns: 1fr; } .integration-guide__hero figure { max-width: 640px; } .integration-guide__activity { flex-wrap: wrap; } }
 @media (max-width:640px) { .integration-guide__steps { grid-template-columns: 1fr; gap: 12px; } .integration-guide__steps li { display: flex; align-items: flex-start; gap: 16px; } .integration-guide__steps span { flex: none; } .integration-guide__steps p { margin: 0; } .integration-guide__installation { padding: 20px; } .integration-guide__setup form > div { flex-direction: column; } .integration-guide__nav a { padding-inline: 10px; } .integration-guide__hero figure { padding: 16px; } .integration-guide__activity { padding: 20px; } }
+
+/* Identité QuizFlow : espace éditorial, cartes de parcours et installation secondaire. */
+.integration-guide { max-width:1180px; }
+.integration-guide__back { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-bottom:12px; color:var(--muted); font-size:13px; text-decoration:none; }
+.integration-guide__nav { padding-bottom:20px; margin-bottom:28px; border-bottom:1px solid var(--border); }
+.integration-guide__hero { display:block; margin-bottom:44px; padding:28px 32px; border:1px solid var(--border); border-radius:18px; background:var(--surface); border-top:3px solid var(--accent-strong); }
+.integration-guide__intro { display:flex; align-items:flex-start; gap:24px; }
+.integration-guide__intro > div { flex:1; min-width:0; }
+.integration-guide__app-logo { display:grid; place-items:center; flex:none; width:80px; height:80px; border-radius:20px; border:1px solid var(--border); background:#fff; }
+.integration-guide h1 { font-size:clamp(28px,3vw,40px); line-height:1.15; letter-spacing:-.025em; }
+.integration-guide__eyebrow { font-size:12px; letter-spacing:.02em; margin-bottom:10px; }
+.integration-guide__lead { max-width:64ch; font-size:16px; line-height:1.7; margin:14px 0 0; }
+.integration-guide__hero-bottom { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-top:24px; padding-top:24px; border-top:1px solid var(--border); }
+.integration-guide__actions .btn { border-radius:9px; min-height:46px; font-size:14px; }
+.integration-guide__status { display:inline-flex; align-items:center; gap:7px; padding:6px 10px; background:var(--warning-soft); color:var(--warning); border-radius:6px; font-size:12px; font-weight:500; }
+.integration-guide__status > span { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.integration-guide__section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:20px; }
+.integration-guide__section-head h2 { margin:0; font-size:25px; }
+.integration-guide__section-head > p { margin:0 0 4px; font-size:12px; color:var(--muted); }
+.integration-guide__cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.integration-guide__card { min-width:0; border:1px solid var(--border); border-radius:14px; background:var(--surface); overflow:hidden; }
+.integration-guide__card-image { position:relative; aspect-ratio:1.5; padding:18px; background:var(--surface-2); border-bottom:1px solid var(--border); }
+.integration-guide__card-image > span { position:absolute; top:12px; inset-inline-start:12px; z-index:1; display:grid; place-items:center; width:26px; height:26px; border-radius:6px; background:var(--surface); color:var(--text); font-size:11px; font-weight:600; border:1px solid var(--border); }
+.integration-guide__card-image img { display:block; width:100%; height:100%; object-fit:contain; border-radius:5px; }
+.integration-guide__card-copy { padding:20px; }
+.integration-guide__card h3 { margin:0 0 9px; font-family:var(--font-body); font-size:16px; font-weight:600; line-height:1.45; }
+.integration-guide__card p { margin:0; color:var(--muted); font-size:14px; line-height:1.65; }
+.integration-guide__walkthrough { margin-bottom:40px; scroll-margin-top:96px; }
+.integration-guide__installation { margin-top:0; padding:28px 32px; border-radius:14px; }
+.integration-guide__availability { max-width:none; padding:12px 14px; border-inline-start:2px solid var(--warning); background:var(--warning-soft); border-radius:0 6px 6px 0; margin-top:20px; font-size:12px; }
+.integration-guide__tips { padding:28px 0; }
+.integration-guide__tips h2 { font-size:21px; }
+.integration-guide__tips > div { display:flex; flex-wrap:wrap; gap:12px 28px; }
+.integration-guide__tips p { display:flex; align-items:center; gap:8px; margin:0; color:var(--muted); font-size:14px; line-height:1.6; }
+.integration-guide__tips svg { color:var(--accent-strong); flex:none; }
+.integration-guide__activity { margin-top:0; background:var(--primary-soft); }
+@media (max-width:1000px) { .integration-guide__cards { grid-template-columns:1fr; } .integration-guide__card { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:center; } .integration-guide__card-image { border-bottom:0; border-inline-end:1px solid var(--border); } }
+@media (max-width:600px) { .integration-guide__hero { padding:20px; } .integration-guide__intro { gap:14px; } .integration-guide__app-logo { width:52px; height:52px; border-radius:12px; } .integration-guide__app-logo .app-logo { width:34px!important; height:34px!important; } .integration-guide h1 { font-size:27px; } .integration-guide__hero-bottom { align-items:flex-start; } .integration-guide__section-head { display:block; } .integration-guide__section-head > p { margin-top:10px; } .integration-guide__card { display:block; } .integration-guide__card-image { border-inline-end:0; border-bottom:1px solid var(--border); } .integration-guide__installation { padding:20px; } }

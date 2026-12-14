@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUpRight, Check, Download, Presentation } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, ArrowLeft, Check, Download, Presentation } from 'lucide-react'
 import AppLogo, { type AppId } from '../../components/AppLogo'
 import { useAuth } from '../../auth/AuthContext'
 import { t } from '../../lib/i18n'
@@ -26,6 +26,24 @@ const APPS = {
   },
 } as const
 
+const TUTORIALS = {
+  powerpoint: [
+    ['/tour/apps.webp', 'Choisir une activité', 'Retrouvez vos activités prêtes et sélectionnez celle à présenter.'],
+    ['/captures/powerpoint-poster.jpg', 'Associer la diapositive', 'Le cadre QuizFlow relie la présentation à votre activité.'],
+    ['/tour/quiz-live.webp', 'Animer en direct', 'Lancez les questions et suivez les réponses de votre public.'],
+  ],
+  teams: [
+    ['/captures/teams-preparation.jpg', 'Préparer la réunion', 'Choisissez votre activité et préparez le lien pour vos participants.'],
+    ['/tour/ai-editor.webp', 'Préparer vos interactions', 'Créez et relisez vos questions dans votre espace QuizFlow.'],
+    ['/tour/results.webp', 'Retrouver les résultats', 'Consultez vos statistiques après la session et exportez le rapport.'],
+  ],
+  meet: [
+    ['/captures/meet.jpg', 'Présenter dans Meet', 'Partagez votre activité avec les participants de la réunion.'],
+    ['/tour/quiz-phone.webp', 'Faire participer chacun', 'Les participants répondent dans leur navigateur ou sur téléphone.'],
+    ['/tour/results.webp', 'Prolonger les échanges', 'Appuyez-vous sur les résultats pour préparer la suite.'],
+  ],
+} as const
+
 export default function IntegrationGuidePage({ app }: { app: AppId }) {
   const { teacher } = useAuth()
   const info = APPS[app]
@@ -45,23 +63,29 @@ export default function IntegrationGuidePage({ app }: { app: AppId }) {
   }
   const activityLink = teacher ? '/dashboard' : '/login'
   return (
-    <div className="integration-guide">
+    <div className={`integration-guide integration-guide--${app}`}>
+      <Link className="integration-guide__back" to={activityLink}><ArrowLeft size={16} />{t('Mes activités')}</Link>
       <nav className="integration-guide__nav" aria-label={t('Intégrations')}>
         {INTEGRATION_APPS.map(id => <Link key={id} className={id === app ? 'is-active' : ''} aria-current={id === app ? 'page' : undefined} to={`${teacher ? '/tools' : '/integrations'}/${id}`}><AppLogo app={id} name={APPS[id].name} size={22} decorative />{APPS[id].name}</Link>)}
       </nav>
       <section className="integration-guide__hero">
-        <div>
-          <span className="integration-guide__eyebrow">{t('Intégrations')}</span>
-          <h1>{t('QuizFlow dans {app}', { app: info.name })}</h1>
-          <p className="integration-guide__lead">{t(info.lead)}</p>
-          <div className="integration-guide__actions"><a className="btn btn-primary" href="#installation"><ArrowDown size={17} />{t('Voir l’installation')}</a><Link className="btn btn-outline" to={activityLink}>{t('Mes activités')}</Link></div>
-          <p className="integration-guide__availability">{t('Version de test : installation manuelle ou privée. La publication dans les catalogues publics reste à finaliser.')}</p>
+        <div className="integration-guide__intro">
+          <span className="integration-guide__app-logo"><AppLogo app={app} name={info.name} size={48} decorative /></span>
+          <div><span className="integration-guide__eyebrow">{t('QuizFlow et vos outils')}</span><h1>{t('QuizFlow dans {app}', { app: info.name })}</h1><p className="integration-guide__lead">{t(info.lead)}</p></div>
         </div>
-        <figure><img src={info.image} alt={t(info.caption)} width={800} height={500} /><figcaption>{t(info.caption)}</figcaption></figure>
+        <div className="integration-guide__hero-bottom">
+          <div className="integration-guide__actions"><a className="btn btn-primary" href="#installation"><ArrowDown size={17} />{t('Préparer l’installation')}</a><a className="btn btn-outline" href="#integration-walkthrough">{t('Découvrir le parcours')}</a></div>
+          <span className="integration-guide__status"><span aria-hidden="true" />{t('Installation privée')}</span>
+        </div>
+      </section>
+      <section id="integration-walkthrough" className="integration-guide__walkthrough">
+        <div className="integration-guide__section-head"><div><span className="integration-guide__eyebrow">{t('Un parcours, trois étapes')}</span><h2>{t('De votre activité au direct')}</h2></div><p>{t('Aperçus réels de QuizFlow')}</p></div>
+        <div className="integration-guide__cards">{TUTORIALS[app].map(([image,title,line],i) => <article key={title} className="integration-guide__card"><div className="integration-guide__card-image"><span>{String(i+1).padStart(2,'0')}</span><img src={image} alt={t(title)} width={800} height={500} loading="lazy" /></div><div className="integration-guide__card-copy"><h3>{t(title)}</h3><p>{t(line)}</p></div></article>)}</div>
       </section>
       <section className="integration-guide__installation" id="installation">
-        <h2>{t('Installer QuizFlow')}</h2>
+        <h2>{t('Mettre en place l’intégration')}</h2>
         <p>{t('Une installation à faire une seule fois, puis vos activités restent accessibles dans votre outil.')}</p>
+        <p className="integration-guide__availability">{t('Version de test : installation manuelle ou privée. La publication dans les catalogues publics reste à finaliser.')}</p>
         <ol className="integration-guide__steps">{info.steps.map((step, i) => <li key={step}><span aria-hidden="true">{i + 1}</span><p>{t(step)}</p></li>)}</ol>
         {app === 'powerpoint' ? <div className="integration-guide__references">
           <a href={info.docs} target="_blank" rel="noreferrer">Windows <ArrowUpRight size={15} /></a>
@@ -78,6 +102,7 @@ export default function IntegrationGuidePage({ app }: { app: AppId }) {
           </form>
         </details>
       </section>
+      <section className="integration-guide__tips"><h2>{t('Quelques repères avant de commencer')}</h2><div><p><Check size={17} />{t('Une activité prête dans votre compte QuizFlow.')}</p><p><Check size={17} />{t('Une connexion au serveur pendant la session.')}</p><p><Check size={17} />{t('Un code ou un QR pour rejoindre sur téléphone.')}</p></div></section>
       <aside className="integration-guide__activity">
         <Presentation size={28} strokeWidth={1.6} aria-hidden="true" />
         <div><h2>{t('Présenter une activité')}</h2><p>{t('Dans Mes activités, ouvrez le menu ⋯ de l’activité prête : créez son PowerPoint interactif ou préparez sa session Teams ou Meet. Le bouton Lancer démarre la session dans QuizFlow.')}</p><p className="integration-guide__requirement"><Check size={16} aria-hidden="true" />{t('Le PPTX interactif nécessite le complément QuizFlow installé et une connexion au serveur.')}</p></div>
