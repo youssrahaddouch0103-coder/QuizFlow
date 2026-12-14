@@ -1,0 +1,121 @@
+# QuizFlow en production, sur un serveur Linux avec un nom de domaine.
+# Guide complet : docs/DEPLOIEMENT.md
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Différences avec docker-compose.yml (développement) :
+# - seul Caddy est ouvert sur Internet (ports 80 et 443), avec un certificat HTTPS automatique ;
+# - les bases de données, le backend et le service IA restent sur le réseau interne de Docker ;
+# - les mots de passe et secrets viennent obligatoirement du fichier .env du serveur ;
+# - les conteneurs redémarrent seuls après un plantage ou un redémarrage du serveur.
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  caddy:
+    <<: *restart
+    image: caddy:2-alpine
+    depends_on:
+      - frontend
+    environment:
+      DOMAIN: ${DOMAIN:?Renseignez DOMAIN dans .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  postgres:
+    <<: *restart
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: quizflow
+      POSTGRES_USER: quizflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans .env}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quizflow -d quizflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    <<: *restart
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ai-service:
+    <<: *restart
+    build: ./ai-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      TRANSLATION_LLM_PROVIDER: ${TRANSLATION_LLM_PROVIDER:-}
+      TRANSLATION_LLM_API_KEY: ${TRANSLATION_LLM_API_KEY:-}
+      TRANSLATION_LLM_MODEL: ${TRANSLATION_LLM_MODEL:-}
+      DATABASE_URL: postgresql://quizflow:${DB_PASSWORD}@postgres:5432/quizflow
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:?Renseignez AI_INTERNAL_TOKEN dans .env}
+    volumes:
+      - ai-models:/models
+
+  backend:
+    <<: *restart
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/quizflow
+      DB_USER: quizflow
+      DB_PASSWORD: ${DB_PASSWORD}
+      MONGO_URI: mongodb://mongo:27017/quizflow
+      JWT_SECRET: ${JWT_SECRET:?Renseignez JWT_SECRET dans .env}
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN}
+      APP_MAIL_MODE: ${APP_MAIL_MODE:-log}
+      APP_EMAILVERIFICATION_HMACKEY: ${APP_EMAILVERIFICATION_HMACKEY:-}
+      APP_EMAILVERIFICATION_FROM: ${APP_EMAILVERIFICATION_FROM:-}
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      PUBLIC_URL: https://${DOMAIN}
+      CORS_ORIGINS: https://${DOMAIN}
+      # Les requêtes passent par Caddy puis nginx : on lit l'adresse réelle du visiteur
+      # dans X-Forwarded-For (uniquement quand elle vient d'un proxy du réseau Docker),
+      # pour que les limites par adresse IP s'appliquent à chaque visiteur séparément.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+
+  frontend:
+    <<: *restart
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_MEET_PROJECT_NUMBER: "${VITE_GOOGLE_MEET_PROJECT_NUMBER:-}"
+    depends_on:
+      - backend
+
+volumes:
+  pg-data:
+  mongo-data:
+  ai-models:
+  caddy-data:
+  caddy-config:
