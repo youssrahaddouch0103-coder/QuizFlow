@@ -1,8 +1,8 @@
 /* Logos alignés et démonstrations réelles, sans cartes décoratives. */
 .landing-integrations { --tools-shade: #faf7f0; background: var(--tools-shade); border: 0; }
-/* Mode sombre : comme le beige du mode clair, une couleur rompt le bleu marine. Un dôme de lumière
-   pistache se lève derrière les démonstrations, sous une grille en perspective qui s'efface ;
-   le haut et le bas restent du même bleu que les sections voisines. */
+/* Mode sombre : comme le beige du mode clair, une couleur rompt le bleu marine. Un ciel de nuit :
+   le marine s'éclaire en indigo puis en violet, avec un halo lavande au centre, derrière les démonstrations.
+   Le haut et le bas restent du même bleu que les sections voisines. */
 :root[data-theme='dark'] .landing-integrations {
   --tools-shade: var(--surface);
   position: relative;
@@ -10,43 +10,23 @@
   overflow: hidden;
   border: 0;
   background:
-    /* retour au bleu en bas, avant le pied de page */
-    linear-gradient(180deg, transparent 82%, var(--surface) 100%),
-    /* liseré lumineux du dôme */
-    radial-gradient(ellipse 62% 66% at 50% 112%, transparent 88%, rgba(214, 238, 176, 0.55) 91.5%, rgba(124, 168, 82, 0.28) 94%, transparent 99%),
-    /* intérieur du dôme */
-    radial-gradient(ellipse 62% 66% at 50% 112%, rgba(34, 58, 50, 0.4) 0%, rgba(56, 94, 58, 0.5) 72%, rgba(118, 162, 86, 0.5) 88%, transparent 91.5%),
-    /* halo large, très doux */
-    radial-gradient(ellipse 85% 60% at 50% 70%, rgba(94, 127, 46, 0.16), transparent 70%),
+    /* retour au bleu en haut et en bas */
+    linear-gradient(180deg, var(--surface) 0%, transparent 18%, transparent 80%, var(--surface) 100%),
+    /* halo lavande, au cœur */
+    radial-gradient(ellipse 34% 30% at 50% 58%, rgba(214, 205, 255, 0.38), rgba(168, 148, 245, 0.16) 55%, transparent 100%),
+    /* violet */
+    radial-gradient(ellipse 60% 55% at 50% 58%, rgba(112, 84, 214, 0.42), rgba(80, 60, 170, 0.18) 60%, transparent 100%),
+    /* indigo, très large */
+    radial-gradient(ellipse 95% 85% at 50% 58%, rgba(52, 46, 130, 0.55), rgba(34, 36, 92, 0.25) 60%, transparent 100%),
     var(--surface);
 }
-/* Grille en perspective au-dessus du dôme */
-:root[data-theme='dark'] .landing-integrations::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: -30%;
-  right: -30%;
-  top: -10%;
-  height: 70%;
-  background-image:
-    linear-gradient(rgba(181, 211, 138, 0.2) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(181, 211, 138, 0.2) 1px, transparent 1px);
-  background-size: 72px 72px;
-  background-position: center bottom;
-  transform: perspective(600px) rotateX(-52deg);
-  transform-origin: 50% 0%;
-  mask-image: radial-gradient(ellipse 45% 85% at 50% 100%, #000 15%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 45% 85% at 50% 100%, #000 15%, transparent 75%);
-  pointer-events: none;
-}
 /* Les cadres deviennent du verre fumé : le dôme se voit à travers */
-:root[data-theme='dark'] .landing-integrations .int__stage { background: rgba(14, 21, 36, 0.6); border-color: rgba(181, 211, 138, 0.22); backdrop-filter: blur(6px); }
-:root[data-theme='dark'] .landing .landing-integrations h2 { color: #eef5e4; }
-:root[data-theme='dark'] .landing-integrations .int h3 { color: #e3ecd8; }
-:root[data-theme='dark'] .landing-integrations .int__stage:hover { border-color: rgba(181, 211, 138, 0.45); box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.6); }
-:root[data-theme='dark'] .landing-integrations .int__expand { background: rgba(14, 21, 36, 0.8); border-color: rgba(181, 211, 138, 0.25); color: #e3ecd8; }
-:root[data-theme='dark'] .landing-integrations .int__description { color: #a9b8a3; }
+:root[data-theme='dark'] .landing-integrations .int__stage { background: rgba(16, 18, 44, 0.55); border-color: rgba(206, 196, 255, 0.2); backdrop-filter: blur(6px); }
+:root[data-theme='dark'] .landing .landing-integrations h2 { color: #f1efff; }
+:root[data-theme='dark'] .landing-integrations .int h3 { color: #e8e6fb; }
+:root[data-theme='dark'] .landing-integrations .int__stage:hover { border-color: rgba(206, 196, 255, 0.45); box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.6); }
+:root[data-theme='dark'] .landing-integrations .int__expand { background: rgba(16, 18, 44, 0.8); border-color: rgba(206, 196, 255, 0.25); color: #ecebff; }
+:root[data-theme='dark'] .landing-integrations .int__description { color: #b6b4d4; }
 .landing .landing-integrations h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 44px; }
 .ints { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .int { display: flex; flex-direction: column; min-width: 0; text-align: center; }
