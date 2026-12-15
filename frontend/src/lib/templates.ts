@@ -25,6 +25,11 @@ export function templates(type: ActivityType): Template[] {
   if (type === 'SONDAGE') {
     return [
       {
+        id: 'decide', icon: ListChecks, title: t('Décider ensemble'),
+        description: t('Recueillir les propositions, voter et confirmer un plan d’action dans les résultats.'),
+        questions: [q(t('Quelles actions devons-nous prioriser ?'), 'IDEES')],
+      },
+      {
         id: 'icebreaker',
         icon: Hand,
         title: t('Brise-glace'),

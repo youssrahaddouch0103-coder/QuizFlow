@@ -1066,6 +1066,9 @@ const ar: Record<string, string> = {
   "Une connexion au serveur pendant la session.": "اتصال بالخادم أثناء الجلسة.",
   "Un code ou un QR pour rejoindre sur téléphone.": "رمز أو QR للانضمام من الهاتف.",
 
+  "Décider ensemble": "اتخاذ القرار معاً",
+  "Recueillir les propositions, voter et confirmer un plan d’action dans les résultats.": "اجمع المقترحات وصوّت وأكّد خطة العمل ضمن النتائج.",
+  "Quelles actions devons-nous prioriser ?": "ما الإجراءات التي يجب إعطاؤها الأولوية؟",
 }
 
 export default ar

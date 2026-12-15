@@ -1066,6 +1066,9 @@ const en: Record<string, string> = {
   "Une connexion au serveur pendant la session.": "A connection to the server during the session.",
   "Un code ou un QR pour rejoindre sur téléphone.": "A code or QR code to join from a phone.",
 
+  "Décider ensemble": "Decide together",
+  "Recueillir les propositions, voter et confirmer un plan d’action dans les résultats.": "Collect proposals, vote and confirm an action plan in the results.",
+  "Quelles actions devons-nous prioriser ?": "Which actions should we prioritize?",
 }
 
 export default en

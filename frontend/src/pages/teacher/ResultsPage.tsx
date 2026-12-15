@@ -9,6 +9,7 @@ import { formatDate, typeLabel } from '../../lib/format'
 import { getLang, t } from '../../lib/i18n'
 import { saveBlob } from '../../api/client'
 import './ResultsPage.css'
+import { DecisionPanel } from '../../components/DecisionPanel'
 import { QuestionImage } from '../../components/QuestionImage'
 
 /** Détail d'une session terminée : statistiques par question et classement (W6). */
@@ -130,6 +131,8 @@ export default function ResultsPage({ inOffice = false }: { inOffice?: boolean }
           )}
         </div>
       ))}
+
+      {!quiz && <DecisionPanel results={results} />}
 
       {quiz && (
         <div className="card">
