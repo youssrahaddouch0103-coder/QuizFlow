@@ -59,3 +59,13 @@
 @keyframes help-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 @media (max-width:600px) { .help-float__panel { inset-inline-end:12px; width:min(350px,calc(100% - 24px)); bottom:82px; max-height:calc(100dvh - 100px); } .help-float__launcher { inset-inline-end:20px; bottom:20px; } }
 @media (prefers-reduced-motion:reduce) { .help-float__panel, .help-ai * { animation:none!important; transition:none!important; } }
+
+/* Bulle et fenêtre déplaçables */
+.help-float__launcher, .help-float__handle { touch-action: none; }
+.help-float__launcher { cursor: grab; }
+.help-float__handle { cursor: grab; user-select: none; }
+.help-float__launcher.is-dragging, .help-float__panel.is-dragging .help-float__handle { cursor: grabbing; }
+.help-float__launcher.is-dragging { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(172,218,165,.45),0 14px 30px -10px rgba(27,42,74,.45); }
+.help-float__panel.is-dragging { animation: none; user-select: none; }
+.help-float__grip { flex: none; color: var(--muted); opacity: .7; }
+.help-float__handle:hover .help-float__grip { opacity: 1; }
