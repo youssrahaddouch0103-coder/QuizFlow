@@ -318,26 +318,65 @@ p {
   height: 30px;
 }
 
-/* « QuizFlow » écrit avec la tuile du logo comme première lettre. Toujours de gauche à droite. */
+/* « QuizFlow » : le Q à vague sert de première lettre. Toujours de gauche à droite. */
 .brand-name {
+  --brand-ink: #1b2a4a;
+  --brand-green: #5e7f2e;
+  --brand-light: #b5d38a;
   direction: ltr;
   display: inline-flex;
   align-items: center;
-  gap: 0.04em;
   line-height: 1;
   white-space: nowrap;
+  color: var(--brand-ink);
 }
-.brand-name .brand-logo {
+:root[data-theme='dark'] .brand-name {
+  --brand-ink: #fff;
+  --brand-green: #b5d38a;
+  --brand-light: #8fae63;
+}
+.brand-name__q {
   flex: none;
-  width: 1.3em;
-  height: 1.3em;
+  width: 1.16em;
+  height: 1.2em;
+  margin-inline-end: -0.07em;
+  transform: translateY(0.13em);
+  overflow: visible;
 }
-/* En mode sombre, la tuile s'éclaircit pour rester lisible comme une lettre sur un fond foncé. */
-:root[data-theme='dark'] .brand-name .brand-logo__tile { fill: #eef3e6; }
-:root[data-theme='dark'] .brand-name .brand-logo__ring { stroke: #1b2a4a; }
+.brand-name__q circle { stroke: var(--brand-ink); }
+.brand-name__q path { stroke: var(--brand-green); }
 .brand-name__rest {
-  letter-spacing: -0.025em;
-  transform: translateY(0.03em);
+  position: relative;
+  letter-spacing: -0.03em;
+}
+.brand-name__i {
+  position: relative;
+}
+.brand-name__i i {
+  position: absolute;
+  left: 50%;
+  top: 0.1em;
+  width: 0.19em;
+  height: 0.19em;
+  border-radius: 50%;
+  background: var(--brand-green);
+  transform: translateX(-52%);
+}
+.brand-name__flow {
+  color: var(--brand-green);
+}
+.brand-name__wave {
+  position: absolute;
+  left: -0.12em;
+  right: -0.15em;
+  bottom: -0.3em;
+  width: calc(100% + 0.27em);
+  height: 0.34em;
+  overflow: visible;
+}
+.brand-name__wave path {
+  stroke: var(--brand-light);
+  stroke-width: max(2px, 0.1em);
 }
 
 .nav {
@@ -1451,6 +1490,3 @@ svg.lucide { flex: none; stroke-width: 1.8; vertical-align: -0.16em; }
 .player-content[lang='ar'] { font-family: 'IBM Plex Sans Arabic', var(--font-body); }
 
 /* Logo officiel : proportions fixes, lisibles dans les deux thèmes. */
-.brand-wordmark { display:block; width:156px; height:48px; flex:none; border-radius:6px; background:#fff; }
-.brand-logo--official { background:#fff; border-radius:7px; }
-@media (max-width:600px) { .brand-wordmark { width:130px; height:42px; } }
