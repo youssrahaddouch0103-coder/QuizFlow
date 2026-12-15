@@ -38,6 +38,12 @@ class Settings:
 def load_settings(prefix: str = "LLM_") -> Settings:
     provider = (os.getenv(prefix + "PROVIDER") or "groq").strip().lower()
     api_key = os.getenv(prefix + "API_KEY", "").strip()
+    # Production must never silently return simulated AI answers.
+    if prefix == "LLM_" and os.getenv("APP_ENV", "").strip().lower() == "production":
+        if provider not in PROVIDERS or not api_key:
+            raise ValueError("Production requires a supported LLM provider and API key")
+        if len(os.getenv("AI_INTERNAL_TOKEN", "").strip()) < 32:
+            raise ValueError("Production requires a strong internal AI token")
     # Sans clé, on bascule sur le générateur factice : l'application reste utilisable en démo.
     if not api_key and provider != "mock":
         provider = "mock"

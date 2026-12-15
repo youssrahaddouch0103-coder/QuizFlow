@@ -11,6 +11,11 @@
 
 x-restart: &restart
   restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
 
 services:
   caddy:
@@ -47,6 +52,9 @@ services:
   mongo:
     <<: *restart
     image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: quizflow
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Renseignez MONGO_PASSWORD dans .env}
     volumes:
       - mongo-data:/data/db
     healthcheck:
@@ -62,8 +70,9 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
-      LLM_API_KEY: ${LLM_API_KEY:-}
+      APP_ENV: production
+      LLM_PROVIDER: ${LLM_PROVIDER:?Choisissez le fournisseur IA de production}
+      LLM_API_KEY: ${LLM_API_KEY:?Clé IA de production requise}
       LLM_MODEL: ${LLM_MODEL:-}
       TRANSLATION_LLM_PROVIDER: ${TRANSLATION_LLM_PROVIDER:-}
       TRANSLATION_LLM_API_KEY: ${TRANSLATION_LLM_API_KEY:-}
@@ -85,17 +94,18 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/quizflow
       DB_USER: quizflow
       DB_PASSWORD: ${DB_PASSWORD}
-      MONGO_URI: mongodb://mongo:27017/quizflow
+      MONGO_URI: mongodb://quizflow:${MONGO_PASSWORD}@mongo:27017/quizflow?authSource=admin
+      SPRING_PROFILES_ACTIVE: prod
       JWT_SECRET: ${JWT_SECRET:?Renseignez JWT_SECRET dans .env}
       AI_SERVICE_URL: http://ai-service:8000
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN}
-      APP_MAIL_MODE: ${APP_MAIL_MODE:-log}
-      APP_EMAILVERIFICATION_HMACKEY: ${APP_EMAILVERIFICATION_HMACKEY:-}
-      APP_EMAILVERIFICATION_FROM: ${APP_EMAILVERIFICATION_FROM:-}
-      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      APP_MAIL_MODE: smtp
+      APP_EMAILVERIFICATION_HMACKEY: ${APP_EMAILVERIFICATION_HMACKEY:?Clé HMAC requise}
+      APP_EMAILVERIFICATION_FROM: ${APP_EMAILVERIFICATION_FROM:?Configuration SMTP requise}
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:?Configuration SMTP requise}
       SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
-      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
-      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:?Configuration SMTP requise}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:?Configuration SMTP requise}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       PUBLIC_URL: https://${DOMAIN}
       CORS_ORIGINS: https://${DOMAIN}

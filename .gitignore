@@ -29,3 +29,6 @@ microsoft/out/
 
 # Tunnel Cloudflare (adresse et journal du jour)
 .tunnel/
+
+# Production database backups contain private application data.
+/backups/
