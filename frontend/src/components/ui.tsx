@@ -25,9 +25,9 @@ export function Logo({ size = 30 }: { size?: number }) {
 export function Brand() {
   return (
     <span className="brand-name" role="img" aria-label="QuizFlow">
-      <svg className="brand-name__q" viewBox="0 0 62 64" aria-hidden="true">
+      <svg className="brand-name__q" viewBox="4.75 4.75 60 60" aria-hidden="true">
         <circle cx="29" cy="28" r="19" fill="none" strokeWidth="8.5" />
-        <path d="M35 40c6 10 14 16 25 14" fill="none" strokeWidth="8" strokeLinecap="round" />
+        <path d="M36 41c4 9 10 17 20 19" fill="none" strokeWidth="8" strokeLinecap="round" />
       </svg>
       <span className="brand-name__rest" aria-hidden="true">
         u<span className="brand-name__i">ı<i /></span>z<span className="brand-name__flow">Flow</span>

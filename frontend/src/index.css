@@ -324,8 +324,7 @@ p {
   --brand-green: #5e7f2e;
   --brand-light: #b5d38a;
   direction: ltr;
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   line-height: 1;
   white-space: nowrap;
   color: var(--brand-ink);
@@ -335,12 +334,13 @@ p {
   --brand-green: #b5d38a;
   --brand-light: #8fae63;
 }
+/* Le Q repose sur la ligne de base et monte jusqu'au haut des majuscules, un peu plus grand qu'elles. */
 .brand-name__q {
-  flex: none;
-  width: 1.16em;
-  height: 1.2em;
-  margin-inline-end: -0.07em;
-  transform: translateY(0.13em);
+  display: inline-block;
+  width: 0.94em;
+  height: 0.94em;
+  margin-inline-end: -0.15em;
+  vertical-align: -0.225em;
   overflow: visible;
 }
 .brand-name__q circle { stroke: var(--brand-ink); }
