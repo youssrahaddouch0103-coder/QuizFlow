@@ -37,7 +37,7 @@
 .landing h2.landing-h2-left { text-align: start; }
 
 
-.landing-footer { padding: 26px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+.landing-footer { background: var(--surface); padding: 26px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
 .landing-footer__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .landing .landing-footer .landing-brand { font-size: 1rem; }
 
