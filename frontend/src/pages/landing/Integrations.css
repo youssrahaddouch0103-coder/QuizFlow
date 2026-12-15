@@ -1,14 +1,14 @@
 /* Logos alignés et démonstrations réelles, sans cartes décoratives. */
 .landing-integrations { --tools-shade: #faf7f0; background: var(--tools-shade); border: 0; }
 /* Mode sombre : comme le beige du mode clair, une couleur qui rompt le bleu marine. Ici un vert forêt profond,
-   éclairé par une lueur pistache, avec ses propres cadres et textes. */
+   éclairé par une lueur pistache. Il naît du bleu des sections voisines et y retourne, sans coupure. */
 :root[data-theme='dark'] .landing-integrations {
   --tools-shade: #142019;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(181, 211, 138, 0.13), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(181, 211, 138, 0.06), transparent 70%),
-    var(--tools-shade);
-  border-block: 1px solid #22342a;
+    radial-gradient(ellipse 60% 45% at 50% 42%, rgba(181, 211, 138, 0.1), transparent 70%),
+    
+    linear-gradient(180deg, var(--surface) 0%, #16262a 16%, #172a22 34%, var(--tools-shade) 58%, #15232a 84%, var(--surface) 100%);
+  border: 0;
 }
 :root[data-theme='dark'] .landing .landing-integrations h2 { color: #eef5e4; }
 :root[data-theme='dark'] .landing-integrations .int h3 { color: #e3ecd8; }
