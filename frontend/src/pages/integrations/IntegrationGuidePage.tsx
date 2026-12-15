@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUpRight, ArrowLeft, Check, Download, Presentation } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, ArrowLeft, Check, Download } from 'lucide-react'
 import AppLogo, { type AppId } from '../../components/AppLogo'
 import { useAuth } from '../../auth/AuthContext'
 import { t } from '../../lib/i18n'
@@ -11,17 +11,20 @@ import './IntegrationGuidePage.css'
 const APPS = {
   powerpoint: {
     name: 'PowerPoint', lead: 'Vos quiz et sondages, directement dans vos diapositives.', image: '/captures/powerpoint-poster.jpg', caption: 'QuizFlow dans PowerPoint',
-    steps: ['Téléchargez les deux manifestes de test pour votre serveur QuizFlow.', 'Chargez les deux compléments dans PowerPoint selon la procédure de votre système.', 'Ouvrez Accueil → QuizFlow, connectez-vous et associez une activité à votre diapositive.'],
+    steps: ['Ajoutez les compléments QuizFlow avec le guide adapté à votre système.', 'Dans PowerPoint, ouvrez Accueil → QuizFlow et connectez-vous.', 'Associez une activité prête à votre diapositive.'],
+    activity: 'Sélectionnez une activité prête dans Mes activités, puis créez son PowerPoint interactif depuis le menu ⋯.',
     docs: 'https://learn.microsoft.com/office/dev/add-ins/testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins',
   },
   teams: {
     name: 'Microsoft Teams', lead: 'Animez votre réunion et faites participer votre public dans Teams.', image: '/captures/teams-preparation.jpg', caption: 'Préparation Teams dans QuizFlow',
-    steps: ['Téléchargez le paquet Teams pour votre serveur QuizFlow.', 'Dans Teams, chargez l’application personnalisée si votre organisation l’autorise.', 'Ajoutez QuizFlow à une réunion planifiée, connectez-vous et partagez une activité sur la scène.'],
+    steps: ['Demandez à votre administrateur d’ajouter QuizFlow à Teams.', 'Ajoutez QuizFlow aux applications de votre réunion et connectez-vous.', 'Choisissez votre activité, puis partagez-la avec la réunion.'],
+    activity: 'Sélectionnez une activité prête dans Mes activités, puis choisissez Préparer dans Teams depuis le menu ⋯.',
     docs: 'https://learn.microsoft.com/microsoftteams/platform/concepts/deploy-and-publish/apps-upload',
   },
   meet: {
     name: 'Google Meet', lead: 'Retrouvez QuizFlow dans les activités de votre réunion Google Meet.', image: '/captures/meet.jpg', caption: 'QuizFlow dans Google Meet',
-    steps: ['L’administrateur configure le déploiement privé du module pour votre serveur QuizFlow.', 'Installez le module sur les comptes de test autorisés depuis Google Cloud.', 'Dans votre réunion, ouvrez Activités → QuizFlow, puis lancez et partagez votre session.'],
+    steps: ['Demandez à votre administrateur l’accès au module Google Meet.', 'Dans votre réunion, ouvrez Activités → QuizFlow et connectez-vous.', 'Choisissez votre activité, puis partagez votre session dans Meet.'],
+    activity: 'Sélectionnez une activité prête dans Mes activités, puis choisissez Préparer dans Meet depuis le menu ⋯.',
     docs: 'https://developers.google.com/workspace/meet/add-ons/guides/deploy-add-on',
   },
 } as const
@@ -83,29 +86,35 @@ export default function IntegrationGuidePage({ app }: { app: AppId }) {
         <div className="integration-guide__cards">{TUTORIALS[app].map(([image,title,line],i) => <article key={title} className="integration-guide__card"><div className="integration-guide__card-image"><span>{String(i+1).padStart(2,'0')}</span><img src={image} alt={t(title)} width={800} height={500} loading="lazy" /></div><div className="integration-guide__card-copy"><h3>{t(title)}</h3><p>{t(line)}</p></div></article>)}</div>
       </section>
       <section className="integration-guide__installation" id="installation">
-        <h2>{t('Mettre en place l’intégration')}</h2>
-        <p>{t('Une installation à faire une seule fois, puis vos activités restent accessibles dans votre outil.')}</p>
-        <p className="integration-guide__availability">{t('Version de test : installation manuelle ou privée. La publication dans les catalogues publics reste à finaliser.')}</p>
-        <ol className="integration-guide__steps">{info.steps.map((step, i) => <li key={step}><span aria-hidden="true">{i + 1}</span><p>{t(step)}</p></li>)}</ol>
-        {app === 'powerpoint' ? <div className="integration-guide__references">
-          <a href={info.docs} target="_blank" rel="noreferrer">Windows <ArrowUpRight size={15} /></a>
-          <a href="https://learn.microsoft.com/office/dev/add-ins/testing/sideload-an-office-add-in-on-mac" target="_blank" rel="noreferrer">Mac <ArrowUpRight size={15} /></a>
-          <a href="https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing" target="_blank" rel="noreferrer">PowerPoint Web <ArrowUpRight size={15} /></a>
-        </div> : <a className="integration-guide__doc" href={info.docs} target="_blank" rel="noreferrer">{t('Guide officiel d’installation')} <ArrowUpRight size={15} /></a>}
-        <details className="integration-guide__setup">
-          <summary>{t('Préparer les fichiers d’installation de test')}</summary>
-          <p>{t('Utilisez l’adresse HTTPS du serveur accessible depuis votre outil. Ces fichiers configurent le complément ; ils ne déploient pas le site et n’installent rien automatiquement.')}</p>
+        <header className="integration-guide__install-head">
+          <h2>{t('Installer QuizFlow dans {app}', { app: info.name })}</h2>
+          <p>{t('À faire une seule fois. Vous pourrez ensuite lancer vos activités depuis votre outil.')}</p>
+        </header>
+        <div className="integration-guide__install-layout">
+          <ol className="integration-guide__steps">{info.steps.map((step, i) => <li key={step}><span aria-hidden="true">{i + 1}</span><div><h3>{t(['Installer QuizFlow', 'Ouvrir QuizFlow', 'Choisir une activité'][i])}</h3><p>{t(step)}</p></div></li>)}</ol>
+          <aside className="integration-guide__install-help">
+            <AppLogo app={app} name={info.name} size={30} decorative />
+            <h3>{t('Besoin d’aide pour installer ?')}</h3>
+            <p>{t('Installation privée : demandez l’accès à votre administrateur.')}</p>
+            <a className="btn btn-outline" href={info.docs} target="_blank" rel="noreferrer">{t('Guide {app}', { app: info.name })}<ArrowUpRight size={16} aria-hidden="true" /></a>
+            {app === 'powerpoint' && <details className="integration-guide__system-help"><summary>{t('Autres systèmes')}</summary><div className="integration-guide__references"><a href="https://learn.microsoft.com/office/dev/add-ins/testing/sideload-an-office-add-in-on-mac" target="_blank" rel="noreferrer">Mac <ArrowUpRight size={15} /></a><a href="https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing" target="_blank" rel="noreferrer">PowerPoint Web <ArrowUpRight size={15} /></a></div></details>}
+          </aside>
+        </div>
+        <details key={app} className="integration-guide__setup">
+          <summary>{t('Configuration administrateur')}</summary>
+          <p>{t('Ces réglages sont réservés à la personne qui installe QuizFlow pour votre organisation. Ils ne sont pas nécessaires pour rejoindre une session.')}</p>
+          <p className="integration-guide__package-type">{t(app === 'powerpoint' ? 'Fichiers PowerPoint : deux manifestes dans une archive ZIP.' : app === 'teams' ? 'Fichier Teams : un paquet d’application ZIP.' : 'Fichier Google Meet : une configuration de déploiement JSON.')}</p>
           <form onSubmit={prepare}>
-            <label htmlFor="integration-origin">{t('Adresse HTTPS de QuizFlow')}</label>
-            <div><input id="integration-origin" type="url" className="input" required value={origin} placeholder="https://quizflow.votre-domaine.fr" onChange={e => { setOrigin(e.target.value); setDone(false); setError('') }} aria-describedby="integration-package-feedback" /><button className="btn btn-primary" disabled={busy}><Download size={17} />{busy ? t('Chargement…') : t('Télécharger les fichiers')}</button></div>
+            <label htmlFor={`integration-origin-${app}`}>{t('Adresse HTTPS de QuizFlow')}</label>
+            <div><input id={`integration-origin-${app}`} type="url" className="input" required value={origin} placeholder="https://quizflow.votre-domaine.fr" onChange={e => { setOrigin(e.target.value); setDone(false); setError('') }} aria-describedby="integration-package-feedback" /><button className="btn btn-primary" disabled={busy}><Download size={17} />{busy ? t('Chargement…') : t('Télécharger pour {app}', { app: info.name })}</button></div>
             <p id="integration-package-feedback" role={error ? 'alert' : 'status'}>{error || (done ? t('Fichier préparé. Suivez les étapes d’installation ci-dessus.') : '')}</p>
           </form>
         </details>
       </section>
       <section className="integration-guide__tips"><h2>{t('Quelques repères avant de commencer')}</h2><div><p><Check size={17} />{t('Une activité prête dans votre compte QuizFlow.')}</p><p><Check size={17} />{t('Une connexion au serveur pendant la session.')}</p><p><Check size={17} />{t('Un code ou un QR pour rejoindre sur téléphone.')}</p></div></section>
       <aside className="integration-guide__activity">
-        <Presentation size={28} strokeWidth={1.6} aria-hidden="true" />
-        <div><h2>{t('Présenter une activité')}</h2><p>{t('Dans Mes activités, ouvrez le menu ⋯ de l’activité prête : créez son PowerPoint interactif ou préparez sa session Teams ou Meet. Le bouton Lancer démarre la session dans QuizFlow.')}</p><p className="integration-guide__requirement"><Check size={16} aria-hidden="true" />{t('Le PPTX interactif nécessite le complément QuizFlow installé et une connexion au serveur.')}</p></div>
+        <AppLogo app={app} name={info.name} size={28} decorative />
+        <div><h2>{t('Votre prochaine activité dans {app}', { app: info.name })}</h2><p>{t(info.activity)}</p>{app === 'powerpoint' && <p className="integration-guide__requirement"><Check size={16} aria-hidden="true" />{t('Le PPTX interactif nécessite le complément QuizFlow installé et une connexion au serveur.')}</p>}</div>
         <Link className="btn btn-outline" to={activityLink}>{t('Choisir une activité')}</Link>
       </aside>
     </div>

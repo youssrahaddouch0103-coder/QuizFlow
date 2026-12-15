@@ -65,14 +65,14 @@ export default function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/settings" element={<SettingsPage />} />
-        {INTEGRATION_APPS.map(app => <Route key={app} path={`/tools/${app}`} element={<Suspense fallback={<PageLoader />}><IntegrationGuidePage app={app} /></Suspense>} />)}
+        {INTEGRATION_APPS.map(app => <Route key={app} path={`/tools/${app}`} element={<Suspense fallback={<PageLoader />}><IntegrationGuidePage key={app} app={app} /></Suspense>} />)}
         <Route path="/activities/new" element={<ActivityEditorPage />} />
         <Route path="/activities/:id/edit" element={<ActivityEditorPage />} />
         <Route path="/sessions/:id/results" element={<ResultsPage />} />
       </Route>
 
 
-      {INTEGRATION_APPS.map(app => <Route key={app} path={`/integrations/${app}`} element={<div className="integration-guide--public"><Suspense fallback={<PageLoader />}><IntegrationGuidePage app={app} /></Suspense></div>} />)}
+      {INTEGRATION_APPS.map(app => <Route key={app} path={`/integrations/${app}`} element={<div className="integration-guide--public"><Suspense fallback={<PageLoader />}><IntegrationGuidePage key={app} app={app} /></Suspense></div>} />)}
 
       {/* Microsoft : compléments PowerPoint et application Teams */}
       <Route path="/office/panel" element={<Suspense fallback={<PageLoader />}><PowerPointPane /></Suspense>} />

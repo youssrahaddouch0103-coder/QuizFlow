@@ -78,3 +78,27 @@
 .integration-guide__activity { margin-top:0; background:var(--primary-soft); }
 @media (max-width:1000px) { .integration-guide__cards { grid-template-columns:1fr; } .integration-guide__card { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:center; } .integration-guide__card-image { border-bottom:0; border-inline-end:1px solid var(--border); } }
 @media (max-width:600px) { .integration-guide__hero { padding:20px; } .integration-guide__intro { gap:14px; } .integration-guide__app-logo { width:52px; height:52px; border-radius:12px; } .integration-guide__app-logo .app-logo { width:34px!important; height:34px!important; } .integration-guide h1 { font-size:27px; } .integration-guide__hero-bottom { align-items:flex-start; } .integration-guide__section-head { display:block; } .integration-guide__section-head > p { margin-top:10px; } .integration-guide__card { display:block; } .integration-guide__card-image { border-inline-end:0; border-bottom:1px solid var(--border); } .integration-guide__installation { padding:20px; } }
+
+/* Installation: parcours court, configuration technique sur demande. */
+.integration-guide__install-head h2 { font-size:22px; margin-bottom:8px; }
+.integration-guide__install-head p { margin:0; max-width:66ch; font-size:14px; line-height:1.65; color:var(--muted); }
+.integration-guide__install-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,.55fr); gap:32px; align-items:start; margin-top:28px; }
+.integration-guide__steps { display:grid; grid-template-columns:1fr; gap:22px; margin:0; }
+.integration-guide__steps li { display:flex; align-items:flex-start; gap:14px; }
+.integration-guide__steps span { flex:none; width:28px; height:28px; font-size:13px; }
+.integration-guide__steps h3 { margin:2px 0 5px; font-family:var(--font-body); font-size:15px; font-weight:600; }
+.integration-guide__steps p { margin:0; color:var(--muted); font-size:14px; line-height:1.65; }
+.integration-guide__install-help { padding:20px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); }
+.integration-guide__install-help h3 { margin:12px 0 8px; font-family:var(--font-body); font-size:15px; }
+.integration-guide__install-help p { margin:0 0 16px; font-size:13px; line-height:1.65; color:var(--muted); }
+.integration-guide__install-help .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; font-size:13px; background:var(--surface); }
+.integration-guide__system-help { margin-top:10px; font-size:13px; }
+.integration-guide__system-help summary { cursor:pointer; padding-block:12px; }
+.integration-guide__system-help .integration-guide__references { gap:4px 20px; }
+.integration-guide__setup { margin-top:28px; padding-top:8px; }
+.integration-guide__setup > summary { min-height:44px; padding-block:12px; font-size:14px; color:var(--muted); }
+.integration-guide__setup[open] > summary { color:var(--text); }
+.integration-guide__setup p { max-width:80ch; }
+.integration-guide__setup .integration-guide__package-type { font-weight:500; color:var(--text); }
+.integration-guide__activity > .app-logo { flex:none; }
+@media(max-width:700px) { .integration-guide__install-layout { grid-template-columns:1fr; gap:24px; margin-top:24px; } .integration-guide__install-help { padding:16px; } .integration-guide__setup form > div { flex-direction:column; } }
