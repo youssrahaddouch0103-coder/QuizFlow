@@ -355,7 +355,7 @@ p {
 .brand-name__i i {
   position: absolute;
   left: 50%;
-  top: 0.1em;
+  top: -0.02em;
   width: 0.19em;
   height: 0.19em;
   border-radius: 50%;
