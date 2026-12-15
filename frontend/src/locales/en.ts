@@ -1094,6 +1094,9 @@ const en: Record<string, string> = {
   "Sélectionnez une activité prête dans Mes activités, puis créez son PowerPoint interactif depuis le menu ⋯.": "Select a ready activity in My activities, then create its interactive PowerPoint from the ⋯ menu.",
   "Sélectionnez une activité prête dans Mes activités, puis choisissez Préparer dans Teams depuis le menu ⋯.": "Select a ready activity in My activities, then choose Prepare in Teams from the ⋯ menu.",
   "Sélectionnez une activité prête dans Mes activités, puis choisissez Préparer dans Meet depuis le menu ⋯.": "Select a ready activity in My activities, then choose Prepare in Meet from the ⋯ menu.",
+  "Glissez pour déplacer l’assistant": "Drag to move the assistant",
+  "Cliquez pour ouvrir, glissez pour déplacer": "Click to open, drag to move",
+  "Les flèches du clavier déplacent la bulle ; Début la remet à sa place.": "The arrow keys move the bubble; Home puts it back in place.",
 }
 
 export default en

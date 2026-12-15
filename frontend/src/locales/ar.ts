@@ -1094,6 +1094,9 @@ const ar: Record<string, string> = {
   "Sélectionnez une activité prête dans Mes activités, puis créez son PowerPoint interactif depuis le menu ⋯.": "اختر نشاطاً جاهزاً في أنشطتي، ثم أنشئ عرض PowerPoint التفاعلي من قائمة ⋯.",
   "Sélectionnez une activité prête dans Mes activités, puis choisissez Préparer dans Teams depuis le menu ⋯.": "اختر نشاطاً جاهزاً في أنشطتي، ثم اختر الإعداد في Teams من قائمة ⋯.",
   "Sélectionnez une activité prête dans Mes activités, puis choisissez Préparer dans Meet depuis le menu ⋯.": "اختر نشاطاً جاهزاً في أنشطتي، ثم اختر الإعداد في Meet من قائمة ⋯.",
+  "Glissez pour déplacer l’assistant": "اسحب لتحريك المساعد",
+  "Cliquez pour ouvrir, glissez pour déplacer": "انقر للفتح، واسحب للتحريك",
+  "Les flèches du clavier déplacent la bulle ; Début la remet à sa place.": "تحرّك أسهم لوحة المفاتيح الفقاعة؛ ويعيدها زر Home إلى مكانها.",
 }
 
 export default ar
