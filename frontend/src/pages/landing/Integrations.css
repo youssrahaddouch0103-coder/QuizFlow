@@ -1,6 +1,21 @@
 /* Logos alignés et démonstrations réelles, sans cartes décoratives. */
 .landing-integrations { --tools-shade: #faf7f0; background: var(--tools-shade); border: 0; }
-:root[data-theme='dark'] .landing-integrations { --tools-shade: var(--surface-2); }
+/* Mode sombre : comme le beige du mode clair, une couleur qui rompt le bleu marine. Ici un vert forêt profond,
+   éclairé par une lueur pistache, avec ses propres cadres et textes. */
+:root[data-theme='dark'] .landing-integrations {
+  --tools-shade: #142019;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(181, 211, 138, 0.13), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(181, 211, 138, 0.06), transparent 70%),
+    var(--tools-shade);
+  border-block: 1px solid #22342a;
+}
+:root[data-theme='dark'] .landing .landing-integrations h2 { color: #eef5e4; }
+:root[data-theme='dark'] .landing-integrations .int h3 { color: #e3ecd8; }
+:root[data-theme='dark'] .landing-integrations .int__stage { background: #1a2a21; border-color: #2c4234; }
+:root[data-theme='dark'] .landing-integrations .int__stage:hover { border-color: #4b6a4f; box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.6); }
+:root[data-theme='dark'] .landing-integrations .int__expand { background: #1a2a21; border-color: #2c4234; color: #e3ecd8; }
+:root[data-theme='dark'] .landing-integrations .int__description { color: #a9b8a3; }
 .landing .landing-integrations h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 44px; }
 .ints { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .int { display: flex; flex-direction: column; min-width: 0; text-align: center; }
