@@ -1,0 +1,34 @@
+# Surcouche pour le serveur de l'ENSAM (quizart.ensam-umi.ac.ma, CentOS Stream 9).
+# Guide : docs/DEPLOIEMENT_ENSAM.md
+#
+# Sur ce serveur, le nginx de la machine occupe déjà les ports 80 et 443 et renvoie
+# quizart.ensam-umi.ac.ma vers http://localhost:8081. On ne lance donc pas Caddy :
+# seul le frontend est publié, sur 127.0.0.1:8081 (invisible depuis l'extérieur).
+#
+#   sudo docker compose -f docker-compose.prod.yml -f deploy/ensam/docker-compose.ensam.yml up -d --build frontend
+#
+# « up frontend » démarre aussi tout ce dont il dépend (backend, bases, IA), mais pas Caddy.
+# Le serveur est partagé avec GitLab : chaque service a une limite de mémoire.
+
+services:
+  frontend:
+    ports:
+      - "127.0.0.1:8081:80"
+    mem_limit: 128m
+
+  backend:
+    mem_limit: 1g
+    environment:
+      # La JVM s'adapte à la limite du conteneur au lieu de viser la mémoire de toute la machine.
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"
+
+  ai-service:
+    mem_limit: 1200m
+
+  postgres:
+    mem_limit: 384m
+
+  mongo:
+    mem_limit: 512m
+    # Cache de MongoDB réduit (par défaut, il prendrait la moitié de la mémoire de la machine).
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
